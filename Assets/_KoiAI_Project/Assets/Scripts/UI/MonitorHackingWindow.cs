@@ -1,18 +1,15 @@
 using TMPro;
 using UnityEngine;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using UnityEngine.UI;
 
 namespace KoiAI.UI
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading;
-    using Cysharp.Text;
-    using Cysharp.Threading.Tasks;
-    using DG.Tweening;
+    
     using KoiAI.Pool;
     using KoiAI.Utilities;
-    using Unity.VisualScripting;
-    using UnityEngine.UI;
 
     public partial class MonitorHackingWindow : PopUpWindow_Canvas
     {

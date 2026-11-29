@@ -26,7 +26,6 @@ namespace KoiAI.Rendering
         private static float _screenDissolve = 1f;
         private static float _screenAlpha = 1f;
         private static List<Renderer> _interactableRenderers = new();
-      //  private static readonly HashSet<Renderer> InteractableRenderers = new();
 
         [SerializeField]
         private LayerMask _detectableLayers;

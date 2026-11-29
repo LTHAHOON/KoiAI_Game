@@ -1249,15 +1249,6 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": ""Hold(duration=0.4,pressPoint=0.5)"",
                     ""initialStateCheck"": true
-                },
-                {
-                    ""name"": ""Monitor_Cancel"",
-                    ""type"": ""Button"",
-                    ""id"": ""1335b41a-5f02-4b73-998e-c6ad68613b80"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -1293,17 +1284,6 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
                     ""action"": ""Hacking_Move"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""98dab7a9-f206-45c2-8e42-80ae85b009f2"",
-                    ""path"": ""<Keyboard>/c"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""Monitor_Cancel"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -1406,7 +1386,6 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
         // Monitor
         m_Monitor = asset.FindActionMap("Monitor", throwIfNotFound: true);
         m_Monitor_Hacking_Move = m_Monitor.FindAction("Hacking_Move", throwIfNotFound: true);
-        m_Monitor_Monitor_Cancel = m_Monitor.FindAction("Monitor_Cancel", throwIfNotFound: true);
     }
 
     ~@PlayerInputAction()
@@ -2032,7 +2011,6 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
     private readonly InputActionMap m_Monitor;
     private List<IMonitorActions> m_MonitorActionsCallbackInterfaces = new List<IMonitorActions>();
     private readonly InputAction m_Monitor_Hacking_Move;
-    private readonly InputAction m_Monitor_Monitor_Cancel;
     /// <summary>
     /// Provides access to input actions defined in input action map "Monitor".
     /// </summary>
@@ -2048,10 +2026,6 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Monitor/Hacking_Move".
         /// </summary>
         public InputAction @Hacking_Move => m_Wrapper.m_Monitor_Hacking_Move;
-        /// <summary>
-        /// Provides access to the underlying input action "Monitor/Monitor_Cancel".
-        /// </summary>
-        public InputAction @Monitor_Cancel => m_Wrapper.m_Monitor_Monitor_Cancel;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -2081,9 +2055,6 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
             @Hacking_Move.started += instance.OnHacking_Move;
             @Hacking_Move.performed += instance.OnHacking_Move;
             @Hacking_Move.canceled += instance.OnHacking_Move;
-            @Monitor_Cancel.started += instance.OnMonitor_Cancel;
-            @Monitor_Cancel.performed += instance.OnMonitor_Cancel;
-            @Monitor_Cancel.canceled += instance.OnMonitor_Cancel;
         }
 
         /// <summary>
@@ -2098,9 +2069,6 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
             @Hacking_Move.started -= instance.OnHacking_Move;
             @Hacking_Move.performed -= instance.OnHacking_Move;
             @Hacking_Move.canceled -= instance.OnHacking_Move;
-            @Monitor_Cancel.started -= instance.OnMonitor_Cancel;
-            @Monitor_Cancel.performed -= instance.OnMonitor_Cancel;
-            @Monitor_Cancel.canceled -= instance.OnMonitor_Cancel;
         }
 
         /// <summary>
@@ -2419,12 +2387,5 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnHacking_Move(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "Monitor_Cancel" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnMonitor_Cancel(InputAction.CallbackContext context);
     }
 }

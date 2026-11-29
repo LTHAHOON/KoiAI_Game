@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Text;
 using Cysharp.Threading.Tasks;
+using KoiAI.Input;
 using TMPro;
 using UnityEngine;
 
@@ -212,6 +213,7 @@ namespace KoiAI.UI
 
                                 if (_completedCount == _completedWord.Length)
                                 {
+                                    _parentMonitorScreenWindow.SetVisibleUI(false);
                                     StopHackingSession();
                                     token.ThrowIfCancellationRequested();
                                 }

@@ -12,6 +12,8 @@ namespace KoiAI.Item
     
     public class CannonController : WeaponControllerBase
     {
+        public float AimSensitivity => _cannonData ? _cannonData.AimSensitity : 15f;
+
         [SerializeField]
         private float _pitchAngle = 35f;
         [SerializeField]

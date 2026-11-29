@@ -7,7 +7,6 @@ using UnityEngine.UI;
 namespace KoiAI.UI
 {
     using DG.Tweening;
-    using KoiAI.Input;
     using KoiAI.Interact;
     using KoiAI.Utilities;
 
@@ -29,6 +28,7 @@ namespace KoiAI.UI
         private CanvasGroupFadeSettings _hideFadeSettings = new CanvasGroupFadeSettings(0.3f);
 
         private bool _initialized;
+        private bool _canCancelInteraction;
 
         public Action<MonitorInteractContext> OnInteractToCheckPin;
         public Action<bool> OnGetResultPinLogin;
@@ -108,18 +108,19 @@ namespace KoiAI.UI
 
         public void SetVisibleUI(bool isVisible)
         {
+            _canCancelInteraction = isVisible;
             _monitorScreen_UIGroup.interactable = isVisible; 
             if(isVisible)
             {
                 _monitorScreen_UIGroup.DOFade(1f, 0.3f).SetEase(Ease.Linear);
-                InputService.PlayerIA.Monitor.Monitor_Cancel.Enable();
             }
             else
             {
                 _monitorScreen_UIGroup.DOFade(0f, 0.3f).SetEase(Ease.Linear);
-                InputService.PlayerIA.Monitor.Monitor_Cancel.Disable();
             }
         }
+
+        public bool CanCancelInteraction => _canCancelInteraction;
 
         public void OpenChildView<T>() where T : PopUpWindow_Canvas
         {

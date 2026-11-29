@@ -1163,15 +1163,6 @@
                     "processors": "",
                     "interactions": "Hold(duration=0.4,pressPoint=0.5)",
                     "initialStateCheck": true
-                },
-                {
-                    "name": "Monitor_Cancel",
-                    "type": "Button",
-                    "id": "1335b41a-5f02-4b73-998e-c6ad68613b80",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1207,17 +1198,6 @@
                     "action": "Hacking_Move",
                     "isComposite": false,
                     "isPartOfComposite": true
-                },
-                {
-                    "name": "",
-                    "id": "98dab7a9-f206-45c2-8e42-80ae85b009f2",
-                    "path": "<Keyboard>/c",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "Monitor_Cancel",
-                    "isComposite": false,
-                    "isPartOfComposite": false
                 }
             ]
         }

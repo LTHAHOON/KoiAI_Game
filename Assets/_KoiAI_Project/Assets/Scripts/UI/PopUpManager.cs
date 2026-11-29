@@ -25,6 +25,7 @@ namespace KoiAI.UI
     {
         private Stack<PopUpWindow> _popUpWindowStack;
         private readonly Dictionary<CanvasGroup, Tween> _fadeTweens = new();
+        private Func<bool> _cancelInputHandler;
 
         public static PopUpManager Instance { get; private set; }
 
@@ -45,7 +46,30 @@ namespace KoiAI.UI
 
         private void ConnectPopUpStateInput()
         {
-            InputService.PlayerIA.Global.Cancel.performed += _ => ChangeCurrentPopUpState(PopUpState.Close);
+            InputService.PlayerIA.Global.Cancel.performed += OnCancelInputPerformed;
+        }
+
+        private void OnCancelInputPerformed(UnityEngine.InputSystem.InputAction.CallbackContext context)
+        {
+            if (_cancelInputHandler != null && _cancelInputHandler())
+            {
+                return;
+            }
+
+            ChangeCurrentPopUpState(PopUpState.Close);
+        }
+
+        public void SetCancelInputHandler(Func<bool> cancelInputHandler)
+        {
+            _cancelInputHandler = cancelInputHandler;
+        }
+
+        public void ClearCancelInputHandler(Func<bool> cancelInputHandler)
+        {
+            if (_cancelInputHandler == cancelInputHandler)
+            {
+                _cancelInputHandler = null;
+            }
         }
 
         private void ChangeCurrentPopUpState(PopUpState popUpStateToChange)

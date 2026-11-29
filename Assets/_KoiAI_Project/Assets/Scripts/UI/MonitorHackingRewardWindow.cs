@@ -6,9 +6,12 @@ namespace KoiAI.UI
     using DG.Tweening;
     using KoiAI.Player;
     using KoiAI.Utilities;
+    using UnityEngine.Video;
 
     public class MonitorHackingRewardWindow : PopUpWindow_Canvas
     {
+        [SerializeField]
+        private VideoPlayer _guideVideoPlayer;
         [SerializeField]
         private CanvasGroup _canvasGroup;
         [SerializeField]
@@ -46,6 +49,7 @@ namespace KoiAI.UI
             _howToUseRewardCanvasGroup.DOFade(1f, 0.3f).SetEase(Ease.Linear);
             _howToUseRewardCanvasGroup.interactable = true;
             _howToUseRewardCanvasGroup.blocksRaycasts = true;
+            _guideVideoPlayer.Play();
         }
 
         private void OnCloseHowToUseReaward()
@@ -53,6 +57,7 @@ namespace KoiAI.UI
             _howToUseRewardCanvasGroup.DOFade(0f, 0.3f).SetEase(Ease.Linear);
             _howToUseRewardCanvasGroup.interactable = false;
             _howToUseRewardCanvasGroup.blocksRaycasts = false;
+            _guideVideoPlayer.Stop();
         }
 
         private void OnGetRewardClicked()

@@ -12,6 +12,8 @@ namespace KoiAI.Item
 
     public class GunController : WeaponControllerBase
     {
+        public float AimSensitivity => _gunData ? _gunData.AimSensitity : 15f;
+
         [SerializeField]
         private LayerMask _targetLayerMask;
         [SerializeField]

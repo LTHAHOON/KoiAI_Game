@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using System;
 
 namespace KoiAI.Interact
@@ -47,7 +46,7 @@ namespace KoiAI.Interact
             Cursor.lockState = CursorLockMode.Confined;
             Cursor.visible = true;
             InputService.SetEnableActionMap(InputActionMapContext.Monitor);
-            InputService.PlayerIA.Monitor.Monitor_Cancel.performed += CloseMonitorInteraction;
+            PopUpManager.Instance.SetCancelInputHandler(HandleMonitorCancelInput);
             _monitorScreenView.BindCloseButton(CloseMonitorScreen);
         }
         
@@ -56,12 +55,19 @@ namespace KoiAI.Interact
             DetectMaskRendererFeature.SetInteractOutlineAlpha(1f);
         }
 
-        private void CloseMonitorInteraction(InputAction.CallbackContext context)
+        private bool HandleMonitorCancelInput()
         {
-            if (context.performed && _isOn)
+            if (!_isOn)
+            {
+                return false;
+            }
+
+            if (_monitorScreenView.CanCancelInteraction)
             {
                 CloseMonitorScreen();
             }
+
+            return true;
         }
 
         private void CloseMonitorScreen()
@@ -73,6 +79,7 @@ namespace KoiAI.Interact
 
             DetectMaskRendererFeature.SetInteractOutlineAlpha(1f);
             _isOn = false;
+            PopUpManager.Instance.ClearCancelInputHandler(HandleMonitorCancelInput);
             _monitorScreenView.OnInteractToCheckPin -= Interact;
             _monitorScreenView.Hide();
             InputService.PlayerIA.Monitor.SetCallbacks(null);
@@ -97,5 +104,12 @@ namespace KoiAI.Interact
             base.Interact(dataEvent);
         }
 
+        private void OnDestroy()
+        {
+            if (PopUpManager.Instance != null)
+            {
+                PopUpManager.Instance.ClearCancelInputHandler(HandleMonitorCancelInput);
+            }
+        }
     }
 }

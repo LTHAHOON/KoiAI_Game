@@ -16,22 +16,30 @@ namespace KoiAI.KoiCamera
     /// </summary>
     public sealed class PlayerCameraStateController : MonoBehaviour
     {
-        [SerializeField] private PlayerController _playerController;
-        [SerializeField] private CinemachineCamera _gameplayCamera;
-        [SerializeField] private CinemachineCamera _aimCamera;
-        [SerializeField] private int _gameplayPriority = 10;
-        [SerializeField] private int _aimPriority;
+        [SerializeField] 
+        private PlayerController _playerController;
+        [SerializeField] 
+        private CinemachineCamera _gameplayCamera;
+        [SerializeField] 
+        private CinemachineCamera _aimCamera;
+        [SerializeField] 
+        private AimCameraPivot _aimCameraPivot;
+        [SerializeField] 
+        private int _gameplayPriority = 10;
+        [SerializeField] 
+        private int _aimPriority;
 
         private WeaponControllerBase _weaponController;
+        private CinemachineOrbitalFollow _gameplayOrbitalFollow;
         private PlayerCameraState _currentState = PlayerCameraState.Gameplay;
 
         public PlayerCameraState CurrentState => _currentState;
 
         private void Awake()
         {
-            if (!_playerController)
+            if (_gameplayCamera)
             {
-                _playerController = GetComponent<PlayerController>();
+                _gameplayOrbitalFollow = _gameplayCamera.GetComponent<CinemachineOrbitalFollow>();
             }
         }
 
@@ -114,7 +122,30 @@ namespace KoiAI.KoiCamera
 
         private void OnAimStateChanged(bool isAiming)
         {
+            if (isAiming)
+            {
+                _aimCameraPivot?.AlignToCameraForward(UnityEngine.Camera.main ? UnityEngine.Camera.main.transform : null);
+                _aimCameraPivot?.SetLookSensitivity(_weaponController is CannonController
+                    ? GetCannonAimSensitivity()
+                    : GetGunAimSensitivity());
+            }
+            else if (_gameplayOrbitalFollow && UnityEngine.Camera.main)
+            {
+                Transform activeCameraTransform = UnityEngine.Camera.main.transform;
+                _gameplayOrbitalFollow.ForceCameraPosition(activeCameraTransform.position, activeCameraTransform.rotation);
+            }
+
             ChangeState(isAiming ? PlayerCameraState.Aim : PlayerCameraState.Gameplay);
+        }
+
+        private float GetGunAimSensitivity()
+        {
+            return _weaponController is GunController gunController ? gunController.AimSensitivity : 15f;
+        }
+
+        private float GetCannonAimSensitivity()
+        {
+            return _weaponController is CannonController cannonController ? cannonController.AimSensitivity : 15f;
         }
     }
 }
