@@ -13,6 +13,8 @@ namespace KoiAI.Item
         [SerializeField]
         private List<ItemProp> _dropItemPropList;
         [SerializeField]
+        private ItemProp _runtimeItemPropPrefab;
+        [SerializeField]
         private bool _useRandomItemProp = false;
         [AllowNesting]
         [EnableIf(nameof(_useRandomItemProp))]
@@ -36,6 +38,11 @@ namespace KoiAI.Item
         [EnableIf(nameof(_useDropOriginOffset))]
         [SerializeField]
         private Vector3 _dropOriginOffset = new(0, 1, 0);
+
+        public void SetRuntimeItemPropPrefab(ItemProp itemPropPrefab)
+        {
+            _runtimeItemPropPrefab = itemPropPrefab;
+        }
         
         public void DropItemProps(Vector3 origin)
         {
@@ -75,7 +82,38 @@ namespace KoiAI.Item
                 Vector3 targetPos = origin + randomOffset;
                 newDropItemProp.transform.DOJump(targetPos, _dropJumpPower, 1, _dropJumpDuration);
             }
+        }
 
+        public bool TryDropItemProp(ItemData itemData, Vector3 origin, Vector3 forward)
+        {
+            if (itemData == null || !_runtimeItemPropPrefab)
+            {
+                return false;
+            }
+
+            Vector3 flatForward = Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
+            if (flatForward.sqrMagnitude < 0.001f)
+            {
+                flatForward = Vector3.forward;
+            }
+
+            Vector3 spawnPosition = origin + flatForward * 1.25f + Vector3.up * 0.75f;
+            Vector3 targetPosition = spawnPosition - Vector3.up * 0.6f;
+            if (Physics.Raycast(spawnPosition + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 5f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                targetPosition = hit.point + Vector3.up * 0.15f;
+            }
+
+            ItemProp droppedItem = UnityEngine.Object.Instantiate(_runtimeItemPropPrefab, spawnPosition, Quaternion.identity);
+            if (!droppedItem)
+            {
+                return false;
+            }
+
+            droppedItem.InitializeRuntime(itemData);
+            droppedItem.transform.DOJump(targetPosition, _dropJumpPower, 1, _dropJumpDuration);
+            return true;
         }
     }
 }

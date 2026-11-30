@@ -51,6 +51,10 @@ namespace KoiAI.Player
         private InventorySystem _inventorySystem;
         [SerializeField]
         private WeaponInfoControl _weaponInfoControl;
+        [SerializeField]
+        private ItemPropDropper _itemPropDropper;
+        [SerializeField]
+        private ItemProp _itemPropPrefab;
         [Header("장착된 아이템")]
         [SerializeField] 
         private List<ItemData> _equipDatas = new();
@@ -64,6 +68,8 @@ namespace KoiAI.Player
         private ItemPickUpInteractable _itemInteractable;
         private readonly Dictionary<ItemCategory, Transform> _dicItemParentPoint = new();
         private readonly StringBuilder _sb = new();
+        private ItemBase _dropHoldItem;
+        private bool _isDropHolding;
         public override PlayerFeatureProperty FeatureProperty => PlayerFeatureProperty.Equipment;
         public override void InitAutoInEnditor()
         {
@@ -125,6 +131,9 @@ namespace KoiAI.Player
             InputService.PlayerIA.Player.SelectItem_Equip.performed += OnSelectEquipItem;
             InputService.PlayerIA.Player.SelectItem_NotEquip.performed += OnSelectNotEquipItem;
             InputService.PlayerIA.Player.UseItem.performed += OnUseItem;
+            InputService.PlayerIA.Player.DropItem.started += OnDropItem;
+            InputService.PlayerIA.Player.DropItem.performed += OnDropItem;
+            InputService.PlayerIA.Player.DropItem.canceled += OnDropItem;
             if(_inventorySystem.TryGetInventorySlot(ItemSlotType.NotEquipped, out var inventorySlot))
             {
                 _maxSelectNotEquipIndex = inventorySlot.SlotData.SlotCount;
@@ -132,6 +141,77 @@ namespace KoiAI.Player
         }
 
         public override void UpdateFeature() { }
+
+        private void OnDestroy()
+        {
+            if (InputService.PlayerIA == null)
+            {
+                return;
+            }
+
+            InputService.PlayerIA.Player.DropItem.started -= OnDropItem;
+            InputService.PlayerIA.Player.DropItem.performed -= OnDropItem;
+            InputService.PlayerIA.Player.DropItem.canceled -= OnDropItem;
+        }
+
+        private void OnDropItem(InputAction.CallbackContext context)
+        {
+            if (context.started)
+            {
+                _dropHoldItem = GetSelectedItem();
+                _isDropHolding = _dropHoldItem != null;
+                return;
+            }
+
+            if (context.performed && _isDropHolding)
+            {
+                TryDropSelectedItem();
+            }
+
+            if (context.canceled || context.performed)
+            {
+                _dropHoldItem = null;
+                _isDropHolding = false;
+            }
+        }
+
+        private ItemBase GetSelectedItem()
+        {
+            Slot selectedSlot = GetSelectedSlot(ItemSlotType.NotEquipped);
+            ItemBase selectedItem = selectedSlot ? selectedSlot.GetItem() : null;
+            if (selectedItem != null)
+            {
+                return selectedItem;
+            }
+
+            selectedSlot = GetSelectedSlot(ItemSlotType.Equipped);
+            return selectedSlot ? selectedSlot.GetItem() : null;
+        }
+
+        private void TryDropSelectedItem()
+        {
+            ItemBase selectedItem = GetSelectedItem();
+            if (selectedItem == null || selectedItem != _dropHoldItem || _itemPropDropper == null)
+            {
+                return;
+            }
+
+            _itemPropDropper.SetRuntimeItemPropPrefab(_itemPropPrefab);
+
+            ItemData itemData = selectedItem.GetItemData();
+            if (!_itemPropDropper.TryDropItemProp(itemData, Owner.transform.position, Owner.transform.forward))
+            {
+                return;
+            }
+
+            if (selectedItem is WeaponBase && selectedItem.TryGetComponent(out WeaponControllerBase weaponController) &&
+                Owner.CurrentWeaponController == weaponController)
+            {
+                Owner.UnregisterWeaponController(weaponController);
+            }
+
+            RemoveItemInSlot(selectedItem);
+        }
 
         public bool PickUpItem(ItemData itemData, ItemSlotType slotType = ItemSlotType.NotEquipped)
         {

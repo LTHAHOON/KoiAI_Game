@@ -77,6 +77,14 @@ namespace KoiAI.Item
         public ItemPickUpCondition ItemPickUpCondition => _itemPickUpCondition;
         public EntityIdentity ItemIdentity { get; private set; }
 
+        public static ItemPickUpEvent Create(ItemData itemData)
+        {
+            return new ItemPickUpEvent
+            {
+                _itemData = itemData
+            };
+        }
+
         public void SetItemIdentity(EntityIdentity identity)
         {
             ItemIdentity = identity;
@@ -96,6 +104,8 @@ namespace KoiAI.Item
         private MeshFilter _meshFilter;
         private EntityIdentity _itemIdentity;
         private string _ownerTag;
+
+        public ItemData ItemData => _itemPickUpEvent.ItemData;
         private void Awake()
         {
             _ownerTag = GameTags.GetGameTag(_itemOwnerTag);
@@ -115,6 +125,18 @@ namespace KoiAI.Item
             }
             _meshFilter.mesh = itemData.ItemMesh;
             _meshRenderer.materials = itemData.ItemMaterials;
+        }
+
+        public void InitializeRuntime(ItemData itemData)
+        {
+            if (itemData == null)
+            {
+                return;
+            }
+
+            _itemPickUpEvent = ItemPickUpEvent.Create(itemData);
+            _itemIdentity.SetEntityData(itemData);
+            SetItemProp();
         }
 
         private void OnTriggerEnter(Collider other)

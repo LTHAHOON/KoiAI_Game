@@ -34706,7 +34706,7 @@ MonoBehaviour:
   _blendSpeed: 6
   _maxAimAngle: 100
   _bodyClearance: 0.12
-  _shotSpreadAngle: 4
+  _shotSpreadAngle: 10
 --- !u!114 &6171121325972365863
 MonoBehaviour:
   m_ObjectHideFlags: 0
