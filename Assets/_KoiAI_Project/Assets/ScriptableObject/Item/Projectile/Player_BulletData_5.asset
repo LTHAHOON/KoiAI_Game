@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b82781e09518e0d49946a41f797f6e12, type: 3}
+  m_Name: Player_BulletData_5
+  m_EditorClassIdentifier: Assembly-CSharp::KoiAI.BulletData
+  _entityType: 3
+  _guidString: 4240d4d7-59b2-44ad-acd0-2a0fd5a5a01c
+  _itemPickUpCondition:
+    itemSizeCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    hpCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    slotCountCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+  _itemCount: 5
+  _itemPrefab: {fileID: 4269043998097811684, guid: f168ae163f5c37641a344af0dd4b1315, type: 3}
+  _itemTex: {fileID: 0}
+  _itemMesh: {fileID: 0}
+  _itemMaterials: []
+  _itemName: Player Bullet
+  _itemDescription: 
+  _isCreatableObj: 0
+  _projectileType: 1
+  _projectileDamage: 10
+  _bulletSkin: {fileID: 6786683381315247821, guid: 7a888e3d1ecc58e489e835e4452531ac, type: 3}
+  _bulletPoolSize:
+    _initPoolSize: 1
+    _maxPoolSize: 20
+  _maxOverlapCount: 1

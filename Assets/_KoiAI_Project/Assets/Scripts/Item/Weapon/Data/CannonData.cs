@@ -12,6 +12,8 @@ namespace KoiAI.Item
         [SerializeField]
         private CannonBallData _cannonBallData;
         [SerializeField]
+        private CannonBallData[] _cannonBallDropData;
+        [SerializeField]
         [Tooltip("예비 탄약만 무한입니다. 탄창의 탄약은 소모되며 재장전이 필요합니다.")]
         private bool _isInfiniteLoad = false;
         [SerializeField]
@@ -48,6 +50,7 @@ namespace KoiAI.Item
         public float LaunchSpeed => _launchSpeed;
         public float LinearDamping => _linearDamping;
         public CannonBallData CannonBallData => _cannonBallData;
+        public CannonBallData[] CannonBallDropData => _cannonBallDropData;
         public float LoadTime => _loadTime;
         public float MaxPitchAngle => _maxPitchAngle;
         public float MinPitchAngle => _minPitchAngle;

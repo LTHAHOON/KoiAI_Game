@@ -31214,15 +31214,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2403244151202122689}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.3407749, y: 0.6195744, z: -0.3407749, w: 0.6195744}
-  m_LocalPosition: {x: 0.0258, y: -0.013, z: -0.0145}
+  m_LocalRotation: {x: 0.16521043, y: 0.6875358, z: -0.1652104, w: 0.6875358}
+  m_LocalPosition: {x: 0.025800128, y: -0.013000123, z: -0.014500198}
   m_LocalScale: {x: 1.1979947, y: 1.1979947, z: 1.1979947}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3232762798051761074}
   - {fileID: 2041482797617520068}
   m_Father: {fileID: 951225139237838656}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 27.023, y: 90, z: 0}
 --- !u!114 &1242167338812817272
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31705,6 +31705,7 @@ MonoBehaviour:
   _useDropItemProp: 0
   _itemPropDropper:
     _dropItemPropList: []
+    _runtimeItemPropPrefab: {fileID: 0}
     _useRandomItemProp: 0
     _minDropItemPropCount: 1
     _dropRadius: 5
@@ -79128,15 +79129,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7655186125548288337}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.3407749, y: 0.6195744, z: -0.3407749, w: 0.6195744}
-  m_LocalPosition: {x: 0.0258, y: -0.013, z: 0.0158}
+  m_LocalRotation: {x: 0.16521043, y: 0.6875358, z: -0.1652104, w: 0.6875358}
+  m_LocalPosition: {x: 0.025800187, y: -0.013000216, z: 0.015799845}
   m_LocalScale: {x: 1.1979947, y: 1.1979947, z: 1.1979947}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2832843145105239801}
   - {fileID: 6484590316014204675}
   m_Father: {fileID: 951225139237838656}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 27.023, y: 90, z: 0}
 --- !u!114 &6865309130937599887
 MonoBehaviour:
   m_ObjectHideFlags: 0

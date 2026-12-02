@@ -14,6 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Item.GunData
   _entityType: 3
   _guidString: a0a2ba5a-80a8-45f8-a363-22bc65f54894
+  _itemPickUpCondition:
+    itemSizeCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    hpCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    slotCountCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+  _itemCount: 1
   _itemPrefab: {fileID: 188779150067398950, guid: c6a3e3319aed1034fb59ba87595f2dc2, type: 3}
   _itemTex: {fileID: 0}
   _itemMesh: {fileID: 0}
@@ -22,14 +36,16 @@ MonoBehaviour:
   _itemDescription: 
   _isCreatableObj: 0
   _weaponType: 1
-  _weaponDamage: 15
+  _weaponDamage: 5
   _layerMaskForAim:
     serializedVersion: 2
     m_Bits: 8
   _bulletData: {fileID: 11400000, guid: 12d58ea322087c04ba6379be477c29b5, type: 2}
+  _bulletDropData: []
+  _tracerPrefab: {fileID: 0}
   _isInfiniteLoad: 1
   _isAutoLoad: 1
-  _maxHitCount: 1
+  _aimSensitity: 3
   _loadMaxCount: 20
   _launchSpeed: 12
   _loadTime: 1

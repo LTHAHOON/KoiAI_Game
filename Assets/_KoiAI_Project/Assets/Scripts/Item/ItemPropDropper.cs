@@ -86,10 +86,39 @@ namespace KoiAI.Item
 
         public bool TryDropItemProp(ItemData itemData, Vector3 origin, Vector3 forward)
         {
+            return TryDropItemProp(itemData, origin, forward, 1f, ItemPickUpSize.None);
+        }
+
+        public bool TryDropItemProp(
+            ItemData itemData,
+            Vector3 origin,
+            Vector3 forward,
+            float dropScale,
+            ItemPickUpSize ownerSize)
+        {
+            return TryDropItemProp(
+                itemData,
+                origin,
+                forward,
+                dropScale,
+                ownerSize,
+                false);
+        }
+
+        public bool TryDropItemProp(
+            ItemData itemData,
+            Vector3 origin,
+            Vector3 forward,
+            float dropScale,
+            ItemPickUpSize ownerSize,
+            bool suppressDefaultAmmoCreation)
+        {
             if (itemData == null || !_runtimeItemPropPrefab)
             {
                 return false;
             }
+
+            dropScale = Mathf.Max(0.1f, dropScale);
 
             Vector3 flatForward = Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
             if (flatForward.sqrMagnitude < 0.001f)
@@ -98,11 +127,12 @@ namespace KoiAI.Item
             }
 
             Vector3 spawnPosition = origin + flatForward * 1.25f + Vector3.up * 0.75f;
-            Vector3 targetPosition = spawnPosition - Vector3.up * 0.6f;
-            if (Physics.Raycast(spawnPosition + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 5f,
+            Vector3 rayOrigin = origin + Vector3.up * 1f;
+            Vector3 targetPosition = origin - Vector3.up * 0.6f;
+            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 50f,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                targetPosition = hit.point + Vector3.up * 0.15f;
+                targetPosition = hit.point + Vector3.up * (0.15f * dropScale);
             }
 
             ItemProp droppedItem = UnityEngine.Object.Instantiate(_runtimeItemPropPrefab, spawnPosition, Quaternion.identity);
@@ -111,7 +141,12 @@ namespace KoiAI.Item
                 return false;
             }
 
-            droppedItem.InitializeRuntime(itemData);
+            droppedItem.InitializeRuntime(
+                itemData,
+                ownerSize,
+                suppressDefaultAmmoCreation);
+            droppedItem.transform.localScale = Vector3.one * dropScale;
+            droppedItem.BeginPickupGrace(0.75f);
             droppedItem.transform.DOJump(targetPosition, _dropJumpPower, 1, _dropJumpDuration);
             return true;
         }

@@ -64,6 +64,14 @@ namespace KoiAI.Item
     {
         private WeaponControllerBase _reloadController;
         private bool _isReloadAnimationPlaying;
+        private bool _suppressDefaultAmmoCreation;
+
+        public bool SuppressDefaultAmmoCreationEnabled => _suppressDefaultAmmoCreation;
+
+        public void SuppressDefaultAmmoCreation()
+        {
+            _suppressDefaultAmmoCreation = true;
+        }
 
         public override void Init(PlayerController itemOwner, Renderer itemUI, ItemSlotType curSlotType)
         {

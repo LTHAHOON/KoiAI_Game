@@ -79,5 +79,6 @@
         "editor.suggestOnTriggerCharacters": true,
         "editor.parameterHints.enabled": true,
         "editor.inlineSuggest.enabled": true
-    }
+    },
+    "editor.formatOnSave": false
 }

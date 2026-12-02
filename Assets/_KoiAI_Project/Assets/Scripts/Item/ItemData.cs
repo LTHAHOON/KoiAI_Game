@@ -44,6 +44,10 @@ namespace KoiAI.Item
     public abstract class ItemData : EntityData
     {
         [SerializeField]
+        [Tooltip("null이면 프리팹의 기존 픽업 이벤트 조건을 사용합니다.")]
+        private ItemPickUpCondition _itemPickUpCondition;
+
+        [SerializeField]
         [Min(1)]
         private int _itemCount = 1;
         [SerializeField]
@@ -87,6 +91,7 @@ namespace KoiAI.Item
         public Texture2D ItemTex => _itemTex;
         public string ItemName => _itemName;
         public string ItemDescription => _itemDescription;
+        public ItemPickUpCondition ItemPickUpCondition => _itemPickUpCondition;
         public Guid ItemId => GetEntityID();
     }
 }

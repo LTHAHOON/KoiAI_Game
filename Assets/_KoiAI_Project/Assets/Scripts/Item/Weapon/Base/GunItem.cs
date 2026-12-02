@@ -18,6 +18,8 @@ namespace KoiAI.Item
 
         private bool IsEquipped => isActiveAndEnabled && GetCurrentSlotType() == ItemSlotType.Equipped;
 
+        public int RemainingAmmoCount => _gunControl != null ? _gunControl.TotalBallCount : 0;
+
         private void Awake()
         {
             _gunControl = GetComponent<GunController>();
@@ -155,7 +157,7 @@ namespace KoiAI.Item
             #endregion
 
             #region 발사체 Item 하나 생성
-            if (_equipmentFeature)
+            if (_equipmentFeature && !SuppressDefaultAmmoCreationEnabled)
             {
                 _equipmentFeature.CreateAndPushItemInSlot(ItemSlotType.NotEquipped, _gunData.BulletData);
             }

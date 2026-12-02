@@ -14,6 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FireGunData
   _entityType: 3
   _guidString: 6ae1d9a4-15f7-459e-83f9-665e9e383a9e
+  _itemPickUpCondition:
+    itemSizeCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 15
+      _comparisonType: 5
+    hpCompareCondition:
+      _isDataOnly: 1
+      _compareValue: 0
+      _comparisonType: 0
+    slotCountCompareCondition:
+      _isDataOnly: 1
+      _compareValue: 0
+      _comparisonType: 0
+  _itemCount: 1
   _itemPrefab: {fileID: 6473127510279200606, guid: 57be7ef47c393e3429865b8e2fc3d641, type: 3}
   _itemTex: {fileID: 2800000, guid: ef4653662b04be5449b407162f48cded, type: 3}
   _itemMesh: {fileID: -9075801455013421401, guid: 72a471f939b58d740bf132cda99d92c9, type: 3}
@@ -32,6 +46,11 @@ MonoBehaviour:
     m_Bits: 64
   _cannonAimPrefab: {fileID: 4487254017076381408, guid: d54589f5a1e8c734cab932cc6fda2691, type: 3}
   _cannonBallData: {fileID: 11400000, guid: dff2d08bfa5dcf94db37f26aa54413e5, type: 2}
+  _cannonBallDropData:
+  - {fileID: 11400000, guid: af9d3975ec7148146957cedf6d67bfe1, type: 2}
+  - {fileID: 11400000, guid: 7ecbfa2781d32c945a258994495c8011, type: 2}
+  - {fileID: 11400000, guid: dff2d08bfa5dcf94db37f26aa54413e5, type: 2}
+  - {fileID: 11400000, guid: 5669f76e3c3120944b8ae3b9461091b2, type: 2}
   _isInfiniteLoad: 0
   _isAutoLoad: 0
   _loadMaxCount: 20

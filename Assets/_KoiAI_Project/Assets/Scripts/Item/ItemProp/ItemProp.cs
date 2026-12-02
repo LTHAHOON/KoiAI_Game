@@ -32,6 +32,10 @@ namespace KoiAI.Item
         
         public bool CheckCanPickUp(ItemPickUpCondition currentConditionData = null)
         {
+            if (this == null)
+            {
+                return true;
+            }
             if (currentConditionData == null)
             {
                 //조건이 없을 경우 true 반환
@@ -43,7 +47,17 @@ namespace KoiAI.Item
 
             bool bValidOwnerSize =  curOwnerSizeData.CompareValue.CompareEnumWithCondition<ItemPickUpSize, int>(itemSizeCompareCondition);
             bool bValidHpRatio =  curHpRatioData.CompareValue.CompareWithCondition(hpCompareCondition);
-            bool bValidSlotCount = curSlotCountData.CompareValue.CompareWithCondition(slotCountCompareCondition);
+            bool bValidSlotCount;
+            if (!slotCountCompareCondition.IsDataOnly &&
+                (slotCountCompareCondition.ComparisonType == ComparisonType.Less ||
+                 slotCountCompareCondition.ComparisonType == ComparisonType.LessEqual))
+            {
+                bValidSlotCount = curSlotCountData.CompareValue >= 1;
+            }
+            else
+            {
+                bValidSlotCount = curSlotCountData.CompareValue.CompareWithCondition(slotCountCompareCondition);
+            }
 
             if(bValidOwnerSize && bValidHpRatio && bValidSlotCount)
             {
@@ -67,11 +81,13 @@ namespace KoiAI.Item
         [SerializeField]
         [Header("비교 방향: CurXX (==) CompareXX")]
         private ItemPickUpCondition _itemPickUpCondition;
+        private bool _suppressDefaultAmmoCreation;
     
         public ItemData ItemData => _itemData;
         public AudioData ItemAudioData => _itemAudioData;
         public ItemPickUpCondition ItemPickUpCondition => _itemPickUpCondition;
         public EntityIdentity ItemIdentity { get; private set; }
+        public bool SuppressDefaultAmmoCreation => _suppressDefaultAmmoCreation;
 
         public static ItemPickUpEvent Create(ItemData itemData)
         {
@@ -87,13 +103,27 @@ namespace KoiAI.Item
             return source;
         }
 
+        public static ItemPickUpEvent CreateRuntimeWithCondition(
+            ItemPickUpEvent source,
+            ItemPickUpCondition itemPickUpCondition)
+        {
+            source._itemPickUpCondition = itemPickUpCondition;
+            return source;
+        }
+
         public void SetItemIdentity(EntityIdentity identity)
         {
             ItemIdentity = identity;
         }
+
+        public void SetSuppressDefaultAmmoCreation(bool suppress)
+        {
+            _suppressDefaultAmmoCreation = suppress;
+        }
     }
 
-    [RequireComponent (typeof(MeshRenderer), typeof(MeshFilter), typeof(EntityIdentity))]
+    [RequireComponent(typeof(MeshRenderer), typeof(MeshFilter), typeof(EntityIdentity))]
+    [RequireComponent(typeof(Rigidbody))]
     public class ItemProp : MonoBehaviour
     {
         [BoxGroup]
@@ -105,16 +135,26 @@ namespace KoiAI.Item
         private MeshRenderer _meshRenderer;
         private MeshFilter _meshFilter;
         private EntityIdentity _itemIdentity;
-        private string _ownerTag;
         private bool _isPickingUp;
+        private float _pickupBlockedUntil;
 
         public ItemData ItemData => _itemPickUpEvent.ItemData;
         private void Awake()
         {
-            _ownerTag = GameTags.GetGameTag(_itemOwnerTag);
             _meshRenderer = GetComponent<MeshRenderer>();
             _meshFilter = GetComponent<MeshFilter>();
             _itemIdentity = GetComponent<EntityIdentity>();
+            if (_itemIdentity == null)
+            {
+                _itemIdentity = gameObject.AddComponent<EntityIdentity>();
+            }
+            Rigidbody rigidbody = GetComponent<Rigidbody>();
+            if (rigidbody == null)
+            {
+                rigidbody = gameObject.AddComponent<Rigidbody>();
+            }
+            rigidbody.isKinematic = true;
+            rigidbody.useGravity = false;
             if (_itemPickUpEvent.ItemData != null)
             {
                 _itemIdentity.SetEntityData(_itemPickUpEvent.ItemData);
@@ -125,47 +165,157 @@ namespace KoiAI.Item
         private void SetItemProp()
         {
             ItemData itemData = _itemPickUpEvent.ItemData;
-            if(itemData == null || _meshFilter.mesh == null || _meshRenderer.material == null)
+            if (itemData == null)
             {
                 return;
             }
-            _meshFilter.mesh = itemData.ItemMesh;
-            _meshRenderer.materials = itemData.ItemMaterials;
+            if (_meshFilter != null && itemData.ItemMesh != null)
+            {
+                _meshFilter.mesh = itemData.ItemMesh;
+            }
+            if (_meshRenderer != null && itemData.ItemMaterials != null && itemData.ItemMaterials.Length > 0)
+            {
+                _meshRenderer.materials = itemData.ItemMaterials;
+            }
         }
 
         public void InitializeRuntime(ItemData itemData)
+        {
+            InitializeRuntime(itemData, ItemPickUpSize.None);
+        }
+
+        public void InitializeRuntime(ItemData itemData, ItemPickUpSize ownerSize)
+        {
+            InitializeRuntime(itemData, ownerSize, false);
+        }
+
+        public void InitializeRuntime(
+            ItemData itemData,
+            ItemPickUpSize ownerSize,
+            bool suppressDefaultAmmoCreation)
         {
             if (itemData == null)
             {
                 return;
             }
 
+            if (_itemIdentity == null)
+            {
+                _itemIdentity = GetComponent<EntityIdentity>();
+                if (_itemIdentity == null)
+                {
+                    _itemIdentity = gameObject.AddComponent<EntityIdentity>();
+                }
+            }
             _itemPickUpEvent = ItemPickUpEvent.CreateRuntime(_itemPickUpEvent, itemData);
+            if (itemData.ItemPickUpCondition != null)
+            {
+                _itemPickUpEvent = ItemPickUpEvent.CreateRuntimeWithCondition(
+                    _itemPickUpEvent,
+                    itemData.ItemPickUpCondition);
+            }
+            else
+            {
+                _itemPickUpEvent = ItemPickUpEvent.CreateRuntimeWithCondition(
+                    _itemPickUpEvent,
+                    new ItemPickUpCondition());
+            }
+            if (ownerSize != ItemPickUpSize.None &&
+                itemData.ItemPickUpCondition != null &&
+                itemData.ItemPickUpCondition.itemSizeCompareCondition.ComparisonType != ComparisonType.None)
+            {
+                ItemPickUpCondition runtimeCondition = _itemPickUpEvent.ItemPickUpCondition;
+                runtimeCondition.itemSizeCompareCondition =
+                    new CompareEnumCondition<ItemPickUpSize>(
+                        ownerSize,
+                        ComparisonType.Equal,
+                        false);
+                runtimeCondition.hpCompareCondition =
+                    itemData.ItemPickUpCondition != null
+                        ? itemData.ItemPickUpCondition.hpCompareCondition
+                        : runtimeCondition.hpCompareCondition;
+                runtimeCondition.slotCountCompareCondition =
+                    itemData.ItemPickUpCondition != null
+                        ? itemData.ItemPickUpCondition.slotCountCompareCondition
+                        : runtimeCondition.slotCountCompareCondition;
+                _itemPickUpEvent = ItemPickUpEvent.CreateRuntimeWithCondition(
+                    _itemPickUpEvent,
+                    runtimeCondition);
+            }
+            _itemPickUpEvent.SetSuppressDefaultAmmoCreation(suppressDefaultAmmoCreation);
             _itemIdentity.SetEntityData(itemData);
             SetItemProp();
         }
 
+        public void BeginPickupGrace(float duration = 0.75f)
+        {
+            _pickupBlockedUntil = Time.time + Mathf.Max(0f, duration);
+            _isPickingUp = false;
+        }
+
         private void OnTriggerEnter(Collider other)
         {
-            if(other.CompareTag(_ownerTag))
-            {
-                if (other.TryGetComponent(out ItemPickUpInteractable interactable))
-                {
-                    ItemPickUpCondition currentConditionData = interactable.GetItemPickUpConditionData();
-                    ItemPickUpConditionBinder conditionBinder = interactable.GetItemPickUpConditionBinder();
-                    conditionBinder.RefreshProviders(currentConditionData, _itemPickUpEvent.ItemPickUpCondition);
+            TryPickup(other);
+        }
 
-                    bool canPickUp = _itemPickUpEvent.ItemPickUpCondition.CheckCanPickUp(currentConditionData);
-                    if (!canPickUp)
-                    {
-                        return;
-                    }
-                    ItemPickUpEvent pickUpEvent = _itemPickUpEvent;
-                    pickUpEvent.SetItemIdentity(_itemIdentity);
-                    interactable.Interact(pickUpEvent);
-                    Destroy(gameObject);
-                }
+        private void OnTriggerStay(Collider other)
+        {
+            TryPickup(other);
+        }
+
+        private void TryPickup(Collider other)
+        {
+            if (_isPickingUp || Time.time < _pickupBlockedUntil)
+            {
+                return;
             }
+
+            if (!other.TryGetComponent(out ItemPickUpInteractable interactable))
+            {
+                interactable = other.GetComponentInParent<ItemPickUpInteractable>();
+            }
+            if (interactable == null)
+            {
+                return;
+            }
+
+            TryPickup(interactable);
+        }
+
+        private void TryPickup(ItemPickUpInteractable interactable)
+        {
+            if (_isPickingUp || Time.time < _pickupBlockedUntil)
+            {
+                return;
+            }
+
+            _isPickingUp = true;
+            ItemPickUpCondition currentConditionData = interactable.GetItemPickUpConditionData();
+            ItemPickUpConditionBinder conditionBinder = interactable.GetItemPickUpConditionBinder();
+            if (conditionBinder != null)
+            {
+                conditionBinder.RefreshProviders(currentConditionData, _itemPickUpEvent.ItemPickUpCondition);
+            }
+
+            bool canPickUp = _itemPickUpEvent.ItemPickUpCondition == null ||
+                             _itemPickUpEvent.ItemPickUpCondition.CheckCanPickUp(currentConditionData);
+            if (!canPickUp)
+            {
+                _isPickingUp = false;
+                return;
+            }
+
+            ItemPickUpEvent pickUpEvent = _itemPickUpEvent;
+            pickUpEvent.SetItemIdentity(_itemIdentity);
+            bool pickedUp = interactable.TryInteract(pickUpEvent);
+            if (pickedUp)
+            {
+                gameObject.SetActive(false);
+                Destroy(gameObject);
+                return;
+            }
+
+            _isPickingUp = false;
         }
     }
 }

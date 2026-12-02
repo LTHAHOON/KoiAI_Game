@@ -175,6 +175,17 @@ namespace KoiAI.Item
             return slot;
         }
 
+        public ItemBase GetLastCreatedItem(ItemSlotType itemSlotType)
+        {
+            if (!_dicPushedItem.TryGetValue((int)itemSlotType, out var itemList) ||
+                itemList == null ||
+                itemList.Count == 0)
+            {
+                return null;
+            }
+            return itemList[^1];
+        }
+
         private bool TryGetEmptySlotFirst(out Slot slot, ItemSlotType itemSlotType)
         {
             slot = null;
@@ -190,7 +201,7 @@ namespace KoiAI.Item
                     slot = emptySlot;
                 }
             }
-            return bGet;
+            return slot != null;
         }
 
         public void SelectItemSlot(ItemSlotType itemSlotType, int index)
@@ -280,22 +291,32 @@ namespace KoiAI.Item
         /// </summary>
         public void CreateAndPushItem(PlayerController itemOwner, Transform itemParent, ItemSlotType itemSlotType, ItemData itemData)
         {
+            TryCreateAndPushItem(itemOwner, itemParent, itemSlotType, itemData);
+        }
+
+        public bool TryCreateAndPushItem(PlayerController itemOwner, Transform itemParent, ItemSlotType itemSlotType, ItemData itemData)
+        {
+            if (itemData == null)
+            {
+                return false;
+            }
             if (!_dicPushedItem.ContainsKey((int)itemSlotType))
-                return;
+                return false;
             if (!TryGetEmptySlotFirst(out Slot newSlot, itemSlotType))
-                return;
+                return false;
 
             Renderer itemUI = CreateItemUI(newSlot, itemData.ItemTex);
             ItemBase newItem = CreateItem(itemOwner, itemParent, itemUI, itemSlotType, itemData);
             if(newItem == null)
             {
-                return;
+                return false;
             }
 
             newSlot.PushItem(newItem);
             _pushedSlotSet.Add(newSlot);
             _dicPushedItem[(int)itemSlotType].Add(newItem);
             newItem.SetItemCountInSlot();
+            return true;
         }
 
         /// <summary>

@@ -1489,6 +1489,42 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 9
       objectReference: {fileID: 0}
+    - target: {fileID: 4628112734508581325, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.025800128
+      objectReference: {fileID: 0}
+    - target: {fileID: 4628112734508581325, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.013000123
+      objectReference: {fileID: 0}
+    - target: {fileID: 4628112734508581325, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.014500198
+      objectReference: {fileID: 0}
+    - target: {fileID: 4628112734508581325, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.6348037
+      objectReference: {fileID: 0}
+    - target: {fileID: 4628112734508581325, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.33545035
+      objectReference: {fileID: 0}
+    - target: {fileID: 4628112734508581325, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.6348037
+      objectReference: {fileID: 0}
+    - target: {fileID: 4628112734508581325, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.28551966
+      objectReference: {fileID: 0}
+    - target: {fileID: 4628112734508581325, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 48.434
+      objectReference: {fileID: 0}
+    - target: {fileID: 4628112734508581325, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 90
+      objectReference: {fileID: 0}
     - target: {fileID: 4845681797999169838, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
       propertyPath: m_Layer
       value: 9
@@ -1516,6 +1552,42 @@ PrefabInstance:
     - target: {fileID: 6802410765226507102, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
       propertyPath: m_Layer
       value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830768617291532801, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.025800187
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830768617291532801, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.013000216
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830768617291532801, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.015799845
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830768617291532801, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.6348037
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830768617291532801, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.33545035
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830768617291532801, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.6348037
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830768617291532801, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.28551966
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830768617291532801, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 48.434
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830768617291532801, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 6872947394434873408, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
       propertyPath: m_Layer
@@ -4071,14 +4143,14 @@ RectTransform:
   m_GameObject: {fileID: 370902832}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.018511, y: 1.0185112, z: 1.0185112}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1223714603}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 710, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -275, y: 0}
   m_SizeDelta: {x: 5, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &370902834
@@ -12692,10 +12764,6 @@ PrefabInstance:
       propertyPath: '_dropItems.Array.data[4]'
       value: 
       objectReference: {fileID: 11400000, guid: 10c56144d088c37408366b504ae6d212, type: 2}
-    - target: {fileID: 8162542976465626179, guid: b519efd0bfa34344dbdea83767dca176, type: 3}
-      propertyPath: m_TagString
-      value: PlayerInteractable
-      objectReference: {fileID: 0}
     - target: {fileID: 8162542976465626189, guid: b519efd0bfa34344dbdea83767dca176, type: 3}
       propertyPath: m_Layer
       value: 9
@@ -24236,6 +24304,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Player.PlayerEquipment
   _valueData:
     _itemPickUpSize: 0
+    _itemDropScale: 1
   _inventorySystem: {fileID: 203856415}
   _weaponInfoControl: {fileID: 302235595}
   _itemPropDropper:
@@ -24355,11 +24424,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Player.PlayerInteractor
   _rayOrigin: {fileID: 2116610958}
-  _interactRadius: 0.2
+  _interactRadius: 3
   _interactDistance: 5.5
   _interactableLayerMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 960
   _maxHitCount: 6
   _playerInteractableTag: PlayerInteractable
 --- !u!114 &2116611002
@@ -25047,7 +25116,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!1001 &931407585908019153
 PrefabInstance:
   m_ObjectHideFlags: 0

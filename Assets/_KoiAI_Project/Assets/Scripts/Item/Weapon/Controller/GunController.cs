@@ -331,5 +331,10 @@ namespace KoiAI.Item
         public int RemainingBallCount => _remainingBallCount;
         public int CurBallLoadCount => _curBallLoadCount;
         public int RemainingBallLoadCount => _remainingBallLoadCount;
+        public int TotalBallCount => _gunData != null && _gunData.IsInfiniteLoad
+            ? 0
+            : IsFireLoading()
+                ? CurBallLoadCount + RemainingBallLoadCount
+                : CurBallCount + RemainingBallCount;
     }
 }

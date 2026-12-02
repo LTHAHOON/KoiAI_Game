@@ -12,6 +12,7 @@ using NaughtyAttributes.Editor;
 
 namespace KoiAI.Health
 {
+    #if UNITY_EDITOR
     [CustomEditor(typeof(SeparatedDeath))]
     public class SeparatedDeathEditor : NaughtyInspector
     {
@@ -27,6 +28,7 @@ namespace KoiAI.Health
             base.OnInspectorGUI();
         }
     }
+    #endif
     
     [Serializable]
     public struct SeparatedObjData

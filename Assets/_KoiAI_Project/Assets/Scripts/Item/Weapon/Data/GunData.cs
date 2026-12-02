@@ -10,6 +10,8 @@ namespace KoiAI.Item
         [SerializeField]
         private BulletData _bulletData;
         [SerializeField]
+        private BulletData[] _bulletDropData;
+        [SerializeField]
         [Tooltip("이 무기가 사용할 탄환 궤적 프리팹입니다. 비어 있으면 이 무기의 tracer가 재생되지 않습니다.")]
         private LineRenderer _tracerPrefab;
         [SerializeField]
@@ -44,6 +46,7 @@ namespace KoiAI.Item
         public int LoadMaxCount => _loadMaxCount;
         public float LaunchSpeed => _launchSpeed;
         public BulletData BulletData => _bulletData;
+        public BulletData[] BulletDropData => _bulletDropData;
         public LineRenderer TracerPrefab => _tracerPrefab;
         public float LoadTime => _loadTime;
         public float MaxPitchAngle => _maxPitchAngle;

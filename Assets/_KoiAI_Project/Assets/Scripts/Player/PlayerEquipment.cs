@@ -18,8 +18,11 @@ namespace KoiAI.Player
     {
         [SerializeField]
         private ItemPickUpSize _itemPickUpSize;
+        [SerializeField, Min(0.1f)]
+        private float _itemDropScale = 1f;
 
         public ItemPickUpSize ItemPickUpSize => _itemPickUpSize;
+        public float ItemDropScale => Mathf.Max(0.1f, _itemDropScale);
     }
 
     [RequireComponent(typeof(ItemPickUpInteractable), typeof(ItemPickUpConditionBinder))]
@@ -36,7 +39,7 @@ namespace KoiAI.Player
             public readonly ItemCategory Category => _category;
             public readonly Transform Point => _point;
             #endregion
-            
+
             public PlayerEquipmentPoint(ItemCategory category, Transform point)
             {
                 _category = category;
@@ -56,10 +59,10 @@ namespace KoiAI.Player
         [SerializeField]
         private ItemProp _itemPropPrefab;
         [Header("장착된 아이템")]
-        [SerializeField] 
+        [SerializeField]
         private List<ItemData> _equipDatas = new();
         [Header("장착되지 않은 아이템 ")]
-        [SerializeField] 
+        [SerializeField]
         private List<ItemData> _notEquipDatas = new();
         [Header("장비 저장 위치")]
         [SerializeField]
@@ -93,7 +96,7 @@ namespace KoiAI.Player
             AddItemParent(ItemCategory.Weapon, playerSkin.WeaponPoint);
             AddItemParent(ItemCategory.Resource, playerSkin.ResoucePoint);
             #endregion
-            
+
             #region 인스펙터 아이템 저장 위치 세팅
             for (int i = 0; i < _itemParentPoints.Count; i++)
             {
@@ -122,8 +125,12 @@ namespace KoiAI.Player
             _itemInteractable = GetComponent<ItemPickUpInteractable>();
             _itemInteractable.OnInteract.Subscribe(itemPickUpEvent =>
             {
-                PickUpItem(itemPickUpEvent.ItemData);
-            });
+                _itemInteractable.SetInteractionResult(
+                    PickUpItem(
+                        itemPickUpEvent.ItemData,
+                        ItemSlotType.NotEquipped,
+                        itemPickUpEvent.SuppressDefaultAmmoCreation));
+            }).AddTo(this);
 
             #endregion
 
@@ -133,7 +140,7 @@ namespace KoiAI.Player
             InputService.PlayerIA.Player.DropItem.started += OnDropItem;
             InputService.PlayerIA.Player.DropItem.performed += OnDropItem;
             InputService.PlayerIA.Player.DropItem.canceled += OnDropItem;
-            if(_inventorySystem.TryGetInventorySlot(ItemSlotType.NotEquipped, out var inventorySlot))
+            if (_inventorySystem.TryGetInventorySlot(ItemSlotType.NotEquipped, out var inventorySlot))
             {
                 _maxSelectNotEquipIndex = inventorySlot.SlotData.SlotCount;
             }
@@ -198,20 +205,220 @@ namespace KoiAI.Player
             _itemPropDropper.SetRuntimeItemPropPrefab(_itemPropPrefab);
 
             ItemData itemData = selectedItem.GetItemData();
-            if (!_itemPropDropper.TryDropItemProp(itemData, Owner.transform.position, Owner.transform.forward))
+            float dropScale = _valueData != null ? _valueData.ItemDropScale : 1f;
+            ItemPickUpSize ownerSize = _valueData != null ? _valueData.ItemPickUpSize : ItemPickUpSize.None;
+            if (!_itemPropDropper.TryDropItemProp(
+                itemData,
+                Owner.transform.position,
+                Owner.transform.forward,
+                dropScale,
+                ownerSize,
+                IsAmmoWeapon(itemData)))
             {
                 return;
             }
 
+            TryDropRemainingAmmo(selectedItem, dropScale, ownerSize);
+
             if (selectedItem is WeaponBase && selectedItem.TryGetComponent(out WeaponControllerBase weaponController) && Owner.CurrentWeaponController == weaponController)
             {
                 Owner.UnregisterWeaponController(weaponController);
+                SetWeaponInfo(0, 0);
             }
 
             RemoveItemInSlot(selectedItem);
         }
 
+        private static bool IsAmmoWeapon(ItemData itemData)
+        {
+            if (itemData == null || itemData.ItemPrefab == null)
+            {
+                return false;
+            }
+            return itemData.ItemPrefab is CannonItem || itemData.ItemPrefab is GunItem;
+        }
+
+        private void TryDropRemainingAmmo(ItemBase selectedItem, float dropScale, ItemPickUpSize ownerSize)
+        {
+            int remainingAmmoCount = 0;
+            ItemData[] candidates = null;
+            ItemData fallbackCandidate = null;
+
+            if (selectedItem is CannonItem cannonItem)
+            {
+                remainingAmmoCount = cannonItem.RemainingAmmoCount;
+                candidates = GetCannonAmmoCandidates(cannonItem.GetCannonData());
+                if (candidates == null || candidates.Length == 0)
+                {
+                    CannonData cannonData = cannonItem.GetCannonData();
+                    fallbackCandidate = cannonData != null ? cannonData.CannonBallData : null;
+                }
+            }
+            else if (selectedItem is GunItem gunItem)
+            {
+                remainingAmmoCount = gunItem.RemainingAmmoCount;
+                candidates = GetGunAmmoCandidates(gunItem.GetGunData());
+                if (candidates == null || candidates.Length == 0)
+                {
+                    GunData gunData = gunItem.GetGunData();
+                    fallbackCandidate = gunData != null ? gunData.BulletData : null;
+                }
+            }
+
+            if (remainingAmmoCount <= 0)
+            {
+                return;
+            }
+
+            if (candidates != null && candidates.Length > 0)
+            {
+                TryDropAmmoCandidates(candidates, remainingAmmoCount, dropScale, ownerSize);
+                return;
+            }
+
+            if (fallbackCandidate != null)
+            {
+                TryDropAmmoCandidates(
+                    fallbackCandidate,
+                    remainingAmmoCount,
+                    dropScale,
+                    ownerSize);
+            }
+        }
+
+        private void TryDropAmmoCandidates(ItemData[] candidates, int remainingAmmoCount, float dropScale, ItemPickUpSize ownerSize)
+        {
+            int remaining = remainingAmmoCount;
+            int propCount = 0;
+            while (remaining > 0)
+            {
+                ItemData candidate = GetLargestAmmoCandidate(candidates, remaining);
+                if (candidate == null)
+                {
+                    break;
+                }
+
+                int stackCount = remaining / candidate.ItemCount;
+                propCount += stackCount;
+                remaining -= stackCount * candidate.ItemCount;
+            }
+
+            if (remaining > 0)
+            {
+                Debug.Log($"잔여 탄약 {remaining}발을 기존 후보 데이터로 표현할 수 없습니다.");
+            }
+
+            Vector3 right = Vector3.ProjectOnPlane(Owner.transform.right, Vector3.up).normalized;
+            if (right.sqrMagnitude < 0.001f)
+            {
+                right = Vector3.right;
+            }
+
+            remaining = remainingAmmoCount;
+            int propIndex = 0;
+            while (remaining > 0)
+            {
+                ItemData candidate = GetLargestAmmoCandidate(candidates, remaining);
+                if (candidate == null)
+                {
+                    break;
+                }
+
+                int stackCount = remaining / candidate.ItemCount;
+                for (int stack = 0; stack < stackCount; stack++)
+                {
+                    float horizontalOffset = (propIndex - (propCount - 1) * 0.5f) * 0.5f;
+                    Vector3 dropOrigin = Owner.transform.position + right * horizontalOffset;
+                    _itemPropDropper.TryDropItemProp(candidate, dropOrigin, Owner.transform.forward, dropScale, ownerSize);
+                    propIndex++;
+                }
+                remaining -= stackCount * candidate.ItemCount;
+            }
+        }
+
+        private void TryDropAmmoCandidates(ItemData candidate, int remainingAmmoCount, float dropScale, ItemPickUpSize ownerSize)
+        {
+            if (candidate == null || candidate.ItemCount <= 0)
+            {
+                return;
+            }
+
+            int propCount = remainingAmmoCount / candidate.ItemCount;
+            int remaining = remainingAmmoCount - propCount * candidate.ItemCount;
+            if (remaining > 0)
+            {
+                Debug.LogWarning(
+                    $"잔여 탄약 {remaining}발을 기존 후보 데이터로 표현할 수 없습니다.",
+                    this);
+            }
+
+            Vector3 right = Vector3.ProjectOnPlane(Owner.transform.right, Vector3.up).normalized;
+            if (right.sqrMagnitude < 0.001f)
+            {
+                right = Vector3.right;
+            }
+
+            for (int i = 0; i < propCount; i++)
+            {
+                float horizontalOffset = (i - (propCount - 1) * 0.5f) * 0.5f;
+                Vector3 dropOrigin = Owner.transform.position + right * horizontalOffset;
+                _itemPropDropper.TryDropItemProp(candidate, dropOrigin, Owner.transform.forward, dropScale, ownerSize);
+            }
+        }
+
+        private static ItemData GetLargestAmmoCandidate(ItemData[] candidates, int remainingAmmoCount)
+        {
+            ItemData largest = null;
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                ItemData candidate = candidates[i];
+                if (candidate == null || candidate.ItemCount <= 0 || candidate.ItemCount > remainingAmmoCount)
+                {
+                    continue;
+                }
+                if (largest == null || candidate.ItemCount > largest.ItemCount)
+                {
+                    largest = candidate;
+                }
+            }
+            return largest;
+        }
+
+        private static ItemData[] GetCannonAmmoCandidates(CannonData cannonData)
+        {
+            if (cannonData == null)
+            {
+                return null;
+            }
+            if (cannonData.CannonBallDropData != null && cannonData.CannonBallDropData.Length > 0)
+            {
+                return cannonData.CannonBallDropData;
+            }
+            return null;
+        }
+
+        private static ItemData[] GetGunAmmoCandidates(GunData gunData)
+        {
+            if (gunData == null)
+            {
+                return null;
+            }
+            if (gunData.BulletDropData != null && gunData.BulletDropData.Length > 0)
+            {
+                return gunData.BulletDropData;
+            }
+            return null;
+        }
+
         public bool PickUpItem(ItemData itemData, ItemSlotType slotType = ItemSlotType.NotEquipped)
+        {
+            return PickUpItem(itemData, slotType, false);
+        }
+
+        public bool PickUpItem(
+            ItemData itemData,
+            ItemSlotType slotType,
+            bool suppressDefaultAmmoCreation)
         {
             if (itemData == null)
             {
@@ -222,27 +429,38 @@ namespace KoiAI.Player
             bool isExistEmptySlot = IsExistEmptySlot(itemList, slotType);
             if (isExistEmptySlot)
             {
-                itemList.Add(itemData);
                 Transform parent = _dicItemParentPoint[itemData.ItemPrefab.Category];
-                _inventorySystem.CreateAndPushItem(Owner, parent, slotType, itemData);
-                return true;
+                bool registered = _inventorySystem.TryCreateAndPushItem(Owner, parent, slotType, itemData);
+                if (registered)
+                {
+                    itemList.Add(itemData);
+                    if (suppressDefaultAmmoCreation)
+                    {
+                        ItemBase pickedUpItem = _inventorySystem.GetLastCreatedItem(slotType);
+                        if (pickedUpItem is WeaponBase weapon)
+                        {
+                            weapon.SuppressDefaultAmmoCreation();
+                        }
+                    }
+                    return true;
+                }
             }
 
             return false;
         }
-    
+
         private List<ItemData> GetItemList(ItemSlotType itemSlotType)
         {
             switch (itemSlotType)
             {
                 case ItemSlotType.Equipped:
-                {
-                    return _equipDatas;
-                }
+                    {
+                        return _equipDatas;
+                    }
                 case ItemSlotType.NotEquipped:
-                {
-                    return _notEquipDatas;
-                }
+                    {
+                        return _notEquipDatas;
+                    }
                 default:
                     return null;
             }
@@ -250,7 +468,7 @@ namespace KoiAI.Player
 
         private void OnUseItem(InputAction.CallbackContext context)
         {
-            if(context.performed)
+            if (context.performed)
             {
                 Slot selectedSlot = GetSelectedSlot(ItemSlotType.NotEquipped);
                 if (!selectedSlot)
@@ -282,7 +500,7 @@ namespace KoiAI.Player
         public void EquipItem(ItemBase item)
         {
             ItemData itemData = item.GetItemData();
-            if(!_notEquipDatas.Contains(itemData))
+            if (!_notEquipDatas.Contains(itemData))
             {
                 return;
             }
@@ -294,12 +512,12 @@ namespace KoiAI.Player
         private int _maxSelectNotEquipIndex = 0;
         private void OnSelectNotEquipItem(InputAction.CallbackContext context)
         {
-            if(context.performed)
+            if (context.performed)
             {
                 float value = context.ReadValue<float>();
                 int iValue = Mathf.RoundToInt(value);
                 _curSelectNotEquipIndex += iValue;
-                if(_curSelectNotEquipIndex < 0)
+                if (_curSelectNotEquipIndex < 0)
                 {
                     _curSelectNotEquipIndex = _maxSelectNotEquipIndex - 1;
                 }
@@ -325,7 +543,7 @@ namespace KoiAI.Player
 
                 _inventorySystem.TryGetInventorySlot(ItemSlotType.Equipped, out var inventorySlot);
                 Slot slot = _inventorySystem.FindSlotWithIndex(inventorySlot, curSelectedIndex);
-                if(!slot)
+                if (!slot)
                 {
                     return;
                 }
@@ -353,16 +571,16 @@ namespace KoiAI.Player
                 return;
             }
             IList<ItemData> itemList = GetItemList(slotTypeToPush);
-            if(itemList == null)
+            if (itemList == null)
             {
                 return;
             }
-        
+
             itemList.Add(itemData);
             Transform itemParent = GetItemParent(itemData.ItemPrefab.Category);
             _inventorySystem.CreateAndPushItem(Owner, itemParent, slotTypeToPush, itemData);
         }
-    
+
         public void RemoveItemInSlot(ItemBase item)
         {
             Slot slot = _inventorySystem.GetSlotWithItem(item);
@@ -370,7 +588,7 @@ namespace KoiAI.Player
 
             IList<ItemData> itemDatas = GetItemList(itemSlotType);
             ItemData itemData = item.GetItemData();
-            if(itemDatas == null || itemData == null || slot == null)
+            if (itemDatas == null || itemData == null || slot == null)
             {
                 return;
             }
@@ -404,17 +622,17 @@ namespace KoiAI.Player
             return selectedSlot;
         }
 
-        
+
         private void AddItemParent(ItemCategory category, Transform parent)
         {
             PlayerEquipmentPoint point = new PlayerEquipmentPoint(category, parent);
             _itemParentPoints.Add(point);
             _dicItemParentPoint.TryAdd(point.Category, point.Point);
         }
-        
+
         public Transform GetItemParent(ItemCategory category)
         {
-            if(_dicItemParentPoint.TryGetValue(category, out Transform parent))
+            if (_dicItemParentPoint.TryGetValue(category, out Transform parent))
             {
                 return parent;
             }
@@ -423,7 +641,7 @@ namespace KoiAI.Player
 
         public bool IsExistSameID(ItemBase item, ItemSlotType slotTypeToFind)
         {
-            var itemList =  GetItemList(slotTypeToFind);
+            var itemList = GetItemList(slotTypeToFind);
             for (int i = 0; i < itemList.Count; i++)
             {
                 if (itemList[i].ItemId == item.GetItemData().ItemId)
@@ -433,27 +651,20 @@ namespace KoiAI.Player
             }
             return false;
         }
-    
+
         public bool IsExistEmptySlot(List<ItemData> itemList, ItemSlotType slotType)
         {
-            _inventorySystem.TryGetInventorySlot(slotType, out var inventorySlot);
-            int curExistedCount = itemList.Count;
-            int maxSlotCount = inventorySlot.SlotData.SlotCount;
-            if (curExistedCount < maxSlotCount)
-            {
-                return true;
-            }
-            return false;
+            return GetRemainingSlotCountFor(slotType) > 0;
         }
 
         public void RefreshItemPickUpCondition(ItemPickUpCondition currentConditionData, ItemPickUpCondition compareCondition)
         {
-            int remainingSlotCount = GetRemainingSlotCount();
-            int maxSlotCount = GetMaxSlotCount();
+            if (currentConditionData == null)
+            {
+                return;
+            }
 
-            var compareSlotCountCondtiion = compareCondition.slotCountCompareCondition;
-            compareSlotCountCondtiion.SetCompareValue(maxSlotCount);
-            compareCondition.slotCountCompareCondition = compareSlotCountCondtiion;
+            int remainingSlotCount = GetRemainingSlotCount();
 
             var conditionSlotCountData = currentConditionData.slotCountCompareCondition;
             conditionSlotCountData.SetCompareValue(remainingSlotCount);
@@ -466,12 +677,38 @@ namespace KoiAI.Player
 
         public int GetMaxSlotCount()
         {
-            _inventorySystem.TryGetInventorySlot(ItemSlotType.NotEquipped, out var inventorySlot);
-            int maxSlotCount = inventorySlot.SlotData.SlotCount;
-            return maxSlotCount;
+            if (_inventorySystem != null &&
+                _inventorySystem.TryGetInventorySlot(ItemSlotType.NotEquipped, out var inventorySlot) &&
+                inventorySlot != null &&
+                inventorySlot.SlotData != null)
+            {
+                return inventorySlot.SlotData.SlotCount;
+            }
+            return 0;
         }
 
-        public int GetRemainingSlotCount() => _notEquipDatas.Count;
+        private int GetRemainingSlotCountFor(ItemSlotType slotType)
+        {
+            if (_inventorySystem == null ||
+                !_inventorySystem.TryGetInventorySlot(slotType, out var inventorySlot) ||
+                inventorySlot == null ||
+                inventorySlot.SlotList == null)
+            {
+                return 0;
+            }
+
+            int remainingCount = 0;
+            for (int i = 0; i < inventorySlot.SlotList.Count; i++)
+            {
+                if (inventorySlot.SlotList[i].IsEmpty())
+                {
+                    remainingCount++;
+                }
+            }
+            return remainingCount;
+        }
+
+        public int GetRemainingSlotCount() => GetRemainingSlotCountFor(ItemSlotType.NotEquipped);
 
 
         public ItemPickUpSize ItemPickUpSize => _valueData.ItemPickUpSize;
