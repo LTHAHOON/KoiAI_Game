@@ -21,6 +21,32 @@ namespace KoiAI.Interact
         private AudioSFXTarget _mainSFXTarget;
 
         private EntityIdentity _myIdentity;
+        private bool _lastInteractionAccepted;
+
+        public override void Interact(ItemPickUpEvent dataEvent)
+        {
+            _lastInteractionAccepted = false;
+            base.Interact(dataEvent);
+            if (!_lastInteractionAccepted)
+            {
+                return;
+            }
+
+            AudioManager.Instance.PlaySFX(_mainSFXTarget, dataEvent.ItemAudioData, transform.position);
+            GameplayEvents.OnCollected?.Invoke(new(_myIdentity, dataEvent.ItemIdentity, 1));
+        }
+
+        public bool TryInteract(ItemPickUpEvent dataEvent)
+        {
+            Interact(dataEvent);
+            return _lastInteractionAccepted;
+        }
+
+        public void SetInteractionResult(bool accepted)
+        {
+            _lastInteractionAccepted = accepted;
+        }
+
         private void Awake()
         {
             _myIdentity = GetComponent<EntityIdentity>();

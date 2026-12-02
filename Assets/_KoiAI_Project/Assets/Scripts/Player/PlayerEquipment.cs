@@ -77,8 +77,7 @@ namespace KoiAI.Player
             _weaponInfoControl = FindAnyObjectByType<WeaponInfoControl>();
         }
 
-        public override void Init(PlayerFeatureValueData playerFeatureValueData = null, 
-            PlayerFeatureExtensionData playerFeatureExtensionData = null)
+        public override void Init(PlayerFeatureValueData playerFeatureValueData = null, PlayerFeatureExtensionData playerFeatureExtensionData = null)
         {
             PlayerSkin playerSkin = Owner.CurrentPlayerSkin;
             if (playerSkin == null)
@@ -204,8 +203,7 @@ namespace KoiAI.Player
                 return;
             }
 
-            if (selectedItem is WeaponBase && selectedItem.TryGetComponent(out WeaponControllerBase weaponController) &&
-                Owner.CurrentWeaponController == weaponController)
+            if (selectedItem is WeaponBase && selectedItem.TryGetComponent(out WeaponControllerBase weaponController) && Owner.CurrentWeaponController == weaponController)
             {
                 Owner.UnregisterWeaponController(weaponController);
             }

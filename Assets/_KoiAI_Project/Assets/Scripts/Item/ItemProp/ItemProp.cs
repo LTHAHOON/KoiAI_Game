@@ -37,10 +37,6 @@ namespace KoiAI.Item
                 //조건이 없을 경우 true 반환
                 return true;
             }
-            if(!currentConditionData.IsAllDataOnly(currentConditionData))
-            {
-                return false;
-            }
             var curOwnerSizeData = currentConditionData.itemSizeCompareCondition;
             var curHpRatioData = currentConditionData.hpCompareCondition;
             var curSlotCountData = currentConditionData.slotCountCompareCondition;
@@ -85,6 +81,12 @@ namespace KoiAI.Item
             };
         }
 
+        public static ItemPickUpEvent CreateRuntime(ItemPickUpEvent source, ItemData itemData)
+        {
+            source._itemData = itemData;
+            return source;
+        }
+
         public void SetItemIdentity(EntityIdentity identity)
         {
             ItemIdentity = identity;
@@ -104,6 +106,7 @@ namespace KoiAI.Item
         private MeshFilter _meshFilter;
         private EntityIdentity _itemIdentity;
         private string _ownerTag;
+        private bool _isPickingUp;
 
         public ItemData ItemData => _itemPickUpEvent.ItemData;
         private void Awake()
@@ -112,7 +115,10 @@ namespace KoiAI.Item
             _meshRenderer = GetComponent<MeshRenderer>();
             _meshFilter = GetComponent<MeshFilter>();
             _itemIdentity = GetComponent<EntityIdentity>();
-            _itemIdentity.SetEntityData(_itemPickUpEvent.ItemData);
+            if (_itemPickUpEvent.ItemData != null)
+            {
+                _itemIdentity.SetEntityData(_itemPickUpEvent.ItemData);
+            }
             SetItemProp();
         }
 
@@ -134,7 +140,7 @@ namespace KoiAI.Item
                 return;
             }
 
-            _itemPickUpEvent = ItemPickUpEvent.Create(itemData);
+            _itemPickUpEvent = ItemPickUpEvent.CreateRuntime(_itemPickUpEvent, itemData);
             _itemIdentity.SetEntityData(itemData);
             SetItemProp();
         }
