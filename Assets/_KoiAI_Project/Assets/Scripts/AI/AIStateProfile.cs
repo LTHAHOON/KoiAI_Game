@@ -22,6 +22,9 @@ namespace KoiAI.AI
         private AIStateType _stateType;
         [SerializeField]
         private List<AIFeatureProperty> _featureProperties = new();
+        [SerializeField]
+        [Tooltip("이 상태에서 허용하되 AIBrainData의 Enable/Disable 조건으로 제어할 Feature 목록입니다.")]
+        private List<AIFeatureProperty> _transitionControlledFeatureProperties = new();
 
         public AIStateFeatureData()
         {
@@ -35,6 +38,8 @@ namespace KoiAI.AI
 
         public AIStateType StateType => _stateType;
         public IReadOnlyList<AIFeatureProperty> FeatureProperties => _featureProperties;
+        public IReadOnlyList<AIFeatureProperty> TransitionControlledFeatureProperties =>
+            _transitionControlledFeatureProperties;
     }
 
     [CreateAssetMenu(fileName = "new AIStateProfile", menuName = "KoiAI/AI/AIStateProfile")]
@@ -46,6 +51,7 @@ namespace KoiAI.AI
         private float _returnArrivalDistance = 0.5f;
 
         [SerializeField]
+        [Tooltip("각 상태에서 StateProfile이 직접 활성/비활성할 Feature 목록입니다. 여기 등록된 Feature는 AIBrainData의 조건 전이보다 우선합니다.")]
         private List<AIStateFeatureData> _stateFeatures = new()
         {
             new AIStateFeatureData(AIStateType.Idle, AIFeatureProperty.Idle),

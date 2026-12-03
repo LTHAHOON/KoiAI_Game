@@ -61,6 +61,8 @@ namespace KoiAI.AI
         private CancellationTokenSource _movementAnimationStopCts;
         private bool _isInitialized;
         private bool _isStarted;
+        private bool _hasPatrolWaitingDirection;
+        private Vector3 _patrolWaitingDirection;
         
         public CancellationToken BeginMovementAnimationStop()
         {
@@ -211,6 +213,17 @@ namespace KoiAI.AI
                 CreateFeature(AIFeatureTransition.CreateStateManaged(featureProperty));
             }
 
+            foreach (AIFeatureProperty featureProperty in
+                     _aiStateController.TransitionControlledFeatures)
+            {
+                if (!_initializedFeatures.Contains(featureProperty))
+                {
+                    Debug.LogError(
+                        $"AIStateProfile transition-controlled feature requires an AIFeatureTransition: {featureProperty}",
+                        this);
+                }
+            }
+
             foreach (AIFeatureProperty featureProperty in _aiStateController.ManagedFeatures)
             {
                 if (!_initializedFeatures.Contains(featureProperty))
@@ -289,6 +302,21 @@ namespace KoiAI.AI
                 {
                     SetFeatureRequest(feature, _aiStateController.IsFeatureDesired(feature.FeatureProperty));
                 }
+                else if (_aiStateController.IsTransitionControlledFeature(feature.FeatureProperty))
+                {
+                    if (!_aiStateController.IsTransitionFeatureAllowed(feature.FeatureProperty))
+                    {
+                        SetFeatureRequest(feature, false);
+                    }
+                    else if (_activeFeatures.Contains(feature.FeatureProperty) ||
+                             _enteredFeatures.Contains(feature.FeatureProperty))
+                    {
+                        if (feature.CheckDisable())
+                        {
+                            SetFeatureRequest(feature, false);
+                        }
+                    }
+                }
                 else if (_activeFeatures.Contains(feature.FeatureProperty)
                     || _enteredFeatures.Contains(feature.FeatureProperty))
                 {
@@ -317,6 +345,16 @@ namespace KoiAI.AI
                 {
                     SetFeatureRequest(feature, _aiStateController.IsFeatureDesired(feature.FeatureProperty));
                 }
+                else if (_aiStateController.IsTransitionControlledFeature(feature.FeatureProperty))
+                {
+                    if (_aiStateController.IsTransitionFeatureAllowed(feature.FeatureProperty) &&
+                        !_activeFeatures.Contains(feature.FeatureProperty) &&
+                        !_enteredFeatures.Contains(feature.FeatureProperty) &&
+                        feature.CheckEnable())
+                    {
+                        SetFeatureRequest(feature, true);
+                    }
+                }
                 else if (!_activeFeatures.Contains(feature.FeatureProperty)
                     && !_enteredFeatures.Contains(feature.FeatureProperty))
                 {
@@ -335,9 +373,7 @@ namespace KoiAI.AI
         {
             foreach (AIFeature feature in _aiFeatures)
             {
-                // Enable또는 Disable중일 때는 업데이트하지 않는다.
-                if (_activeFeatures.Contains(feature.FeatureProperty)
-                    && !_transitioningFeatures.Contains(feature.FeatureProperty))
+                if (_activeFeatures.Contains(feature.FeatureProperty))
                 {
                     feature.UpdateFeature();
                 }
@@ -350,7 +386,9 @@ namespace KoiAI.AI
             {
                 if (_aiStateController.CurrentState == AIStateType.Dead ||
                     (_aiStateController.IsManagedFeature(feature.FeatureProperty) &&
-                     !_aiStateController.IsFeatureDesired(feature.FeatureProperty)))
+                     !_aiStateController.IsFeatureDesired(feature.FeatureProperty)) ||
+                    (_aiStateController.IsTransitionControlledFeature(feature.FeatureProperty) &&
+                     !_aiStateController.IsTransitionFeatureAllowed(feature.FeatureProperty)))
                 {
                     SetFeatureRequest(feature, false);
                 }
@@ -381,6 +419,14 @@ namespace KoiAI.AI
             }
 
             _featureRequests[property] = shouldBeActive;
+            if (shouldBeActive &&
+                _activeFeatures.Contains(property) &&
+                IsTransitioningInDirection(property, false))
+            {
+                CancelFeatureTransition(property);
+                return;
+            }
+
             if (shouldBeActive)
             {
                 EnableFeature(feature).Forget();
@@ -445,16 +491,40 @@ namespace KoiAI.AI
 
             try
             {
+                bool wasActive = _activeFeatures.Contains(property);
+                float delayTime = wasActive
+                    ? (_aiRuntimeSettings?.GetDisableDelayTime(feature) ?? 0f)
+                    : 0f;
+                if (delayTime > 0f)
+                {
+                    feature.OnDisableRequested();
+                }
+
+                bool isCanceled = await UniTask.Delay(
+                    TimeSpan.FromSeconds(delayTime),
+                    cancellationToken: token).SuppressCancellationThrow();
+
+                if (isCanceled)
+                {
+                    if (this)
+                    {
+                        feature.OnDisableCanceled();
+                    }
+                    return;
+                }
+
+                if (!_featureRequests.TryGetValue(property, out bool isRequested) ||
+                    isRequested)
+                {
+                    feature.OnDisableCanceled();
+                    return;
+                }
+
                 _activeFeatures.Remove(property);
                 if (_enteredFeatures.Remove(property))
                 {
                     feature.ExitFeature();
                 }
-
-                float delayTime = _aiRuntimeSettings?.GetDisableDelayTime(feature) ?? 0f;
-                await UniTask.Delay(
-                    TimeSpan.FromSeconds(delayTime),
-                    cancellationToken: token).SuppressCancellationThrow();
             }
             finally
             {
@@ -506,6 +576,18 @@ namespace KoiAI.AI
             transitionCts.Dispose();
         }
 
+        private void CancelFeatureTransition(AIFeatureProperty property)
+        {
+            if (_featureTransitionCts.Remove(property, out CancellationTokenSource transitionCts))
+            {
+                transitionCts.Cancel();
+                transitionCts.Dispose();
+            }
+
+            _featureTransitionDirections.Remove(property);
+            _transitioningFeatures.Remove(property);
+        }
+
         private void CancelAllFeatureTransitions()
         {
             foreach (CancellationTokenSource transitionCts in _featureTransitionCts.Values)
@@ -522,6 +604,24 @@ namespace KoiAI.AI
         public bool IsFeatureActive(AIFeatureProperty property)
         {
             return _activeFeatures.Contains(property);
+        }
+
+        public void SetPatrolWaitingDirection(bool hasDirection, Vector3 direction)
+        {
+            _hasPatrolWaitingDirection = hasDirection;
+            _patrolWaitingDirection = direction;
+            _patrolWaitingDirection.y = 0f;
+            if (_hasPatrolWaitingDirection &&
+                _patrolWaitingDirection.sqrMagnitude <= 0.0001f)
+            {
+                _hasPatrolWaitingDirection = false;
+            }
+        }
+
+        public bool TryGetPatrolWaitingDirection(out Vector3 direction)
+        {
+            direction = _patrolWaitingDirection;
+            return _hasPatrolWaitingDirection;
         }
 
 

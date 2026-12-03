@@ -20,17 +20,34 @@ namespace KoiAI.AI
         public override void EnterFeature()
         {
             Brain.AgentController.StopMovement_Force();
-            if(Brain.AIAnimator)
+            if (_animParamData && Brain.AIAnimator)
             {
-                Brain.AIAnimator.SetBool(_animParamData.IdleParmID, true);
+                _animParamData.SetRunParameter(Brain.AIAnimator, false);
+                _animParamData.SetIdleParameter(Brain.AIAnimator, true);
             }
         }
 
         public override void ExitFeature()
         {
-            if(Brain.AIAnimator)
+            if (_animParamData && Brain.AIAnimator)
             {
-                Brain.AIAnimator.SetBool(_animParamData.IdleParmID, false);
+                _animParamData.SetIdleParameter(Brain.AIAnimator, false);
+            }
+        }
+
+        public override void OnDisableRequested()
+        {
+            if (_animParamData && Brain.AIAnimator)
+            {
+                _animParamData.SetIdleParameter(Brain.AIAnimator, false);
+            }
+        }
+
+        public override void OnDisableCanceled()
+        {
+            if (_animParamData && Brain.AIAnimator)
+            {
+                _animParamData.SetIdleParameter(Brain.AIAnimator, true);
             }
         }
 

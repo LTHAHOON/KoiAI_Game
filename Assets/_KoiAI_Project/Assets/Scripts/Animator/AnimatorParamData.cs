@@ -65,6 +65,11 @@ namespace KoiAI.AnimatorSystem
         [BoxGroup("애니메이터 파라미터(없으면 None)")]
         [Dropdown("GetAnimatorParamList")]
         [OnValueChanged("OnValueChanged")]
+        private string _runParam = "None";
+        [SerializeField]
+        [BoxGroup("애니메이터 파라미터(없으면 None)")]
+        [Dropdown("GetAnimatorParamList")]
+        [OnValueChanged("OnValueChanged")]
         private string _jumpParam;
         [SerializeField]
         [BoxGroup("애니메이터 파라미터(없으면 None)")]
@@ -148,6 +153,8 @@ namespace KoiAI.AnimatorSystem
         /// <summary> -1일 경우 None</summary>
         public int ZMoveParamID => IsNone(_zMoveParam) ? -1 : Animator.StringToHash(_zMoveParam);
         /// <summary> -1일 경우 None</summary>
+        public int RunParamID => IsNone(_runParam) ? -1 : Animator.StringToHash(_runParam);
+        /// <summary> -1일 경우 None</summary>
         public int JumpParmID => IsNone(_jumpParam) ? -1 : Animator.StringToHash(_jumpParam);
         /// <summary> -1일 경우 None</summary>
         public int ReloadParamID => IsNone(_reloadParam) ? -1 : Animator.StringToHash(_reloadParam);
@@ -188,6 +195,60 @@ namespace KoiAI.AnimatorSystem
                     }
                 }
                 return;
+            }
+        }
+
+        public void SetIdleParameter(Animator animator, bool isIdle)
+        {
+            if (!animator || IdleParmID == -1)
+            {
+                return;
+            }
+
+            animator.SetBool(IdleParmID, isIdle);
+        }
+
+        public void SetRunParameter(Animator animator, bool isRunning)
+        {
+            if (!animator || RunParamID == -1)
+            {
+                return;
+            }
+
+            animator.SetBool(RunParamID, isRunning);
+        }
+
+        public void ResetMovementParameters(Animator animator)
+        {
+            if (!animator)
+            {
+                return;
+            }
+
+            switch (_movementAnimatorType)
+            {
+                case MovementAnimatorType.Bool:
+                    if (!IsNone(_moveParam))
+                    {
+                        animator.SetBool(MoveParmID, false);
+                    }
+                    break;
+                case MovementAnimatorType.Speed:
+                    if (!IsNone(_moveParam))
+                    {
+                        animator.SetFloat(MoveParmID, 0f);
+                    }
+                    break;
+                case MovementAnimatorType.Direction:
+                    if (!IsNone(_xMoveParam))
+                    {
+                        animator.SetFloat(XMoveParamID, 0f);
+                    }
+                    if (!IsNone(_zMoveParam))
+                    {
+                        animator.SetFloat(ZMoveParamID, 0f);
+                    }
+                    break;
             }
         }
 

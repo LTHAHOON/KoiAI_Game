@@ -24,6 +24,8 @@ namespace KoiAI.AI
         private AudioData _jumpAudioData;
         [SerializeField]
         private float _moveSpeedMod = 10f;
+        [SerializeField, Min(0.1f)]
+        private float _chaseSpeedMultiplier = 1f;
         [SerializeField]
         private float _jumpForceMod = 10f;
         [SerializeField]
@@ -48,6 +50,8 @@ namespace KoiAI.AI
         public AudioData StopStepAudioData => _stopStepAudioData;
         public AudioData JumpAudioData => _jumpAudioData;
         public float MoveSpeedMod => _moveSpeedMod;
+        public float ChaseSpeedMultiplier =>
+            _chaseSpeedMultiplier > 0f ? _chaseSpeedMultiplier : 1f;
         public float JumpForceMod => _jumpForceMod;
         public int JumpMaxCountMod => _jumpMaxCountMod;
         public float StepAudioThresold => _stepAudioThresold;
@@ -112,6 +116,12 @@ namespace KoiAI.AI
 
         public override void EnterFeature()
         {
+            if (_animParamData && Brain.AIAnimator)
+            {
+                _animParamData.SetIdleParameter(Brain.AIAnimator, false);
+                _animParamData.SetRunParameter(Brain.AIAnimator, true);
+            }
+
             SetMovementAnimation(Vector3.zero, 0f);
 
             _bHasTarget = TryGetTarget(out _target);
@@ -143,15 +153,37 @@ namespace KoiAI.AI
             }
 
             float stopDistance = _valueData.SizeForMoveStop + _extensionData.SizeForMoveStopMod;
-            float maxMoveSpeed = _valueData.MoveSpeed + _extensionData.MoveSpeedMod;
-            if(SurroundPosManager.Instance.TryGetSurroundPos(_extensionData.SurroundPosContext,Brain.gameObject , 
-                                                            _target, out SurroundPosSlot surroundPosSlot))
+            float maxMoveSpeed =
+                (_valueData.MoveSpeed + _extensionData.MoveSpeedMod) *
+                _extensionData.ChaseSpeedMultiplier;
+            Vector3 targetPos;
+            if (SurroundPosManager.Instance &&
+                SurroundPosManager.Instance.TryGetSurroundPos(
+                    _extensionData.SurroundPosContext,
+                    Brain.gameObject,
+                    _target,
+                    out SurroundPosSlot surroundPosSlot))
             {
                 Vector3 moveDir = (surroundPosSlot.Position - _target.transform.position).normalized;
                 //약간의 랜덤 위치 분포
-                Vector3 targetPos = surroundPosSlot.Position + moveDir * stopDistance *_ratioStopDistance;
-                Brain.AgentController.MoveToDest(targetPos, maxMoveSpeed);
+                targetPos = surroundPosSlot.Position +
+                            moveDir * stopDistance * _ratioStopDistance;
             }
+            else
+            {
+                Vector3 targetToBrain = Brain.transform.position - _target.transform.position;
+                targetToBrain.y = 0f;
+                if (targetToBrain.sqrMagnitude <= 0.0001f)
+                {
+                    targetToBrain = -Brain.transform.forward;
+                }
+
+                targetPos = _target.transform.position +
+                            targetToBrain.normalized *
+                            _extensionData.SurroundPosContext.SurroundRadius;
+            }
+
+            Brain.AgentController.MoveToDest(targetPos, maxMoveSpeed);
 
             SetMovementAnimation(Brain.AgentController.CurrentMoveVelocity, maxMoveSpeed);
 

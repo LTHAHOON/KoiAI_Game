@@ -48,6 +48,7 @@ namespace KoiAI.AI
         private Vector3 _targetAngle = Vector3.zero;
         private GameObject _target;
         private bool _bHasTarget = false;
+        private bool _isEntered;
 
         public override void InitFeature(AIFeatureValueData aiFeatureValueData = null,
             AIFeatureExtensionData aiFeatureExtensionData = null)
@@ -61,7 +62,7 @@ namespace KoiAI.AI
             _extensionData = extensionData;
             _surfaceAngleFinder = new(_valueData.SurfaceCheckDistance + _extensionData.SurfaceCheckDistanceMod);
 
-            Observable.EveryUpdate(UnityFrameProvider.Update).Where(_ => _bHasTarget).Subscribe(_ =>
+            Observable.EveryUpdate(UnityFrameProvider.Update).Where(_ => _isEntered).Subscribe(_ =>
             {
                 
                 Quaternion quat = Quaternion.Euler(_targetAngle.x, _targetAngle.y, _targetAngle.z);
@@ -73,27 +74,38 @@ namespace KoiAI.AI
         public override void EnterFeature()
         {
             _bHasTarget = TryGetTarget(out _target);
+            _isEntered = true;
         }
 
         public override void UpdateFeature()
         {
             _surfaceAngleFinder.TryGetWorldSurfaceAngle(out _targetAngle, Brain.transform);
+            _bHasTarget = TryGetTarget(out _target);
 
             Vector3 dir;
             if (_bHasTarget)
             {
-                if (Brain.IsFeatureActive(AIFeatureProperty.Return))
+                dir = _target.transform.position - Brain.transform.position;
+            }
+            else if (Brain.TryGetPatrolWaitingDirection(out Vector3 waitingDirection))
+            {
+                dir = waitingDirection;
+            }
+            else if (Brain.IsFeatureActive(AIFeatureProperty.Patrol))
+            {
+                dir = Brain.AgentController.CurrentMoveVelocity;
+                if (dir.sqrMagnitude <= 0.0001f)
                 {
-                    dir = Brain.OriginPosition - Brain.transform.position;
+                    return;
                 }
-                else
-                {
-                    dir = _target.transform.position - Brain.transform.position;
-                }
+            }
+            else if (Brain.IsFeatureActive(AIFeatureProperty.Return))
+            {
+                dir = Brain.OriginPosition - Brain.transform.position;
             }
             else
             {
-                dir = Brain.OriginPosition - Brain.transform.position;
+                return;
             }
 
             float angle = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
@@ -102,6 +114,7 @@ namespace KoiAI.AI
 
         public override void ExitFeature()
         {
+            _isEntered = false;
             _bHasTarget = false;
         }
     }

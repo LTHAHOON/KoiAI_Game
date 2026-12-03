@@ -57,8 +57,11 @@ namespace KoiAI.AI
             private AIFeatureProperty _featureProperty;
 
             [SerializeField]
+            [Tooltip("Feature가 활성 상태가 된 뒤 실제로 업데이트를 시작하기까지의 지연입니다.")]
             private float _enableDelayTime;
+
             [SerializeField]
+            [Tooltip("Feature 비활성 요청 후 현재 상태를 유지한 뒤 ExitFeature를 호출하기까지의 지연입니다.")]
             private float _disableDelayTime;
 
             public AIFeatureProperty FeatureProperty => _featureProperty;

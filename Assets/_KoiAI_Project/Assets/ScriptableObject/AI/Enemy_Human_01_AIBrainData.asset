@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fecce98cbc2371145b0587aabd96d1f4, type: 3}
+  m_Name: Enemy_Human_01_AIBrainData
+  m_EditorClassIdentifier: Assembly-CSharp::KoiAI.AI.AIBrainData
+  _aiFeatureTransitions: []
+  _aiStateProfile: {fileID: 11400000, guid: de535a59438a4a74e8de79d6a80c66d0, type: 2}

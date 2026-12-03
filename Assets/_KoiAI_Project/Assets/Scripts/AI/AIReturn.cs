@@ -32,6 +32,11 @@ namespace KoiAI.AI
         public override void EnterFeature()
         {
             Brain.AgentController.StopMovement_Force();
+            if (_animParamData && Brain.AIAnimator)
+            {
+                _animParamData.SetIdleParameter(Brain.AIAnimator, false);
+                _animParamData.SetRunParameter(Brain.AIAnimator, false);
+            }
             SetMovementAnimation(Vector3.zero, 0f);
         }
 

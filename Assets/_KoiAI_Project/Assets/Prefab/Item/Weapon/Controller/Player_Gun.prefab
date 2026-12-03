@@ -59,10 +59,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Item.GunController
   _weaponData: {fileID: 11400000, guid: f5039d6aca0e0884ea4dc5b1f05737b6, type: 2}
   _isSkinPrefab: 1
-  _skin: {fileID: 4311465228131209631, guid: 49673e2470f9ab34eab0cc7b96b11e5a, type: 3}
+  _skin: {fileID: 87791421812022370, guid: e48e1eb08e1593248a8ed7484e4979e2, type: 3}
   _targetLayerMask:
     serializedVersion: 2
     m_Bits: 128
   _useFirePointForShot: 1
-  _tracerSystem: {fileID: 7525673752317815283, guid: 2fd52a7b3bdf98345a3931b6d04692d1, type: 3}
+  _tracerSystem: {fileID: 0}
   _tracerInterval: 3

@@ -17,6 +17,7 @@ namespace KoiAI.Nav
         private NavMeshPath _navMeshPath;
         private Rigidbody _rigidBody;
         private bool _hasDestination;
+        private Vector3 _currentDestination;
 
         private bool IsAgentReady => _navMeshAgent && _navMeshAgent.isActiveAndEnabled && _navMeshAgent.isOnNavMesh;
 
@@ -73,6 +74,15 @@ namespace KoiAI.Nav
                 return;
             }
 
+            bool destinationUnchanged =
+                _hasDestination &&
+                (_currentDestination - destination).sqrMagnitude <= 0.0001f;
+            if (destinationUnchanged &&
+                Mathf.Approximately(_maxMoveSpeed, maxMoveSpeed))
+            {
+                return;
+            }
+
             if (!TryGetNavMeshPath(out NavMeshPath path, destination))
             {
                 if (!NavMesh.SamplePosition(destination, out NavMeshHit navMeshHit, 10, _navMeshAgent.areaMask)
@@ -89,6 +99,7 @@ namespace KoiAI.Nav
                 return;
             }
             _maxMoveSpeed = maxMoveSpeed;
+            _currentDestination = destination;
             _navMeshAgent.speed = maxMoveSpeed;
             _hasDestination = true;
         }

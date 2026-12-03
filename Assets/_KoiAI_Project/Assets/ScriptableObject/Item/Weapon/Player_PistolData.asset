@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9b05ab1acf437b4b81fec33aba9ee4c, type: 3}
+  m_Name: Player_PistolData
+  m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Item.GunData
+  _entityType: 3
+  _guidString: bd473ba5-9075-459a-b742-849474ce661a
+  _itemPickUpCondition:
+    itemSizeCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    hpCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    slotCountCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+  _itemCount: 1
+  _itemPrefab: {fileID: 7407635991718606596, guid: 54e3e87eb30dddb4f8f53748c4e24e2b, type: 3}
+  _itemTex: {fileID: 2800000, guid: 416edc6c74cef794fb5dc50f90d8770c, type: 3}
+  _itemMesh: {fileID: -6027519903683260235, guid: b27a7ef57749e604d9d67e5f4c1896de, type: 3}
+  _itemMaterials: []
+  _itemName: Gun
+  _itemDescription: "\uAD8C\uCD1D\uC785\uB2C8\uB2E4."
+  _isCreatableObj: 1
+  _weaponType: 1
+  _weaponDamage: 15
+  _layerMaskForAim:
+    serializedVersion: 2
+    m_Bits: 192
+  _bulletData: {fileID: 11400000, guid: e6af11ada5b42a74e99eda6df29d80ae, type: 2}
+  _bulletDropData:
+  - {fileID: 11400000, guid: 147349b027402df4db570e371b51ef67, type: 2}
+  - {fileID: 11400000, guid: e6af11ada5b42a74e99eda6df29d80ae, type: 2}
+  - {fileID: 11400000, guid: 1d0104d88ca21cb43a77fbeaf3381302, type: 2}
+  _tracerPrefab: {fileID: 5716244233441065946, guid: 8daec6b3deaefc0449e0f840748a9dea, type: 3}
+  _isInfiniteLoad: 0
+  _isAutoLoad: 0
+  _aimSensitity: 3
+  _loadMaxCount: 20
+  _launchSpeed: 12
+  _loadTime: 1
+  _maxPitchAngle: 50
+  _minPitchAngle: -50
+  _maxYawAngle: 50
+  _minYawAngle: -50

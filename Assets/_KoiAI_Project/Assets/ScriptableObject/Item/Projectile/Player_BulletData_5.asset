@@ -28,16 +28,16 @@ MonoBehaviour:
       _compareValue: 0
       _comparisonType: 0
   _itemCount: 5
-  _itemPrefab: {fileID: 4269043998097811684, guid: f168ae163f5c37641a344af0dd4b1315, type: 3}
-  _itemTex: {fileID: 0}
+  _itemPrefab: {fileID: 4269043998097811684, guid: 0df84d5145c54e444ab7ea5b869ca53d, type: 3}
+  _itemTex: {fileID: 2800000, guid: 87285b72f700fbd40876a91c5422b1d7, type: 3}
   _itemMesh: {fileID: 0}
   _itemMaterials: []
-  _itemName: Player Bullet
-  _itemDescription: 
+  _itemName: Bullet
+  _itemDescription: "\uCD1D\uC5D0 \uC4F0\uC774\uB294 \uD0C4\uC54C\uC785\uB2C8\uB2E4."
   _isCreatableObj: 0
   _projectileType: 1
   _projectileDamage: 10
-  _bulletSkin: {fileID: 6786683381315247821, guid: 7a888e3d1ecc58e489e835e4452531ac, type: 3}
+  _bulletSkin: {fileID: 6786683381315247821, guid: 026c0306f52fdb14490284ebd16eb834, type: 3}
   _bulletPoolSize:
     _initPoolSize: 1
     _maxPoolSize: 20

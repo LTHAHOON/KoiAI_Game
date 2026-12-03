@@ -9,7 +9,9 @@ namespace KoiAI.AI
         private readonly AIBrain _brain;
         private readonly AIStateProfile _profile;
         private readonly Dictionary<AIStateType, HashSet<AIFeatureProperty>> _stateFeatures = new();
+        private readonly Dictionary<AIStateType, HashSet<AIFeatureProperty>> _stateTransitionFeatures = new();
         private readonly HashSet<AIFeatureProperty> _managedFeatures = new();
+        private readonly HashSet<AIFeatureProperty> _transitionControlledFeatures = new();
 
         public AIStateController(AIBrain brain, AIStateProfile profile)
         {
@@ -39,20 +41,44 @@ namespace KoiAI.AI
                     _stateFeatures.Add(stateData.StateType, features);
                 }
 
-                if (stateData.FeatureProperties == null)
+                if (stateData.FeatureProperties != null)
                 {
-                    continue;
+                    foreach (AIFeatureProperty featureProperty in stateData.FeatureProperties)
+                    {
+                        if (featureProperty == AIFeatureProperty.None)
+                        {
+                            continue;
+                        }
+
+                        features.Add(featureProperty);
+                        _managedFeatures.Add(featureProperty);
+                    }
                 }
 
-                foreach (AIFeatureProperty featureProperty in stateData.FeatureProperties)
+                if (!_stateTransitionFeatures.TryGetValue(
+                        stateData.StateType,
+                        out HashSet<AIFeatureProperty> transitionFeatures))
                 {
-                    if (featureProperty == AIFeatureProperty.None)
-                    {
-                        continue;
-                    }
+                    transitionFeatures = new HashSet<AIFeatureProperty>();
+                    _stateTransitionFeatures.Add(
+                        stateData.StateType,
+                        transitionFeatures);
+                }
 
-                    features.Add(featureProperty);
-                    _managedFeatures.Add(featureProperty);
+                if (stateData.TransitionControlledFeatureProperties != null)
+                {
+                    foreach (AIFeatureProperty featureProperty in
+                             stateData.TransitionControlledFeatureProperties)
+                    {
+                        if (featureProperty == AIFeatureProperty.None ||
+                            features.Contains(featureProperty))
+                        {
+                            continue;
+                        }
+
+                        transitionFeatures.Add(featureProperty);
+                        _transitionControlledFeatures.Add(featureProperty);
+                    }
                 }
             }
         }
@@ -86,6 +112,19 @@ namespace KoiAI.AI
                    features.Contains(featureProperty);
         }
 
+        public bool IsTransitionControlledFeature(AIFeatureProperty featureProperty)
+        {
+            return _transitionControlledFeatures.Contains(featureProperty);
+        }
+
+        public bool IsTransitionFeatureAllowed(AIFeatureProperty featureProperty)
+        {
+            return _stateTransitionFeatures.TryGetValue(
+                       CurrentState,
+                       out HashSet<AIFeatureProperty> features) &&
+                   features.Contains(featureProperty);
+        }
+
         private AIStateType ResolveState()
         {
             if (_brain.IsDead)
@@ -97,8 +136,11 @@ namespace KoiAI.AI
             float returnThreshold = CurrentState == AIStateType.Return
                 ? _profile.ReturnArrivalDistance
                 : _profile.ReturnStartDistance;
-            bool isReturning = !_brain.TargetContext.HasTarget &&
-                               originDistance > returnThreshold;
+            bool isReturning =
+                !_brain.TargetContext.HasTarget &&
+                (CurrentState == AIStateType.Return ||
+                 CurrentState == AIStateType.Chase) &&
+                originDistance > returnThreshold;
 
             if (isReturning)
             {
@@ -136,5 +178,7 @@ namespace KoiAI.AI
         public AIStateType CurrentState { get; private set; } = AIStateType.None;
         public long StateGeneration { get; private set; }
         public IEnumerable<AIFeatureProperty> ManagedFeatures => _managedFeatures;
+        public IEnumerable<AIFeatureProperty> TransitionControlledFeatures =>
+            _transitionControlledFeatures;
     }
 }

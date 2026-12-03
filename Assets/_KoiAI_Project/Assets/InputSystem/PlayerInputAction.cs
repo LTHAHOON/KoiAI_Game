@@ -642,7 +642,7 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
                     ""type"": ""Value"",
                     ""id"": ""b14e700e-6fcc-4a1c-bd08-fc0876b8835e"",
                     ""expectedControlType"": ""Vector2"",
-                    ""processors"": """",
+                    ""processors"": ""InvertVector2(invertX=false,invertY=false)"",
                     ""interactions"": """",
                     ""initialStateCheck"": true
                 },

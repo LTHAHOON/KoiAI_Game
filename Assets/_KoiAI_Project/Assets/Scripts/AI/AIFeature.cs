@@ -69,6 +69,8 @@ namespace KoiAI.AI
         public abstract void EnterFeature();
         public abstract void UpdateFeature();
         public abstract void ExitFeature();
+        public virtual void OnDisableRequested() { }
+        public virtual void OnDisableCanceled() { }
 
         public AIFeatureTransition AIFeatureTransition => _aiTransition;
     }

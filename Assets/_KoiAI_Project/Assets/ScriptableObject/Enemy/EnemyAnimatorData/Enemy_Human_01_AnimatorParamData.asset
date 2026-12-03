@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e4b997e9d4c1a646b247de0e2320c8c, type: 3}
+  m_Name: Enemy_Human_01_AnimatorParamData
+  m_EditorClassIdentifier: Assembly-CSharp::KoiAI.AnimatorSystem.AnimatorParamData
+  _runtimeAnimatorController: {fileID: 9100000, guid: 0f698583fc757ef44a1b13c97f17cd4f, type: 2}
+  _idleParam: Idle_Anim
+  _movementAnimatorType: 1
+  _movementDampTime: 0.15
+  _moveParam: None
+  _xMoveParam: CurrentXMove
+  _zMoveParam: CurrentZMove
+  _runParam: Run_Anim
+  _jumpParam: 
+  _attack01_Param: 
+  _attack02_Param: 
+  _reloadParam: None
+  _act1_Param: 
+  _act2_Param: 
