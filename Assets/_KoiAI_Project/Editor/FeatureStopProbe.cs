@@ -10,7 +10,6 @@ using KoiAI.AI;
 using KoiAI.Player;
 using static KoiAI.AI.AIFeature;
 
-[InitializeOnLoad]
 public static class FeatureStopProbe
 {
     const string Key = "FeatureStopProbe.whiletoken.phase";
@@ -21,14 +20,6 @@ public static class FeatureStopProbe
     static HashSet<AIFeatureProperty> active;
     static int phase, lastFrame = -1;
     static float began, stopMagnitude;
-    static FeatureStopProbe() { EditorApplication.update += Tick; EditorApplication.delayCall += Begin; }
-    static void Begin()
-    {
-        if (SessionState.GetInt(Key, 0) != 0) return;
-        if (EditorApplication.isPlayingOrWillChangePlaymode) { File.WriteAllText(Output, "SKIPPED: already playing"); SessionState.SetInt(Key, 9); return; }
-        File.WriteAllText(Output, "Testing Exit-only while smoothing and shared cancellation token\n");
-        SessionState.SetInt(Key, 1); EditorApplication.EnterPlaymode();
-    }
     static float Magnitude() => new Vector2(animator.GetFloat("CurrentXMove"), animator.GetFloat("CurrentZMove")).magnitude;
     static void Stage(int value) { phase = value; SessionState.SetInt(Key, value); began = Time.time; }
     static void Tick()
