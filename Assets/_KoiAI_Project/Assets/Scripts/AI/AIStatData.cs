@@ -46,6 +46,7 @@ namespace KoiAI.AI
             return featureProperty switch
             {
                 AIFeatureProperty.Movement => _aiMovementExtensionData,
+                AIFeatureProperty.Patrol => _aiMovementExtensionData,
                 AIFeatureProperty.Return => _aiMovementExtensionData,
                 AIFeatureProperty.Rotation => _aiRotationExtensionData,
                 AIFeatureProperty.Attack => _aiAttackExtensionData,
@@ -61,6 +62,7 @@ namespace KoiAI.AI
                 return featureProperty switch
                 {
                     AIFeatureProperty.Movement => data.AIMovementValueData,
+                    AIFeatureProperty.Patrol => data.AIMovementValueData,
                     AIFeatureProperty.Return => data.AIMovementValueData,
                     AIFeatureProperty.Rotation => data.AIRotationValueData,
                     _ => null

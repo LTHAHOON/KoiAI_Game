@@ -33,6 +33,8 @@ namespace KoiAI.AI
         private NavigationController _agentController;
         [SerializeField]
         private AIBrainData _aiBrainData;
+        [SerializeField]
+        private AIPatrolRoute _patrolRoute;
         [ReadOnly]
         [SerializeField]
         private List<AIFeatureTransitionRuntimeDebug> _aiRuntimeDebugs;
@@ -45,12 +47,20 @@ namespace KoiAI.AI
         private int _aiDecisionLogicIndex = -1;
         private List<AIFeature> _aiFeatures;
         private Dictionary<AIFeatureProperty, Func<AIFeature>> _dicAIFeatureCreator;
+        private AIStateController _aiStateController;
+        private readonly HashSet<AIFeatureProperty> _initializedFeatures = new();
         private readonly HashSet<AIFeatureProperty> _activeFeatures = new();
+        private readonly HashSet<AIFeatureProperty> _enteredFeatures = new();
         private readonly HashSet<AIFeatureProperty> _transitioningFeatures = new();
+        private readonly Dictionary<AIFeatureProperty, bool> _featureTransitionDirections = new();
+        private readonly Dictionary<AIFeatureProperty, bool> _featureRequests = new();
+        private readonly Dictionary<AIFeatureProperty, CancellationTokenSource> _featureTransitionCts = new();
         private Vector3 _originPosition;
         private Animator _aiAnimator;
         private Health _health;
         private CancellationTokenSource _movementAnimationStopCts;
+        private bool _isInitialized;
+        private bool _isStarted;
         
         public CancellationToken BeginMovementAnimationStop()
         {
@@ -69,11 +79,36 @@ namespace KoiAI.AI
 
         private void OnDestroy()
         {
+            CancelAllFeatureTransitions();
+
+            if (_aiFeatures != null)
+            {
+                foreach (AIFeature feature in _aiFeatures)
+                {
+                    if (_enteredFeatures.Remove(feature.FeatureProperty))
+                    {
+                        feature.ExitFeature();
+                    }
+                }
+            }
+
             CancelMovementAnimationStop();
         }
 
         public void AwakeAIBrain()
         {
+            if (_aiBrainData == null)
+            {
+                Debug.LogError("AIBrainData is not assigned.", this);
+                return;
+            }
+
+            if (_agentController == null)
+            {
+                Debug.LogError("NavigationController is not assigned.", this);
+                return;
+            }
+
             EntityData entityData = GetComponent<EntityIdentity>().EntityData;
             if(entityData is not AIStatData aiStatData)
             {
@@ -92,7 +127,8 @@ namespace KoiAI.AI
                 { AIFeatureProperty.Movement, () => new AIMovement()},
                 { AIFeatureProperty.Rotation, () => new AIRotation()},
                 { AIFeatureProperty.Attack, () => new AIAttack()},
-                { AIFeatureProperty.Return, () => new AIReturn()}
+                { AIFeatureProperty.Return, () => new AIReturn()},
+                { AIFeatureProperty.Patrol, () => new AIPatrolMovement()}
 
             };
             _aiDecisionLogics = new Action[]
@@ -100,22 +136,44 @@ namespace KoiAI.AI
                 DecisionDisableLogic,
                 DecisionEnableLogic,
             };
+            _aiStateController = new AIStateController(this, _aiBrainData.AIStateProfile);
             TryGetComponent(out _aiAnimator);
             TryGetComponent(out _health);
+            _isInitialized = true;
         }
         
         public void StartAIBrain()
         {
+            if (!_isInitialized || _isStarted)
+            {
+                return;
+            }
+
             InitFeatures();
+            if (_aiStateController.TryUpdateState())
+            {
+                ReconcileStateFeatures();
+            }
+            _isStarted = true;
             StartCoroutine(AIDecisionLogic());
         }
 
         public void UpdateAIBrain()
         {
+            if (!_isStarted)
+            {
+                return;
+            }
+
             _sightCondition.Tick(this);
 
             //SightCondition 결과를 Context에 복사
             UpdateTargetContext();
+
+            if (_aiStateController.TryUpdateState())
+            {
+                ReconcileStateFeatures();
+            }
 
             UpdateActiveFeature();
         }
@@ -136,38 +194,66 @@ namespace KoiAI.AI
 
         private void InitFeatures()
         {
-            for (int i = 0; i < _aiBrainData.FeatureTransitions.Count; i++)
+            _aiRuntimeDebugs ??= new List<AIFeatureTransitionRuntimeDebug>();
+
+            foreach (AIFeatureTransition transition in _aiBrainData.FeatureTransitions)
             {
-                AIFeatureTransition transition = _aiBrainData.FeatureTransitions[i];
-                AIFeatureProperty property = transition.FeatureProperty;
-                if (_activeFeatures.Contains(property))
+                CreateFeature(transition);
+            }
+
+            foreach (AIFeatureProperty featureProperty in _aiStateController.ManagedFeatures)
+            {
+                if (_initializedFeatures.Contains(featureProperty))
                 {
                     continue;
                 }
 
-                AIFeatureValueData valueData = _aiStatData.GetAIFeatureValueData(property);
-                AIFeatureExtensionData extensionData = _aiStatData.GetAIFeatureExtensionData(property);
+                CreateFeature(AIFeatureTransition.CreateStateManaged(featureProperty));
+            }
 
-                if (_dicAIFeatureCreator.TryGetValue(property, out Func<AIFeature> featureCreator))
+            foreach (AIFeatureProperty featureProperty in _aiStateController.ManagedFeatures)
+            {
+                if (!_initializedFeatures.Contains(featureProperty))
                 {
-                    AIFeature aiFeature = featureCreator?.Invoke();
-                    if (aiFeature == null)
-                    {
-                        continue;
-                    }
-                    aiFeature.Brain = this;
-                    aiFeature.Init(transition, valueData, extensionData);
-
-                    if(_useDebugState)
-                    {
-                        _aiRuntimeDebugs.Add(new());
-                        _aiRuntimeDebugs[i].AssignDebug(aiFeature);
-                    }
-                    _activeFeatures.Add(property);
-                    _aiFeatures.Add(aiFeature);
+                    Debug.LogError($"AIStateProfile requires unsupported feature: {featureProperty}", this);
                 }
             }
-            _activeFeatures.Clear();
+        }
+
+        private void CreateFeature(AIFeatureTransition transition)
+        {
+            AIFeatureProperty property = transition.FeatureProperty;
+            if (!_initializedFeatures.Add(property))
+            {
+                return;
+            }
+
+            AIFeatureValueData valueData = _aiStatData.GetAIFeatureValueData(property);
+            AIFeatureExtensionData extensionData = _aiStatData.GetAIFeatureExtensionData(property);
+
+            if (!_dicAIFeatureCreator.TryGetValue(property, out Func<AIFeature> featureCreator))
+            {
+                _initializedFeatures.Remove(property);
+                return;
+            }
+
+            AIFeature aiFeature = featureCreator?.Invoke();
+            if (aiFeature == null)
+            {
+                _initializedFeatures.Remove(property);
+                return;
+            }
+
+            aiFeature.Brain = this;
+            aiFeature.Init(transition, valueData, extensionData);
+            _aiFeatures.Add(aiFeature);
+
+            if (_useDebugState)
+            {
+                AIFeatureTransitionRuntimeDebug runtimeDebug = new();
+                _aiRuntimeDebugs.Add(runtimeDebug);
+                runtimeDebug.AssignDebug(aiFeature);
+            }
         }
 
         private static WaitForSeconds _waitForSeconds0_1 = new WaitForSeconds(0.1f);
@@ -194,11 +280,21 @@ namespace KoiAI.AI
         {
             foreach (AIFeature feature in _aiFeatures)
             {
-                if (_activeFeatures.Contains(feature.FeatureProperty))
+                bool isStateManaged = _aiStateController.IsManagedFeature(feature.FeatureProperty);
+                if (_aiStateController.CurrentState == AIStateType.Dead)
+                {
+                    SetFeatureRequest(feature, false);
+                }
+                else if (isStateManaged)
+                {
+                    SetFeatureRequest(feature, _aiStateController.IsFeatureDesired(feature.FeatureProperty));
+                }
+                else if (_activeFeatures.Contains(feature.FeatureProperty)
+                    || _enteredFeatures.Contains(feature.FeatureProperty))
                 {
                     if(feature.CheckDisable())
                     {
-                        DisableFeature(feature).Forget();
+                        SetFeatureRequest(feature, false);
                     }
                 }
             }
@@ -211,11 +307,22 @@ namespace KoiAI.AI
         {
             foreach (AIFeature feature in _aiFeatures)
             {
-                if (!_activeFeatures.Contains(feature.FeatureProperty))
+                if (_aiStateController.CurrentState == AIStateType.Dead)
+                {
+                    continue;
+                }
+
+                bool isStateManaged = _aiStateController.IsManagedFeature(feature.FeatureProperty);
+                if (isStateManaged)
+                {
+                    SetFeatureRequest(feature, _aiStateController.IsFeatureDesired(feature.FeatureProperty));
+                }
+                else if (!_activeFeatures.Contains(feature.FeatureProperty)
+                    && !_enteredFeatures.Contains(feature.FeatureProperty))
                 {
                     if (feature.CheckEnable())
                     {
-                        EnableFeature(feature).Forget();
+                        SetFeatureRequest(feature, true);
                     }
                 }
             }
@@ -237,50 +344,179 @@ namespace KoiAI.AI
             }
         }
 
-        private async UniTask EnableFeature(AIFeature feature)
+        private void ReconcileStateFeatures()
         {
-            if (_activeFeatures.Contains(feature.FeatureProperty)
-                || !_transitioningFeatures.Add(feature.FeatureProperty))
+            foreach (AIFeature feature in _aiFeatures)
+            {
+                if (_aiStateController.CurrentState == AIStateType.Dead ||
+                    (_aiStateController.IsManagedFeature(feature.FeatureProperty) &&
+                     !_aiStateController.IsFeatureDesired(feature.FeatureProperty)))
+                {
+                    SetFeatureRequest(feature, false);
+                }
+            }
+
+            if (_aiStateController.CurrentState == AIStateType.Dead)
             {
                 return;
             }
 
+            foreach (AIFeature feature in _aiFeatures)
+            {
+                if (_aiStateController.IsManagedFeature(feature.FeatureProperty) &&
+                    _aiStateController.IsFeatureDesired(feature.FeatureProperty))
+                {
+                    SetFeatureRequest(feature, true);
+                }
+            }
+        }
+
+        private void SetFeatureRequest(AIFeature feature, bool shouldBeActive)
+        {
+            AIFeatureProperty property = feature.FeatureProperty;
+            if (_featureRequests.TryGetValue(property, out bool previousRequest) &&
+                previousRequest == shouldBeActive)
+            {
+                return;
+            }
+
+            _featureRequests[property] = shouldBeActive;
+            if (shouldBeActive)
+            {
+                EnableFeature(feature).Forget();
+            }
+            else
+            {
+                DisableFeature(feature).Forget();
+            }
+        }
+
+        private async UniTask EnableFeature(AIFeature feature)
+        {
+            AIFeatureProperty property = feature.FeatureProperty;
+            if (_activeFeatures.Contains(property) ||
+                IsTransitioningInDirection(property, true))
+            {
+                return;
+            }
+
+            CancellationToken token = ReplaceFeatureTransition(property, true, out CancellationTokenSource transitionCts);
+
             try
             {
-                feature.EnterFeature();
+                if (_enteredFeatures.Add(property))
+                {
+                    feature.EnterFeature();
+                }
 
-                float delayTime = _aiRuntimeSettings.GetEnableDelayTime(feature);
-                await UniTask.Delay(TimeSpan.FromSeconds(delayTime), cancellationToken: destroyCancellationToken);
+                float delayTime = _aiRuntimeSettings?.GetEnableDelayTime(feature) ?? 0f;
+                bool isCanceled = await UniTask.Delay(
+                    TimeSpan.FromSeconds(delayTime),
+                    cancellationToken: token).SuppressCancellationThrow();
 
-                _activeFeatures.Add(feature.FeatureProperty);
+                if (isCanceled ||
+                    !_featureRequests.TryGetValue(property, out bool isRequested) ||
+                    !isRequested)
+                {
+                    return;
+                }
+
+                _activeFeatures.Add(property);
             }
             finally
             {
-                _transitioningFeatures.Remove(feature.FeatureProperty);
+                CompleteFeatureTransition(property, transitionCts);
             }
         }
 
         public async UniTask DisableFeature(AIFeature feature)
         {
-            if (!_activeFeatures.Contains(feature.FeatureProperty)
-                || !_transitioningFeatures.Add(feature.FeatureProperty))
+            AIFeatureProperty property = feature.FeatureProperty;
+            _featureRequests[property] = false;
+
+            if ((!_activeFeatures.Contains(property) &&
+                 !_enteredFeatures.Contains(property)) ||
+                IsTransitioningInDirection(property, false))
             {
                 return;
             }
 
+            CancellationToken token = ReplaceFeatureTransition(property, false, out CancellationTokenSource transitionCts);
+
             try
             {
-                feature.ExitFeature();
+                _activeFeatures.Remove(property);
+                if (_enteredFeatures.Remove(property))
+                {
+                    feature.ExitFeature();
+                }
 
-                float delayTime = _aiRuntimeSettings.GetDisableDelayTime(feature);
-                await UniTask.Delay(TimeSpan.FromSeconds(delayTime), cancellationToken: destroyCancellationToken);
-
-                _activeFeatures.Remove(feature.FeatureProperty);
+                float delayTime = _aiRuntimeSettings?.GetDisableDelayTime(feature) ?? 0f;
+                await UniTask.Delay(
+                    TimeSpan.FromSeconds(delayTime),
+                    cancellationToken: token).SuppressCancellationThrow();
             }
             finally
             {
-                _transitioningFeatures.Remove(feature.FeatureProperty);
+                CompleteFeatureTransition(property, transitionCts);
             }
+        }
+
+        private bool IsTransitioningInDirection(
+            AIFeatureProperty property,
+            bool enable)
+        {
+            return _transitioningFeatures.Contains(property) &&
+                   _featureTransitionDirections.TryGetValue(property, out bool direction) &&
+                   direction == enable;
+        }
+
+        private CancellationToken ReplaceFeatureTransition(
+            AIFeatureProperty property,
+            bool enable,
+            out CancellationTokenSource transitionCts)
+        {
+            if (_featureTransitionCts.Remove(property, out CancellationTokenSource previousCts))
+            {
+                previousCts.Cancel();
+                previousCts.Dispose();
+            }
+
+            transitionCts = CancellationTokenSource.CreateLinkedTokenSource(
+                destroyCancellationToken);
+            _featureTransitionCts[property] = transitionCts;
+            _featureTransitionDirections[property] = enable;
+            _transitioningFeatures.Add(property);
+            return transitionCts.Token;
+        }
+
+        private void CompleteFeatureTransition(
+            AIFeatureProperty property,
+            CancellationTokenSource transitionCts)
+        {
+            if (!_featureTransitionCts.TryGetValue(property, out CancellationTokenSource currentCts) ||
+                currentCts != transitionCts)
+            {
+                return;
+            }
+
+            _featureTransitionCts.Remove(property);
+            _featureTransitionDirections.Remove(property);
+            _transitioningFeatures.Remove(property);
+            transitionCts.Dispose();
+        }
+
+        private void CancelAllFeatureTransitions()
+        {
+            foreach (CancellationTokenSource transitionCts in _featureTransitionCts.Values)
+            {
+                transitionCts.Cancel();
+                transitionCts.Dispose();
+            }
+
+            _featureTransitionCts.Clear();
+            _featureTransitionDirections.Clear();
+            _transitioningFeatures.Clear();
         }
 
         public bool IsFeatureActive(AIFeatureProperty property)
@@ -307,7 +543,9 @@ namespace KoiAI.AI
 
         public bool IsDead => _health && _health.IsDead;
         public AITargetContext TargetContext => _targetContext;
+        public AIStateType CurrentAIState => _aiStateController?.CurrentState ?? AIStateType.None;
         public NavigationController AgentController => _agentController;
+        public AIPatrolRoute PatrolRoute => _patrolRoute;
         public AnimatorData AIAnimatorData => _aiStatData.AnimatorData;
         public Animator AIAnimator => _aiAnimator;
         public Vector3 OriginPosition => _originPosition;

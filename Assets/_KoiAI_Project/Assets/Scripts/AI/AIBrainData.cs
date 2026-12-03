@@ -9,6 +9,11 @@ namespace KoiAI.AI
         [SerializeField]
         private List<AIFeatureTransition> _aiFeatureTransitions;
 
-        public IReadOnlyList<AIFeatureTransition> FeatureTransitions => _aiFeatureTransitions;
+        [SerializeField]
+        private AIStateProfile _aiStateProfile;
+
+        public IReadOnlyList<AIFeatureTransition> FeatureTransitions =>
+            _aiFeatureTransitions ?? new List<AIFeatureTransition>();
+        public AIStateProfile AIStateProfile => _aiStateProfile;
     }
 }

@@ -14,7 +14,8 @@ namespace KoiAI.AI
             Movement,
             Rotation,
             Attack,
-            Return
+            Return,
+            Patrol
         }
 
         public AIFeatureProperty FeatureProperty => _aiTransition.FeatureProperty;

@@ -40,7 +40,10 @@ namespace KoiAI.AI
 
         public AIMovementValueData AIMovementValueData => aiMovementValueData;
         public AIRotationValueData AIRotationValueData => aiRotationValueData;
-        public bool HasMovementProperty => HasProperty(AIFeatureProperty.Movement);
+        public bool HasMovementProperty =>
+            HasProperty(AIFeatureProperty.Movement) ||
+            HasProperty(AIFeatureProperty.Patrol) ||
+            HasProperty(AIFeatureProperty.Return);
         public bool HasRotationProperty => HasProperty(AIFeatureProperty.Rotation);
         public bool HasAttackProperty => HasProperty(AIFeatureProperty.Attack);
         public AIFeatureDataType AIFeatureDataType => _aiFeatureDataType;

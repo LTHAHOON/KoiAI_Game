@@ -132,6 +132,15 @@ namespace KoiAI.AI
         [SerializeField]
         private AIConditionGroupData _disableConditions;
 
+        public static AIFeatureTransition CreateStateManaged(AIFeatureProperty featureProperty)
+        {
+            return new AIFeatureTransition
+            {
+                _featureProperty = featureProperty,
+                _enableConditions = new AIConditionGroupData(),
+                _disableConditions = new AIConditionGroupData()
+            };
+        }
 
         public AIFeatureProperty FeatureProperty => _featureProperty;
         public AIConditionGroupData EnableConditions => _enableConditions;
