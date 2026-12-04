@@ -20,8 +20,12 @@ namespace KoiAI.Core
         private PlayerInput _playerInput;
         
         private IDisposable _curSceneDisposable;
-        private Subject<PlayableDirector> _cutSceneSubject = new(); 
+        private Subject<PlayableDirector> _cutSceneSubject = new();
+        private bool _isCutScenePlaying;
+
         public static GameManager Instance { get; private set; }
+        public bool IsCutScenePlaying => _isCutScenePlaying;
+        public event Action OnCutSceneEnded;
 
         private void Awake()
         {
@@ -29,6 +33,7 @@ namespace KoiAI.Core
             _cutSceneSubject
                 .Subscribe(playableDirector =>
                 {
+                    _curSceneDisposable?.Dispose();
                     _curSceneDisposable = Observable.EveryUpdate()
                         .Where(_ => playableDirector && playableDirector.state == PlayState.Paused)
                         .Take(1)
@@ -37,43 +42,65 @@ namespace KoiAI.Core
                 })
                 .AddTo(this);
             InputService.ReconnectInputAction();
-            InputService.SetEnableActionMap(InputActionMapContext.Player);
+            if (_playableDirector && _startCutSceneTimeline)
+            {
+                InputService.DisableAllInput();
+            }
+            else
+            {
+                InputService.SetEnableActionMap(InputActionMapContext.Player);
+            }
         }
 
         private void OnEnable()
         {
             GameStart();
         }
+
+        private void OnDestroy()
+        {
+            _curSceneDisposable?.Dispose();
+            OnCutSceneEnded = null;
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
         
         private void GameStart()
         {
             if (!_playableDirector || !_startCutSceneTimeline)
             {
+                _isCutScenePlaying = false;
+                InputService.SetEnableActionMap(InputActionMapContext.Player);
+                OnCutSceneEnded?.Invoke();
                 return;
             }
-            _playableDirector.Play();
             PlayCutScene(_startCutSceneTimeline);
         }
 
         private void PlayCutScene(TimelineAsset timelineAsset)
         {
-            if (!_playerInput)
+            _isCutScenePlaying = true;
+            if (_playerInput)
             {
-                return;
+                _playerInput.enabled = false;
             }
-            _playerInput.enabled = false;
+            InputService.DisableAllInput();
             _playableDirector.Play(timelineAsset);
             _cutSceneSubject.OnNext(_playableDirector);
         }
     
         private void EndCutScene()
         {
-            if (!_playerInput)
+            _isCutScenePlaying = false;
+            if (_playerInput)
             {
-                return;
+                _playerInput.enabled = true;
             }
-            _playerInput.enabled = true;
+            InputService.SetEnableActionMap(InputActionMapContext.Player);
             _curSceneDisposable?.Dispose();
+            OnCutSceneEnded?.Invoke();
         }
     
     }   

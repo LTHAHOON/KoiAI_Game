@@ -13,7 +13,6 @@ namespace KoiAI.Item
         private PlayerEquipment _equipmentFeature;
         private PlayerRotation _rotationFeature;
         private GunData _gunData;
-        private Vector2 _aim;
         private bool _isControllerInitialized;
 
         private bool IsEquipped => isActiveAndEnabled && GetCurrentSlotType() == ItemSlotType.Equipped;
@@ -32,11 +31,6 @@ namespace KoiAI.Item
             {
                 return;
             }
-            if (_gunControl.IsAiming())
-            {
-                _gunControl.SetAim(_aim);
-            }
-
             //장전 중일 경우 무기 정보(탄 갯수 Text) 설정
             if (_equipmentFeature && IsEquipped && _gunControl.IsFireLoading())
             {
@@ -59,7 +53,6 @@ namespace KoiAI.Item
             {
                 _gunControl.EndAiming();
             }
-            _aim = Vector2.zero;
             DisConnectPlayerIA();
             if (wasAiming && _rotationFeature)
             {
@@ -225,23 +218,6 @@ namespace KoiAI.Item
             }
         }
 
-        public void OnProjectileAiming(InputAction.CallbackContext context)
-        {
-            if (!IsEquipped || !_isControllerInitialized || !_gunControl.IsAiming())
-            {
-                _aim = Vector2.zero;
-                return;
-            }
-            if (context.performed)
-            {
-                _aim = context.ReadValue<Vector2>() * _gunData.AimSensitity;
-            }
-            if (context.canceled)
-            {
-                _aim = Vector2.zero;
-            }
-        }
-
         /// <summary>
         /// 발사체 장전
         /// </summary>
@@ -275,8 +251,6 @@ namespace KoiAI.Item
             }
             InputService.PlayerIA.Player.Fire.performed += OnFire;
             InputService.PlayerIA.Player.FireLoad.performed += OnReLoadCannonBall;
-            InputService.PlayerIA.Player.ProjectileAiming.performed += OnProjectileAiming;
-            InputService.PlayerIA.Player.ProjectileAiming.canceled += OnProjectileAiming;
             InputService.PlayerIA.Player.StartProjectileAiming.performed += OnStartProjectileAiming;
             InputService.PlayerIA.Player.StartProjectileAiming.canceled += OnStartProjectileAiming;
         }
@@ -289,8 +263,6 @@ namespace KoiAI.Item
             }
             InputService.PlayerIA.Player.Fire.performed -= OnFire;
             InputService.PlayerIA.Player.FireLoad.performed -= OnReLoadCannonBall;
-            InputService.PlayerIA.Player.ProjectileAiming.performed -= OnProjectileAiming;
-            InputService.PlayerIA.Player.ProjectileAiming.canceled -= OnProjectileAiming;
             InputService.PlayerIA.Player.StartProjectileAiming.performed -= OnStartProjectileAiming;
             InputService.PlayerIA.Player.StartProjectileAiming.canceled -= OnStartProjectileAiming;
         }

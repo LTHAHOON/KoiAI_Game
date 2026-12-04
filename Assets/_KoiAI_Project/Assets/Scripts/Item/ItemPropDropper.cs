@@ -9,7 +9,10 @@ namespace KoiAI.Item
     [Serializable]
     public class ItemPropDropper
     {
-        [Header("드랍 아이템 프리팹 리스트")]
+        [Header("드랍 아이템 데이터 리스트")]
+        [SerializeField]
+        private List<ItemData> _dropItemDataList;
+        [Header("드랍 아이템 프리팹 리스트 (레거시)")]
         [SerializeField]
         private List<ItemProp> _dropItemPropList;
         [SerializeField]
@@ -46,34 +49,47 @@ namespace KoiAI.Item
         
         public void DropItemProps(Vector3 origin)
         {
-            if(_dropItemPropList == null || _dropItemPropList.Count <= 0)
-            {
-                return;
-            }
-            if(!_useAutoDropOrgin)
+            DropItemProps(origin, 1f, ItemPickUpSize.None);
+        }
+
+        public void DropItemProps(Vector3 origin, float dropScale, ItemPickUpSize ownerSize)
+        {
+            if (!_useAutoDropOrgin)
             {
                 origin = _dropOrigin;
             }
-            if(_useDropOriginOffset)
+            if (_useDropOriginOffset)
             {
                 origin += _dropOriginOffset;
             }
-            
-            int maxTargetIndex = _dropItemPropList.Count - 1;
-            if(_useRandomItemProp)
+
+            if (_dropItemDataList != null && _dropItemDataList.Count > 0)
             {
-                if(_minDropItemPropCount > _dropItemPropList.Count)
+                if (!_runtimeItemPropPrefab)
                 {
-                    Debug.LogError("Error: _minDropItemPropCount은 _dropItemPropList.Count보다 클 수 없습니다.");
+                    Debug.LogError("Error: _dropItemDataList를 사용하려면 _runtimeItemPropPrefab이 필요합니다.");
                     return;
                 }
-                maxTargetIndex = UnityEngine.Random.Range(_minDropItemPropCount - 1, _dropItemPropList.Count - 1);
+
+                DropFromItemDataList(origin, dropScale, ownerSize);
+                return;
             }
 
-            for(int i = 0; i <= maxTargetIndex; ++i)
+            if (_dropItemPropList == null || _dropItemPropList.Count <= 0)
+            {
+                return;
+            }
+
+            int maxTargetIndex = ResolveMaxTargetIndex(_dropItemPropList.Count);
+            if (maxTargetIndex < 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i <= maxTargetIndex; ++i)
             {
                 ItemProp newDropItemProp = UnityEngine.Object.Instantiate(_dropItemPropList[i], origin, Quaternion.identity);
-                if(!newDropItemProp)
+                if (!newDropItemProp)
                 {
                     continue;
                 }
@@ -82,6 +98,60 @@ namespace KoiAI.Item
                 Vector3 targetPos = origin + randomOffset;
                 newDropItemProp.transform.DOJump(targetPos, _dropJumpPower, 1, _dropJumpDuration);
             }
+        }
+
+        private void DropFromItemDataList(Vector3 origin, float dropScale, ItemPickUpSize ownerSize)
+        {
+            int maxTargetIndex = ResolveMaxTargetIndex(_dropItemDataList.Count);
+            if (maxTargetIndex < 0)
+            {
+                return;
+            }
+
+            dropScale = Mathf.Max(0.1f, dropScale);
+
+            for (int i = 0; i <= maxTargetIndex; ++i)
+            {
+                ItemData itemData = _dropItemDataList[i];
+                if (!itemData)
+                {
+                    continue;
+                }
+
+                ItemProp newDropItemProp = UnityEngine.Object.Instantiate(_runtimeItemPropPrefab, origin, Quaternion.identity);
+                if (!newDropItemProp)
+                {
+                    continue;
+                }
+
+                newDropItemProp.InitializeRuntime(itemData, ownerSize);
+                newDropItemProp.transform.localScale = Vector3.one * dropScale;
+
+                Vector3 randomOffset = UnityEngine.Random.insideUnitSphere * _dropRadius;
+                randomOffset.y = 0f;
+                Vector3 targetPos = origin + randomOffset;
+                newDropItemProp.transform.DOJump(targetPos, _dropJumpPower, 1, _dropJumpDuration);
+            }
+        }
+
+        private int ResolveMaxTargetIndex(int totalCount)
+        {
+            if (totalCount <= 0)
+            {
+                return -1;
+            }
+
+            if (_useRandomItemProp)
+            {
+                if (_minDropItemPropCount > totalCount)
+                {
+                    Debug.LogError("Error: _minDropItemPropCount은 드랍 리스트 개수보다 클 수 없습니다.");
+                    return -1;
+                }
+                return UnityEngine.Random.Range(_minDropItemPropCount - 1, totalCount);
+            }
+
+            return totalCount - 1;
         }
 
         public bool TryDropItemProp(ItemData itemData, Vector3 origin, Vector3 forward)

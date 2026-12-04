@@ -8,16 +8,16 @@ namespace KoiAI.KoiCamera
     public class CinemachineManualUpdater : MonoBehaviour
     {
         [SerializeField]
-        private CinemachineBrain cinemachineBrain;
+        private CinemachineBrain _cinemachineBrain;
 
         private void LateUpdate()
         {
-            if (cinemachineBrain == null)
+            if (_cinemachineBrain == null)
             {
                 return;
             }
             CinemachineCore.UniformDeltaTimeOverride = Time.deltaTime;
-            cinemachineBrain.ManualUpdate();
+            _cinemachineBrain.ManualUpdate();
         }
     }
 }

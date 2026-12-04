@@ -8,6 +8,7 @@ namespace KoiAI.Health
     using KoiAI.Core;
     using KoiAI.Interact;
     using KoiAI.Item;
+    using KoiAI.KoiCamera;
     using KoiAI.Utilities;
 
     public class Health : UIFollowHandle, IHealthProvider
@@ -19,6 +20,7 @@ namespace KoiAI.Health
         private ReactiveProperty<float> _currentHealth = new(0);
         private bool _isDelayChanging = false;
         public Func<EntityIdentity,  UniTask> OnDeath;
+        public event Action<float, CameraImpulseData> OnDamaged;
         private bool _isDead = false;
 
         //체력에 영향을 주는 상대 데이터
@@ -51,11 +53,15 @@ namespace KoiAI.Health
             }
         }
 
-        public void ChangeHealth(float amount, EntityIdentity instigator = null)
+        public void ChangeHealth(float amount, EntityIdentity instigator = null, CameraImpulseData hitImpulseData = null)
         {
             _lastInstigator = instigator;
 
             _currentHealth.Value += amount;
+            if (amount < 0f && !_isDead)
+            {
+                OnDamaged?.Invoke(-amount, hitImpulseData);
+            }
         }
 
         public void ChangeDelayHealth(float amount, float delayTime, EntityIdentity instigator = null)
@@ -92,6 +98,7 @@ namespace KoiAI.Health
         public float MaxHealth => _healthData.MaxHealth;
         public bool IsDead => _isDead;
         public HealthData HealthData => _healthData;
+        public EntityIdentity LastInstigator => _lastInstigator;
         //Observable<float> 대신 ReadOnlyReactiveProperty<float> 사용
         public ReadOnlyReactiveProperty<float> CurrentHealthReactive => _currentHealth;
     }

@@ -1,3 +1,4 @@
+using KoiAI.Core;
 using KoiAI.Item;
 using KoiAI.Pool;
 using KoiAI.Skin;
@@ -18,6 +19,7 @@ namespace KoiAI
         private BulletSkin _bulletSkin;
         private BulletData _bulletData;
         private Pool<GameObject> _hitEffectPool;
+        private EntityIdentity _instigator;
         public bool Init(BulletData bulletData)
         {
             _bulletData = bulletData;
@@ -41,6 +43,11 @@ namespace KoiAI
             _bulletSkin = bulletSkin;
         }
 
+        public void SetInstigator(EntityIdentity instigator)
+        {
+            _instigator = instigator;
+        }
+
         public void OnHit(RaycastHit hit)
         {
             if (!_bulletData || hit.collider == null)
@@ -62,10 +69,14 @@ namespace KoiAI
                     Instantiate(_hitEffectPrefab, hit.point, Quaternion.identity);
                 }
             }
+            if (_bulletData.ImpactImpulseData)
+            {
+                _bulletData.ImpactImpulseData.PlayImpulse(hit.point, hit.normal);
+            }
             if (hit.collider.TryGetComponent(out Health.Health health))
             {
                 
-                health.ChangeHealth(-_bulletData.Damage);
+                health.ChangeHealth(-_bulletData.Damage, _instigator, hitImpulseData: _bulletData.PlayerHitImpulseData);
             }
         }
 

@@ -12,5 +12,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fecce98cbc2371145b0587aabd96d1f4, type: 3}
   m_Name: Enemy_Human_01_AIBrainData
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.AI.AIBrainData
-  _aiFeatureTransitions: []
+  _aiFeatureTransitions:
+  - _featureProperty: 4
+    _enableConditions:
+      _matchMode: 0
+      _conditions:
+      - _conditionType: 1
+        _invert: 0
+        _distanceConditionData:
+          _useOriginDistance: 0
+          _distanceCondition:
+            _isDataOnly: 0
+            _compareValue: 0
+            _comparisonType: 0
+        _withFeatureConditionData:
+          _listValue: []
+      - _conditionType: 2
+        _invert: 0
+        _distanceConditionData:
+          _useOriginDistance: 0
+          _distanceCondition:
+            _isDataOnly: 0
+            _compareValue: 18
+            _comparisonType: 1
+        _withFeatureConditionData:
+          _listValue: []
+    _disableConditions:
+      _matchMode: 1
+      _conditions:
+      - _conditionType: 1
+        _invert: 1
+        _distanceConditionData:
+          _useOriginDistance: 0
+          _distanceCondition:
+            _isDataOnly: 0
+            _compareValue: 0
+            _comparisonType: 0
+        _withFeatureConditionData:
+          _listValue: []
+      - _conditionType: 2
+        _invert: 0
+        _distanceConditionData:
+          _useOriginDistance: 0
+          _distanceCondition:
+            _isDataOnly: 0
+            _compareValue: 20
+            _comparisonType: 2
+        _withFeatureConditionData:
+          _listValue: []
   _aiStateProfile: {fileID: 11400000, guid: de535a59438a4a74e8de79d6a80c66d0, type: 2}

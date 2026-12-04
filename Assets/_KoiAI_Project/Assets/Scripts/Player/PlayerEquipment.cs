@@ -711,6 +711,7 @@ namespace KoiAI.Player
         public int GetRemainingSlotCount() => GetRemainingSlotCountFor(ItemSlotType.NotEquipped);
 
 
-        public ItemPickUpSize ItemPickUpSize => _valueData.ItemPickUpSize;
+        public ItemPickUpSize ItemPickUpSize => _valueData != null ? _valueData.ItemPickUpSize : ItemPickUpSize.None;
+        public float ItemDropScale => _valueData != null ? _valueData.ItemDropScale : 1f;
     }
 }

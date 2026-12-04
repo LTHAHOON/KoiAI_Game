@@ -35,10 +35,23 @@ namespace KoiAI.Input
 
         public static void SetEnableActionMap(InputActionMapContext actionMap)
         {
+            if (_playerIA == null)
+            {
+                return;
+            }
+
+            if (_playerInput != null)
+            {
+                _playerInput.ActivateInput();
+            }
+
             switch (actionMap)
             {
                 case InputActionMapContext.Global:
-                    _playerInput.SwitchCurrentActionMap(actionMap.ToString());
+                    if (_playerInput != null)
+                    {
+                        _playerInput.SwitchCurrentActionMap(actionMap.ToString());
+                    }
                     _playerIA.Player.Disable();
                     _playerIA.Lobby.Disable();
                     _playerIA.Monitor.Disable();
@@ -58,6 +71,15 @@ namespace KoiAI.Input
                     break;
             }
             _playerIA.Global.Enable();
+        }
+
+        public static void DisableAllInput()
+        {
+            _playerIA?.Disable();
+            if (_playerInput != null)
+            {
+                _playerInput.DeactivateInput();
+            }
         }
 
         /// <summary>

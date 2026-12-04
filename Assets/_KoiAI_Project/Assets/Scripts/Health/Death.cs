@@ -11,6 +11,7 @@ namespace KoiAI.Health
     using JetBrains.Annotations;
     using KoiAI.Core;
     using KoiAI.Item;
+    using KoiAI.Player;
 
     [RequireComponent(typeof(Health), typeof(Collider), typeof(EntityIdentity))]
     public abstract class Death : MonoBehaviour
@@ -81,7 +82,14 @@ namespace KoiAI.Health
             }
             if(_useDropItemProp)
             {
-                _itemPropDropper.DropItemProps(transform.position);
+                float dropScale = 1f;
+                ItemPickUpSize ownerSize = ItemPickUpSize.None;
+                if (instigatorIdentity && instigatorIdentity.TryGetComponent(out PlayerEquipment equipment))
+                {
+                    dropScale = equipment.ItemDropScale;
+                    ownerSize = equipment.ItemPickUpSize;
+                }
+                _itemPropDropper.DropItemProps(transform.position, dropScale, ownerSize);
             }
             OnDeath(_health);
 
@@ -89,11 +97,17 @@ namespace KoiAI.Health
             {
                 for (int i = 0; i < _materials.Length; ++i)
                 {
-                    _materials[i].DOFloat(0f, DitherAlphaID, _ditherDuration);
+                    if (_materials[i] && _materials[i].HasProperty(DitherAlphaID))
+                    {
+                        _materials[i].DOFloat(0f, DitherAlphaID, _ditherDuration);
+                    }
                 }
             }
             await UniTask.WhenAll(DeathDelayTask(), WaitUntilStopDeathParticle(deathParticle));
-            Destroy(deathParticle.gameObject);
+            if (deathParticle)
+            {
+                Destroy(deathParticle.gameObject);
+            }
             Destroy(_health.gameObject);
         }
 

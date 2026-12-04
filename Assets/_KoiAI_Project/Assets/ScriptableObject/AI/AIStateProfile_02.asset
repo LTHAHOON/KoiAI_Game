@@ -10,18 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f9f8ebf35af4f1c95baf38dc3a6c1f0, type: 3}
-  m_Name: AIStateProfile
+  m_Name: AIStateProfile_02
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.AI.AIStateProfile
   _returnStartDistance: 1
   _returnArrivalDistance: 0.5
   _stateFeatures:
   - _stateType: 1
     _featureProperties: 0100000003000000
+    _transitionControlledFeatureProperties: 
   - _stateType: 2
     _featureProperties: 0600000003000000
+    _transitionControlledFeatureProperties: 
   - _stateType: 3
-    _featureProperties: 0200000004000000
+    _featureProperties: 020000000300000004000000
+    _transitionControlledFeatureProperties: 
   - _stateType: 4
     _featureProperties: 0500000003000000
+    _transitionControlledFeatureProperties: 
   - _stateType: 5
     _featureProperties: 
+    _transitionControlledFeatureProperties: 

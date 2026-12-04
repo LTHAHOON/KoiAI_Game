@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace KoiAI.Item
 {
+    using KoiAI.Core;
     using KoiAI.Skin;
 
     public abstract class WeaponControllerBase : MonoBehaviour
@@ -15,6 +16,8 @@ namespace KoiAI.Item
         private Skin _skin;
 
         protected bool _isAiming = false;
+        protected EntityIdentity _ownerIdentity;
+        private float _nextAttackTime;
 
         public event Action<bool> OnReloadStateChanged;
         public event Action<bool> AimStateChanged;
@@ -36,6 +39,14 @@ namespace KoiAI.Item
         }
 
         public virtual bool IsFireLoading() => false;
+        public virtual float AttackDelayTime => _weaponData ? _weaponData.AttackDelayTime : 0f;
+        public bool CanAttack() => Time.time >= _nextAttackTime;
+
+        protected void ConsumeAttackCooldown()
+        {
+            float delay = Mathf.Max(0f, AttackDelayTime);
+            _nextAttackTime = delay > 0f ? Time.time + delay : 0f;
+        }
 
         /// <summary>
         /// 장전된 탄을 유지하고 중단합니다. 중단했다면 해당 공격 입력은 소모합니다.
@@ -48,6 +59,18 @@ namespace KoiAI.Item
         /// </summary>
         public abstract void Init(WeaponBase wepaonItem);
 
+        protected void ResolveOwnerIdentity(WeaponBase weaponItem)
+        {
+            if (weaponItem && weaponItem.ItemOwner)
+            {
+                _ownerIdentity = weaponItem.ItemOwner.EntityIdentity;
+            }
+            else
+            {
+                _ownerIdentity = GetComponentInParent<EntityIdentity>();
+            }
+        }
+
         /// <summary>
         /// 발동 함수
         /// </summary>
@@ -55,6 +78,10 @@ namespace KoiAI.Item
         public abstract bool Activate();
 
         public virtual bool ActivateWithSpread(float spreadAngle) => Activate();
+
+        public virtual bool ActivateWithDirection(Vector3 direction, float spreadAngle = 0f) => ActivateWithSpread(spreadAngle);
+
+        public virtual Vector3 GetShotOriginPosition() => transform.position;
 
         protected static Vector3 ApplySpread(Vector3 direction, Vector3 up, float spreadAngle)
         {

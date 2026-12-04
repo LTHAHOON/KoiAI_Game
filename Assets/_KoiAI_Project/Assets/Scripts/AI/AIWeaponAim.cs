@@ -26,9 +26,24 @@ namespace KoiAI.AI
         [Range(0f, 1f)]
         [SerializeField]
         private float _bodyClearance = 0.12f;
-        [Range(0f, 30f)]
+
+        [Header("Non-Humanoid Bone Overrides (Optional)")]
         [SerializeField]
-        private float _shotSpreadAngle = 4f;
+        private Transform _hipsBone;
+        [SerializeField]
+        private Transform _chestBone;
+        [SerializeField]
+        private Transform _leftUpperArmBone;
+        [SerializeField]
+        private Transform _leftLowerArmBone;
+        [SerializeField]
+        private Transform _leftHandBone;
+        [SerializeField]
+        private Transform _rightUpperArmBone;
+        [SerializeField]
+        private Transform _rightLowerArmBone;
+        [SerializeField]
+        private Transform _rightHandBone;
         #endregion
 
         private AIBrain _brain;
@@ -42,10 +57,10 @@ namespace KoiAI.AI
         private Vector3 _weaponLocalPosition;
         private Quaternion _weaponLocalRotation;
         private bool _restoreWeapon;
+        private bool _weaponAttachedToHand;
         private float _weight;
 
         public WeaponControllerBase Weapon => _weapon;
-        public float ShotSpreadAngle => _shotSpreadAngle;
         public event Action OnAimUpdated;
 
         private bool CanAim => _brain && _brain.isActiveAndEnabled && !_brain.IsDead
@@ -74,6 +89,8 @@ namespace KoiAI.AI
                 Hand.localRotation = _handRotation;
             }
 
+            public bool IsValid => Upper && Lower && Hand;
+
             public float Length => Vector3.Distance(Upper.position, Lower.position)
                 + Vector3.Distance(Lower.position, Hand.position);
         }
@@ -82,30 +99,40 @@ namespace KoiAI.AI
         {
             _brain = GetComponent<AIBrain>();
             _animator = GetComponent<Animator>();
-            if (!_animator.isHuman || !_weapon || !_weaponPivot || !_firePoint)
+            if (!_weapon || !_weaponPivot || !_firePoint)
             {
-                Debug.LogError("AIWeaponAim에는 Humanoid Animator, 무기 컨트롤러, 무기 회전축, 발사 위치가 필요합니다.", this);
+                Debug.LogError("AIWeaponAim에는 무기 컨트롤러, 무기 회전축, 발사 위치가 필요합니다.", this);
                 enabled = false;
                 return;
             }
-            _hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
-            _chest = _animator.GetBoneTransform(HumanBodyBones.Chest);
-            if (!_chest)
+
+            _hips = _hipsBone ? _hipsBone : (_animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.Hips) : null);
+            _chest = _chestBone ? _chestBone : (_animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.Chest) : null);
+            if (!_chest && _animator.isHuman)
             {
                 _chest = _animator.GetBoneTransform(HumanBodyBones.Spine);
             }
             _leftArm = new()
             {
-                Upper = _animator.GetBoneTransform(HumanBodyBones.LeftUpperArm),
-                Lower = _animator.GetBoneTransform(HumanBodyBones.LeftLowerArm),
-                Hand = _animator.GetBoneTransform(HumanBodyBones.LeftHand)
+                Upper = _leftUpperArmBone ? _leftUpperArmBone : (_animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) : null),
+                Lower = _leftLowerArmBone ? _leftLowerArmBone : (_animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.LeftLowerArm) : null),
+                Hand = _leftHandBone ? _leftHandBone : (_animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.LeftHand) : null)
             };
             _rightArm = new()
             {
-                Upper = _animator.GetBoneTransform(HumanBodyBones.RightUpperArm),
-                Lower = _animator.GetBoneTransform(HumanBodyBones.RightLowerArm),
-                Hand = _animator.GetBoneTransform(HumanBodyBones.RightHand)
+                Upper = _rightUpperArmBone ? _rightUpperArmBone : (_animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.RightUpperArm) : null),
+                Lower = _rightLowerArmBone ? _rightLowerArmBone : (_animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.RightLowerArm) : null),
+                Hand = _rightHandBone ? _rightHandBone : (_animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.RightHand) : null)
             };
+
+            if (!_hips || !_chest || !_leftArm.IsValid || !_rightArm.IsValid)
+            {
+                Debug.LogError("AIWeaponAim에는 Humanoid Animator 또는 상체/양팔 본 참조가 필요합니다.", this);
+                enabled = false;
+                return;
+            }
+
+            _weaponAttachedToHand = _weaponPivot.IsChildOf(_rightArm.Hand) || _weaponPivot.IsChildOf(_leftArm.Hand);
         }
 
         private void Update()
@@ -185,13 +212,19 @@ namespace KoiAI.AI
             Vector3 rightPosition = pivot + shift + correction * (rightHand - pivot);
             Quaternion leftRotation = correction * _leftArm.Hand.rotation;
             Quaternion rightRotation = correction * _rightArm.Hand.rotation;
-            _weaponLocalPosition = _weaponPivot.localPosition;
-            _weaponLocalRotation = _weaponPivot.localRotation;
+            if (!_weaponAttachedToHand)
+            {
+                _weaponLocalPosition = _weaponPivot.localPosition;
+                _weaponLocalRotation = _weaponPivot.localRotation;
+            }
             _leftArm.SavePose();
             _rightArm.SavePose();
             _restoreWeapon = true;
-            _weaponPivot.SetPositionAndRotation(pivot + shift + correction * (_weaponPivot.position - pivot),
-                correction * _weaponPivot.rotation);
+            if (!_weaponAttachedToHand)
+            {
+                _weaponPivot.SetPositionAndRotation(pivot + shift + correction * (_weaponPivot.position - pivot),
+                    correction * _weaponPivot.rotation);
+            }
             SolveArm(_leftArm, leftPosition, leftRotation, -side, bodyForward);
             SolveArm(_rightArm, rightPosition, rightRotation, side, bodyForward);
         }
@@ -246,7 +279,10 @@ namespace KoiAI.AI
             {
                 return;
             }
-            _weaponPivot.SetLocalPositionAndRotation(_weaponLocalPosition, _weaponLocalRotation);
+            if (!_weaponAttachedToHand)
+            {
+                _weaponPivot.SetLocalPositionAndRotation(_weaponLocalPosition, _weaponLocalRotation);
+            }
             _leftArm.RestorePose();
             _rightArm.RestorePose();
             _restoreWeapon = false;

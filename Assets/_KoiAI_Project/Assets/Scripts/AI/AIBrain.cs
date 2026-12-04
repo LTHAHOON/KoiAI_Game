@@ -13,6 +13,7 @@ namespace KoiAI.AI
     using KoiAI.AnimatorSystem;
     using KoiAI.Nav;
     using KoiAI.Core;
+    using KoiAI.KoiCamera;
 
     public abstract class AIFeatureExtensionData { }
     public abstract class AIFeatureValueData { }
@@ -26,6 +27,20 @@ namespace KoiAI.AI
         [SerializeField]
         private AISightConditionData _sightConditionData;
         private AISightCondition _sightCondition;
+
+        [Header("Aggro Share")]
+        [SerializeField]
+        private bool _useAggroShare = true;
+        [SerializeField, Min(0f)]
+        private float _aggroShareRadius = 25f;
+        [SerializeField, Min(0.05f)]
+        private float _aggroShareInterval = 0.25f;
+        [SerializeField]
+        private bool _ignoreYAxisForAggroShare = true;
+        [SerializeField, Min(0f)]
+        private float _loseTargetSightDelay = 2f;
+        [SerializeField, Min(0f)]
+        private float _sharedAggroCooldownAfterLost = 3f;
 
         [SerializeField]
         private bool _useDebugState = true;
@@ -41,6 +56,14 @@ namespace KoiAI.AI
         [SerializeField]
         private AIFeatureTransitionRuntimeSettings _aiRuntimeSettings;
         
+        private static readonly List<AIBrain> _activeBrains = new();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetActiveBrains()
+        {
+            _activeBrains.Clear();
+        }
+
         private AIStatData _aiStatData;
         private readonly AITargetContext _targetContext = new();
         private Action[] _aiDecisionLogics;
@@ -58,6 +81,12 @@ namespace KoiAI.AI
         private Vector3 _originPosition;
         private Animator _aiAnimator;
         private Health _health;
+        private Transform _lockedTarget;
+        private Health _lockedTargetHealth;
+        private Transform _recentlyLostTarget;
+        private float _aggroShareTimer;
+        private float _sightLostTimer;
+        private float _sharedAggroIgnoreUntil;
         private CancellationTokenSource _movementAnimationStopCts;
         private bool _isInitialized;
         private bool _isStarted;
@@ -81,6 +110,12 @@ namespace KoiAI.AI
 
         private void OnDestroy()
         {
+            _activeBrains.Remove(this);
+            if (_health)
+            {
+                _health.OnDamaged -= OnHealthDamaged;
+            }
+
             CancelAllFeatureTransitions();
 
             if (_aiFeatures != null)
@@ -141,6 +176,11 @@ namespace KoiAI.AI
             _aiStateController = new AIStateController(this, _aiBrainData.AIStateProfile);
             TryGetComponent(out _aiAnimator);
             TryGetComponent(out _health);
+            if (_health)
+            {
+                _health.OnDamaged -= OnHealthDamaged;
+                _health.OnDamaged += OnHealthDamaged;
+            }
             _isInitialized = true;
         }
         
@@ -149,6 +189,11 @@ namespace KoiAI.AI
             if (!_isInitialized || _isStarted)
             {
                 return;
+            }
+
+            if (!_activeBrains.Contains(this))
+            {
+                _activeBrains.Add(this);
             }
 
             InitFeatures();
@@ -177,20 +222,242 @@ namespace KoiAI.AI
                 ReconcileStateFeatures();
             }
 
+            UpdateAggroShare();
             UpdateActiveFeature();
         }
 
         private void UpdateTargetContext()
         {
-            GameObject target = _sightCondition.Target;
-
-            if (target)
+            if (IsDead)
             {
-                _targetContext.SetTarget(transform, target.transform);
+                ClearLockedTarget();
+                _targetContext.Clear();
+                return;
+            }
+
+            ValidateLockedTarget();
+
+            Transform resolvedTarget = _lockedTarget;
+            if (!resolvedTarget && _sightCondition.Target)
+            {
+                resolvedTarget = _sightCondition.Target.transform;
+            }
+
+            if (resolvedTarget)
+            {
+                _targetContext.SetTarget(transform, resolvedTarget);
             }
             else
             {
                 _targetContext.Clear();
+            }
+        }
+
+        private void OnHealthDamaged(float damage, CameraImpulseData impulseData)
+        {
+            if (!_isStarted || IsDead)
+            {
+                return;
+            }
+
+            EntityIdentity instigator = _health ? _health.LastInstigator : null;
+            Transform attacker = ResolveAttackerTransform(instigator);
+            if (!attacker)
+            {
+                return;
+            }
+
+            SetLockedTarget(attacker);
+            UpdateTargetContext();
+            if (_aiStateController.TryUpdateState())
+            {
+                ReconcileStateFeatures();
+            }
+
+            ShareAggroWithNearbyBrains(attacker);
+        }
+
+        private Transform ResolveAttackerTransform(EntityIdentity instigator)
+        {
+            if (instigator && instigator.transform.root != transform.root)
+            {
+                if (instigator.EntityData != null && instigator.EntityType == EntityType.EnemyCharacter)
+                {
+                    return null;
+                }
+
+                return instigator.transform;
+            }
+
+            if (_targetContext.HasTarget && _targetContext.Target)
+            {
+                return _targetContext.Target;
+            }
+
+            return null;
+        }
+
+        public void ReceiveSharedAggro(Transform target)
+        {
+            if (!_isStarted || IsDead || !target || !target.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            if (target.root == transform.root)
+            {
+                return;
+            }
+
+            if (_recentlyLostTarget == target && Time.time < _sharedAggroIgnoreUntil)
+            {
+                return;
+            }
+
+            if (_lockedTarget == target)
+            {
+                return;
+            }
+
+            if (_lockedTarget && IsTargetAlive(_lockedTarget, _lockedTargetHealth))
+            {
+                return;
+            }
+
+            SetLockedTarget(target);
+            UpdateTargetContext();
+            if (_aiStateController.TryUpdateState())
+            {
+                ReconcileStateFeatures();
+            }
+        }
+
+        private void SetLockedTarget(Transform target)
+        {
+            if (!target || !target.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            _sightLostTimer = 0f;
+            if (_recentlyLostTarget == target)
+            {
+                _recentlyLostTarget = null;
+            }
+            if (_lockedTarget == target)
+            {
+                return;
+            }
+
+            _lockedTarget = target;
+            if (!target.TryGetComponent(out _lockedTargetHealth))
+            {
+                _lockedTargetHealth = target.GetComponentInParent<Health>();
+            }
+        }
+
+        private void ClearLockedTarget()
+        {
+            _lockedTarget = null;
+            _lockedTargetHealth = null;
+            _sightLostTimer = 0f;
+        }
+
+        private void ValidateLockedTarget()
+        {
+            if (!_lockedTarget)
+            {
+                ClearLockedTarget();
+                return;
+            }
+
+            if (!IsTargetAlive(_lockedTarget, _lockedTargetHealth))
+            {
+                ClearLockedTarget();
+                return;
+            }
+
+            if (_sightCondition != null && _sightCondition.IsTargetInLineOfSight(this, _lockedTarget))
+            {
+                _sightLostTimer = 0f;
+                return;
+            }
+
+            _sightLostTimer += Time.deltaTime;
+            if (_sightLostTimer >= _loseTargetSightDelay)
+            {
+                _recentlyLostTarget = _lockedTarget;
+                _sharedAggroIgnoreUntil = Time.time + _sharedAggroCooldownAfterLost;
+                ClearLockedTarget();
+            }
+        }
+
+        private static bool IsTargetAlive(Transform target, Health targetHealth)
+        {
+            if (!target || !target.gameObject.activeInHierarchy)
+            {
+                return false;
+            }
+
+            return !targetHealth || !targetHealth.IsDead;
+        }
+
+        private void UpdateAggroShare()
+        {
+            if (!_useAggroShare || _aggroShareRadius <= 0f || IsDead || !_targetContext.HasTarget || !_targetContext.Target)
+            {
+                _aggroShareTimer = 0f;
+                return;
+            }
+
+            if (_sightCondition != null && !_sightCondition.IsTargetInLineOfSight(this, _targetContext.Target))
+            {
+                return;
+            }
+
+            _aggroShareTimer -= Time.deltaTime;
+            if (_aggroShareTimer > 0f)
+            {
+                return;
+            }
+
+            _aggroShareTimer = _aggroShareInterval;
+            ShareAggroWithNearbyBrains(_targetContext.Target);
+        }
+
+        private void ShareAggroWithNearbyBrains(Transform target)
+        {
+            if (!_useAggroShare || _aggroShareRadius <= 0f || !target)
+            {
+                return;
+            }
+
+            float maxSqrRadius = _aggroShareRadius * _aggroShareRadius;
+            Vector3 origin = transform.position;
+
+            for (int i = 0; i < _activeBrains.Count; i++)
+            {
+                AIBrain other = _activeBrains[i];
+                if (!other || other == this || other.IsDead || !other._isStarted)
+                {
+                    continue;
+                }
+
+                if (other._lockedTarget == target)
+                {
+                    continue;
+                }
+
+                Vector3 diff = other.transform.position - origin;
+                if (_ignoreYAxisForAggroShare)
+                {
+                    diff.y = 0f;
+                }
+
+                if (diff.sqrMagnitude <= maxSqrRadius)
+                {
+                    other.ReceiveSharedAggro(target);
+                }
             }
         }
 
@@ -300,7 +567,7 @@ namespace KoiAI.AI
                 }
                 else if (isStateManaged)
                 {
-                    SetFeatureRequest(feature, _aiStateController.IsFeatureDesired(feature.FeatureProperty));
+                    SyncStateManagedFeature(feature);
                 }
                 else if (_aiStateController.IsTransitionControlledFeature(feature.FeatureProperty))
                 {
@@ -343,11 +610,12 @@ namespace KoiAI.AI
                 bool isStateManaged = _aiStateController.IsManagedFeature(feature.FeatureProperty);
                 if (isStateManaged)
                 {
-                    SetFeatureRequest(feature, _aiStateController.IsFeatureDesired(feature.FeatureProperty));
+                    SyncStateManagedFeature(feature);
                 }
                 else if (_aiStateController.IsTransitionControlledFeature(feature.FeatureProperty))
                 {
                     if (_aiStateController.IsTransitionFeatureAllowed(feature.FeatureProperty) &&
+                        !ShouldWaitForIdleDisable(feature.FeatureProperty) &&
                         !_activeFeatures.Contains(feature.FeatureProperty) &&
                         !_enteredFeatures.Contains(feature.FeatureProperty) &&
                         feature.CheckEnable())
@@ -386,9 +654,11 @@ namespace KoiAI.AI
             {
                 if (_aiStateController.CurrentState == AIStateType.Dead ||
                     (_aiStateController.IsManagedFeature(feature.FeatureProperty) &&
-                     !_aiStateController.IsFeatureDesired(feature.FeatureProperty)) ||
+                     (!_aiStateController.IsFeatureDesired(feature.FeatureProperty) ||
+                      ShouldWaitForIdleDisable(feature.FeatureProperty))) ||
                     (_aiStateController.IsTransitionControlledFeature(feature.FeatureProperty) &&
-                     !_aiStateController.IsTransitionFeatureAllowed(feature.FeatureProperty)))
+                     (!_aiStateController.IsTransitionFeatureAllowed(feature.FeatureProperty) ||
+                      ShouldWaitForIdleDisable(feature.FeatureProperty))))
                 {
                     SetFeatureRequest(feature, false);
                 }
@@ -402,11 +672,37 @@ namespace KoiAI.AI
             foreach (AIFeature feature in _aiFeatures)
             {
                 if (_aiStateController.IsManagedFeature(feature.FeatureProperty) &&
-                    _aiStateController.IsFeatureDesired(feature.FeatureProperty))
+                    _aiStateController.IsFeatureDesired(feature.FeatureProperty) &&
+                    !ShouldWaitForIdleDisable(feature.FeatureProperty))
                 {
                     SetFeatureRequest(feature, true);
                 }
             }
+        }
+
+        private void SyncStateManagedFeature(AIFeature feature)
+        {
+            bool desired = _aiStateController.IsFeatureDesired(feature.FeatureProperty);
+            if (desired && ShouldWaitForIdleDisable(feature.FeatureProperty))
+            {
+                return;
+            }
+
+            SetFeatureRequest(feature, desired);
+        }
+
+        private bool ShouldWaitForIdleDisable(AIFeatureProperty property)
+        {
+            return property != AIFeatureProperty.Idle &&
+                   IsIdleWaitingToDisable();
+        }
+
+        private bool IsIdleWaitingToDisable()
+        {
+            return (_activeFeatures.Contains(AIFeatureProperty.Idle) ||
+                    _enteredFeatures.Contains(AIFeatureProperty.Idle)) &&
+                   (!_featureRequests.TryGetValue(AIFeatureProperty.Idle, out bool isIdleRequested) ||
+                    !isIdleRequested);
         }
 
         private void SetFeatureRequest(AIFeature feature, bool shouldBeActive)
@@ -456,12 +752,19 @@ namespace KoiAI.AI
                 }
 
                 float delayTime = _aiRuntimeSettings?.GetEnableDelayTime(feature) ?? 0f;
-                bool isCanceled = await UniTask.Delay(
-                    TimeSpan.FromSeconds(delayTime),
-                    cancellationToken: token).SuppressCancellationThrow();
+                if (delayTime > 0f)
+                {
+                    bool isCanceled = await UniTask.Delay(
+                        TimeSpan.FromSeconds(delayTime),
+                        cancellationToken: token).SuppressCancellationThrow();
 
-                if (isCanceled ||
-                    !_featureRequests.TryGetValue(property, out bool isRequested) ||
+                    if (isCanceled)
+                    {
+                        return;
+                    }
+                }
+
+                if (!_featureRequests.TryGetValue(property, out bool isRequested) ||
                     !isRequested)
                 {
                     return;
@@ -498,19 +801,19 @@ namespace KoiAI.AI
                 if (delayTime > 0f)
                 {
                     feature.OnDisableRequested();
-                }
 
-                bool isCanceled = await UniTask.Delay(
-                    TimeSpan.FromSeconds(delayTime),
-                    cancellationToken: token).SuppressCancellationThrow();
+                    bool isCanceled = await UniTask.Delay(
+                        TimeSpan.FromSeconds(delayTime),
+                        cancellationToken: token).SuppressCancellationThrow();
 
-                if (isCanceled)
-                {
-                    if (this)
+                    if (isCanceled)
                     {
-                        feature.OnDisableCanceled();
+                        if (this)
+                        {
+                            feature.OnDisableCanceled();
+                        }
+                        return;
                     }
-                    return;
                 }
 
                 if (!_featureRequests.TryGetValue(property, out bool isRequested) ||
@@ -524,6 +827,11 @@ namespace KoiAI.AI
                 if (_enteredFeatures.Remove(property))
                 {
                     feature.ExitFeature();
+                }
+
+                if (property == AIFeatureProperty.Idle && this && _isStarted)
+                {
+                    ReconcileStateFeatures();
                 }
             }
             finally
@@ -627,6 +935,12 @@ namespace KoiAI.AI
 
         private void OnDrawGizmosSelected()
         {
+            if (_useAggroShare && _aggroShareRadius > 0f)
+            {
+                Gizmos.color = new Color(1f, 0.45f, 0.1f, 0.9f);
+                Gizmos.DrawWireSphere(transform.position, _aggroShareRadius);
+            }
+
             if (_sightConditionData == null || !_sightConditionData.UseGizmos)
             {
                 return;

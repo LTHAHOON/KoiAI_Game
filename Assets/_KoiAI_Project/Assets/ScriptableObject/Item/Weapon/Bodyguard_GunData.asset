@@ -14,6 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Item.GunData
   _entityType: 3
   _guidString: 9477c6a1-9bf0-4f31-8a68-a1c6831dc5f9
+  _itemPickUpCondition:
+    itemSizeCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    hpCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    slotCountCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
   _itemCount: 1
   _itemPrefab: {fileID: 0}
   _itemTex: {fileID: 0}
@@ -24,10 +37,16 @@ MonoBehaviour:
   _isCreatableObj: 0
   _weaponType: 1
   _weaponDamage: 15
+  _attackDelayTime: 0.1
+  _overrideAimCameraPitch: 0
+  _aimCameraMinPitch: -35
+  _aimCameraMaxPitch: 60
+  _fireImpulseData: {fileID: 0}
   _layerMaskForAim:
     serializedVersion: 2
     m_Bits: 8
   _bulletData: {fileID: 11400000, guid: 51de5f034ada78645b0fbcab7a0f02f5, type: 2}
+  _bulletDropData: []
   _tracerPrefab: {fileID: 5716244233441065946, guid: 2fd52a7b3bdf98345a3931b6d04692d1, type: 3}
   _isInfiniteLoad: 1
   _isAutoLoad: 1
@@ -39,3 +58,8 @@ MonoBehaviour:
   _minPitchAngle: 0
   _maxYawAngle: 90
   _minYawAngle: -90
+  _recoilVertical: 1.5
+  _recoilHorizontal: 0.6
+  _recoilSnappiness: 18
+  _recoilRecoverySpeed: 8
+  _maxRecoilPitch: 15

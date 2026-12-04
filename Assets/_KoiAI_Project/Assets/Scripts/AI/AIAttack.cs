@@ -11,11 +11,12 @@ namespace KoiAI.AI
     public class AIAttackExtensionData : AIFeatureExtensionData
     {
         #region 공격 데이터
+        [Range(0f, 30f)]
         [SerializeField]
-        private float _attackDelayTime = 1f;
+        private float _shotSpreadAngle = 5f;
 
         #endregion
-        public float AttackDelayTime => _attackDelayTime;
+        public float ShotSpreadAngle => _shotSpreadAngle;
     }
 
     public class AIAttack : AIFeature
@@ -26,8 +27,9 @@ namespace KoiAI.AI
         private AIWeaponAim _weaponAim;
         private WeaponControllerBase _pendingShot;
         private int _pendingShotFrame = -1;
-        private float _curAttackTime = 0f;
         private AnimatorParamData _animParamData;
+        private Transform _cachedTarget;
+        private Collider _targetCollider;
 
 
         public override void InitFeature(AIFeatureValueData enemyFeatureValueData = null,
@@ -104,20 +106,11 @@ namespace KoiAI.AI
                 return;
             }
 
-            if (_weaponController.IsFireLoading())
+            if (_weaponController.IsFireLoading() || !_weaponController.CanAttack())
             {
-                _curAttackTime = 0f;
                 return;
             }
 
-            //Debug.Log("Attacking");
-
-            if(_curAttackTime < _extensionData.AttackDelayTime)
-            {
-                _curAttackTime += Time.deltaTime;
-                return;
-            }
-            _curAttackTime = 0f;
             _pendingShot = null;
             _weaponController = ActivateRandom.GetRandomActivateTarget(_weaponRandomGroup);
             if (_weaponController)
@@ -129,9 +122,47 @@ namespace KoiAI.AI
                 }
                 else
                 {
-                    _weaponController.Activate();
+                    _weaponController.ActivateWithDirection(
+                        GetOwnerForwardAimDirection(_weaponController),
+                        _extensionData.ShotSpreadAngle);
                 }
             }
+        }
+
+        private Vector3 GetOwnerForwardAimDirection(WeaponControllerBase weapon)
+        {
+            Vector3 forward = Vector3.ProjectOnPlane(Brain.transform.forward, Vector3.up);
+            if (forward.sqrMagnitude < 0.0001f)
+            {
+                forward = Brain.transform.forward;
+            }
+            forward.Normalize();
+
+            if (!Brain.TargetContext.HasTarget || !Brain.TargetContext.Target)
+            {
+                return forward;
+            }
+
+            Transform target = Brain.TargetContext.Target;
+            if (_cachedTarget != target)
+            {
+                _cachedTarget = target;
+                _targetCollider = target.GetComponent<Collider>();
+                if (!_targetCollider)
+                {
+                    _targetCollider = target.GetComponentInChildren<Collider>();
+                }
+            }
+
+            Vector3 targetPoint = _targetCollider ? _targetCollider.bounds.center : target.position;
+            Vector3 toTarget = targetPoint - weapon.GetShotOriginPosition();
+            float horizontalDist = new Vector2(toTarget.x, toTarget.z).magnitude;
+            if (horizontalDist > 0.0001f)
+            {
+                return (forward * horizontalDist + Vector3.up * toTarget.y).normalized;
+            }
+
+            return toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : forward;
         }
 
         private void OnAimUpdated()
@@ -149,7 +180,7 @@ namespace KoiAI.AI
                 return;
             }
 
-            _pendingShot.ActivateWithSpread(_weaponAim.ShotSpreadAngle);
+            _pendingShot.ActivateWithSpread(_extensionData.ShotSpreadAngle);
             _pendingShot = null;
         }
 

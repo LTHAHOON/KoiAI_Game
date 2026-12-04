@@ -8,6 +8,7 @@ namespace KoiAI.Item
     using KoiAI.Skin;
     using KoiAI.Utilities;
     using KoiAI.Audio;
+    using KoiAI.KoiCamera;
     using KoiAI.VFX;
 
     public class GunController : WeaponControllerBase
@@ -28,6 +29,9 @@ namespace KoiAI.Item
         private GunData _gunData;
         private GunSkin _gunSkin;
         private Pool<BulletItem> _pool;
+        private bool _isPlayerGun;
+        private UnityEngine.Camera _playerAimCamera;
+        private AimCameraPivot _aimCameraPivot;
 
         private int _curBallCount = 0;
         private AudioSFXTarget _attackAuidoTarget;
@@ -68,7 +72,23 @@ namespace KoiAI.Item
 
         public override void Init(WeaponBase weaponItem)
         {
+            ResolveOwnerIdentity(weaponItem);
             _gunData = GetWeaponData<GunData>();
+            _isPlayerGun = weaponItem && weaponItem.ItemOwner;
+            if (_isPlayerGun)
+            {
+                _tracerSystem = weaponItem.ItemOwner.GunTracerSystem;
+                _playerAimCamera = weaponItem.ItemOwner.WeaponAimCamera;
+                _aimCameraPivot = weaponItem.ItemOwner.AimCameraPivot;
+                if (!_playerAimCamera)
+                {
+                    Debug.LogError("Player gun requires the weapon aim camera on PlayerController.", this);
+                }
+                if (_gunData.TracerPrefab && !_tracerSystem)
+                {
+                    Debug.LogError("Player gun requires the gun tracer system on PlayerController.", this);
+                }
+            }
             CancelReload();
             _curBallCount = _gunData.IsInfiniteLoad ? Mathf.Max(0, _gunData.LoadMaxCount) : 0;
             _remainingBallCount = 0;
@@ -87,6 +107,10 @@ namespace KoiAI.Item
                 bullets[i].SetupController();
             }
             InitSkin();
+            if (_isPlayerGun && (!_gunSkin || !_gunSkin.FirePoint))
+            {
+                Debug.LogError("Player gun requires a gun skin with a fire point.", this);
+            }
         }
         
         private void PlayFireEffect(WeaponBase weaponItem)
@@ -110,6 +134,10 @@ namespace KoiAI.Item
             }
         }
 
+        public override Vector3 GetShotOriginPosition() => GetShotOrigin().position;
+
+        private Transform GetShotOrigin() => (_useFirePointForShot && _gunSkin && _gunSkin.FirePoint) ? _gunSkin.FirePoint : transform;
+
         public override bool Activate()
         {
             return ActivateWithSpread(0f);
@@ -117,8 +145,29 @@ namespace KoiAI.Item
 
         public override bool ActivateWithSpread(float spreadAngle)
         {
-            if (!_gunData || _isFireLoading)
+            return FireWithDirection(null, spreadAngle);
+        }
+
+        public override bool ActivateWithDirection(Vector3 direction, float spreadAngle = 0f)
+        {
+            Vector3? overrideDirection = direction.sqrMagnitude > 0.0001f ? direction.normalized : null;
+            return FireWithDirection(overrideDirection, spreadAngle);
+        }
+
+        private bool FireWithDirection(Vector3? overrideDirection, float spreadAngle)
+        {
+            if (!_gunData || _isFireLoading || !CanAttack())
             {
+                return false;
+            }
+            if (_isPlayerGun && !_playerAimCamera)
+            {
+                Debug.LogError("Player gun cannot fire without its weapon aim camera.", this);
+                return false;
+            }
+            if (_isPlayerGun && (!_gunSkin || !_gunSkin.FirePoint))
+            {
+                Debug.LogError("Player gun cannot fire without its gun skin and fire point.", this);
                 return false;
             }
             if (_curBallCount <= 0)
@@ -137,6 +186,7 @@ namespace KoiAI.Item
                 return false;
             }
             --_curBallCount;
+            ConsumeAttackCooldown();
             
             if (bulletItem.IsEmptyController())
             {
@@ -145,11 +195,45 @@ namespace KoiAI.Item
                     return false;
                 }
             }
+            bulletItem.BulletController.SetInstigator(_ownerIdentity);
             OnPlayFireEffect.Invoke();
 
-            Transform shotOrigin = (_useFirePointForShot && _gunSkin && _gunSkin.FirePoint) ? _gunSkin.FirePoint : transform;
-            Vector3 shotDirection = shotOrigin.rotation * (Quaternion.Euler(_pitchAngle, _yawAngle, 0f) * Vector3.forward);
+            Transform shotOrigin = GetShotOrigin();
+            Vector3 shotDirection;
+            if (overrideDirection.HasValue)
+            {
+                shotDirection = overrideDirection.Value;
+            }
+            else if (_isPlayerGun)
+            {
+                Ray aimRay = _playerAimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+                Vector3 aimPoint = Physics.Raycast(aimRay, out RaycastHit aimHit, 500f, _targetLayerMask)
+                    ? aimHit.point
+                    : aimRay.GetPoint(500f);
+                Vector3 toAimPoint = aimPoint - shotOrigin.position;
+                shotDirection = Vector3.Dot(toAimPoint, aimRay.direction) > 0f
+                    ? toAimPoint.normalized
+                    : aimRay.direction;
+            }
+            else
+            {
+                shotDirection = shotOrigin.rotation * (Quaternion.Euler(_pitchAngle, _yawAngle, 0f) * Vector3.forward);
+            }
             shotDirection = ApplySpread(shotDirection, shotOrigin.up, spreadAngle);
+
+            if (_isPlayerGun && _aimCameraPivot)
+            {
+                _aimCameraPivot.AddRecoil(
+                    _gunData.RecoilVertical,
+                    _gunData.RecoilHorizontal,
+                    _gunData.RecoilSnappiness,
+                    _gunData.RecoilRecoverySpeed,
+                    _gunData.MaxRecoilPitch);
+            }
+            if (_gunData.FireImpulseData)
+            {
+                _gunData.FireImpulseData.PlayImpulse(shotOrigin.position, -shotDirection);
+            }
 
             Vector3 end = shotOrigin.position + shotDirection * 500f;
             if(Physics.Raycast(shotOrigin.position, shotDirection, out RaycastHit hit, 500f, _targetLayerMask))

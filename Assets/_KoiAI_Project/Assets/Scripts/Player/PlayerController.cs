@@ -14,6 +14,7 @@ namespace KoiAI.Player
     using KoiAI.KoiCamera;
     using KoiAI.Core;
     using KoiAI.Utilities;
+    using KoiAI.VFX;
 
     public abstract class PlayerFeatureExtensionData { }
     
@@ -77,6 +78,12 @@ namespace KoiAI.Player
         private PlayerSFXAudioFeature[] _sfxFeatures;
         [SerializeField]
         private LayerMask _targetLayerMask;
+        [SerializeField]
+        private GunTracerSystem _gunTracerSystem;
+        [SerializeField]
+        private UnityEngine.Camera _weaponAimCamera;
+        [SerializeField]
+        private AimCameraPivot _aimCameraPivot;
         [Header("현재 스킨")]
         [ReadOnly]
         [SerializeField]
@@ -113,9 +120,11 @@ namespace KoiAI.Player
             }
         }
 
+        public bool IsCutScenePlaying => _timeline != null && _timeline.state == PlayState.Playing;
+
         private void Update()
         {
-            if (_timeline.state == PlayState.Playing)
+            if (IsCutScenePlaying)
             {
                 return;
             }
@@ -227,6 +236,10 @@ namespace KoiAI.Player
         public PlayerData PlayerData => _playerData;
         public PlayerSkin CurrentPlayerSkin => _curPlayerSkin;
         public LayerMask TargetLayerMask => _targetLayerMask;
+        public GunTracerSystem GunTracerSystem => _gunTracerSystem;
+        public UnityEngine.Camera WeaponAimCamera => _weaponAimCamera;
+        public AimCameraPivot AimCameraPivot => _aimCameraPivot;
+        public EntityIdentity EntityIdentity => _playerIdentity;
 
     }
 }

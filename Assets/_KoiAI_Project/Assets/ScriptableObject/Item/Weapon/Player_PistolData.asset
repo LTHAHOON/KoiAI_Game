@@ -37,6 +37,11 @@ MonoBehaviour:
   _isCreatableObj: 1
   _weaponType: 1
   _weaponDamage: 15
+  _attackDelayTime: 0.25
+  _overrideAimCameraPitch: 0
+  _aimCameraMinPitch: -35
+  _aimCameraMaxPitch: 60
+  _fireImpulseData: {fileID: 11400000, guid: aa444e90250b63848b9b00099928e619, type: 2}
   _layerMaskForAim:
     serializedVersion: 2
     m_Bits: 192
@@ -56,3 +61,8 @@ MonoBehaviour:
   _minPitchAngle: -50
   _maxYawAngle: 50
   _minYawAngle: -50
+  _recoilVertical: 1.5
+  _recoilHorizontal: 0.6
+  _recoilSnappiness: 18
+  _recoilRecoverySpeed: 8
+  _maxRecoilPitch: 15

@@ -90,6 +90,7 @@ namespace KoiAI.Item
 
         public bool IsEmptyController() => !_isControllerInitialized;
 
+        public CannonBallController CannonBallController => _cannonBallController;
         public Rigidbody Rigidbody => _cannonBallController.GetCannonBallSkin().Rigidbody;
         public TrailRenderer TrailRenderer => _cannonBallController.GetCannonBallSkin().TrailRenderer;
     }

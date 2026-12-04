@@ -84,7 +84,7 @@ namespace KoiAI.Player
 
         public void FixedUpdate()
         {
-            if (!IsValid())
+            if ((Owner != null && Owner.IsCutScenePlaying) || !IsValid())
                 return;
             Quaternion quat = Quaternion.Euler(_targetAngle.x, _targetAngle.y, _targetAngle.z);
             transform.rotation = Quaternion.Slerp(transform.rotation, quat, Time.deltaTime * (_valueData.LookSpeed + _extensionValueData.LookSpeedMod));

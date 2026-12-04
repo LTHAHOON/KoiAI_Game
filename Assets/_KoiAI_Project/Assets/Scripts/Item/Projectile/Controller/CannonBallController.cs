@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace KoiAI.Item
 {
+    using KoiAI.Core;
     using KoiAI.Health;
     using KoiAI.Utilities;
     using KoiAI.Skin;
@@ -12,6 +13,7 @@ namespace KoiAI.Item
         private HitEffectTrigger _hitEffectTrigger;
 
         private CannonBallData _cannonBallData;
+        private EntityIdentity _instigator;
         public bool Init(CannonBallData cannonBallData, LayerMask targetLayerMask)
         {
             _cannonBallData = cannonBallData;
@@ -33,6 +35,11 @@ namespace KoiAI.Item
             _cannonBallSkin = cannonBallSkin;
         }
 
+        public void SetInstigator(EntityIdentity instigator)
+        {
+            _instigator = instigator;
+        }
+
         private void OnHit(Collider[] targetColliders, int hitCount)
         {
             if (!_cannonBallData)
@@ -40,6 +47,10 @@ namespace KoiAI.Item
                 return;
             }
             _cannonBallSkin.TrailRenderer.enabled = false;
+            if (_cannonBallData.ImpactImpulseData)
+            {
+                _cannonBallData.ImpactImpulseData.PlayImpulse(transform.position);
+            }
             if (hitCount <= 0)
             {
                 return;
@@ -49,7 +60,7 @@ namespace KoiAI.Item
             {   
                 if (targetColliders[i] && targetColliders[i].TryGetComponent(out Health health))
                 {
-                    health.ChangeHealth(-_cannonBallData.Damage);
+                    health.ChangeHealth(-_cannonBallData.Damage, _instigator, hitImpulseData: _cannonBallData.PlayerHitImpulseData);
                 }
             }
         }

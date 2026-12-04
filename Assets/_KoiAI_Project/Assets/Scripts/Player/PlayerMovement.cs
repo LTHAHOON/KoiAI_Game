@@ -199,7 +199,7 @@ namespace KoiAI.Player
     
         private void FixedUpdate()
         {
-            if (!IsValid())
+            if ((Owner != null && Owner.IsCutScenePlaying) || !IsValid())
             {
                 return;
             }

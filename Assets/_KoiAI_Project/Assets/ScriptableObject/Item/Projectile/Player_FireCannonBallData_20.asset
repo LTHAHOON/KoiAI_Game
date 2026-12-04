@@ -14,6 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CannonBallData
   _entityType: 3
   _guidString: eed68c20-02e2-427f-a4cf-1c23d38c350c
+  _itemPickUpCondition:
+    itemSizeCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    hpCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    slotCountCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
   _itemCount: 20
   _itemPrefab: {fileID: 7190139778985183213, guid: 466cf6a55e42d524c9c1b544f48b580d, type: 3}
   _itemTex: {fileID: 2800000, guid: 3b698669bd7d03249b8381d9fda781b2, type: 3}
@@ -24,7 +37,9 @@ MonoBehaviour:
   _itemDescription: "\uD654\uD3EC\uC5D0 \uD544\uC694\uD55C \uD3EC\uD0C4\uC785\uB2C8\uB2E4."
   _isCreatableObj: 0
   _projectileType: 0
-  _projectileDamage: 10
+  _projectileDamage: 20
+  _impactImpulseData: {fileID: 11400000, guid: 90895665b9980db4b8beb7ddbd33fa40, type: 2}
+  _playerHitImpulseData: {fileID: 0}
   _cannonBallSkin: {fileID: 3443882271885104904, guid: 3f5b1c34671533549bedf701bae1389a, type: 3}
   _cannonBallPoolSize:
     _initPoolSize: 10

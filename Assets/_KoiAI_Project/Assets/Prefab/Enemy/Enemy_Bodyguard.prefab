@@ -34526,10 +34526,13 @@ MonoBehaviour:
   _deathParticlePosOffset: {x: 0, y: 3, z: 0}
   _useDropItemProp: 1
   _itemPropDropper:
-    _dropItemPropList:
-    - {fileID: 4132597977021415532, guid: c0aaf31eb6c4bd74a9e34b841af82664, type: 3}
-    - {fileID: 4132597977021415532, guid: c0aaf31eb6c4bd74a9e34b841af82664, type: 3}
-    - {fileID: 4132597977021415532, guid: c0aaf31eb6c4bd74a9e34b841af82664, type: 3}
+    _dropItemDataList:
+    - {fileID: 11400000, guid: dff2d08bfa5dcf94db37f26aa54413e5, type: 2}
+    - {fileID: 11400000, guid: 9294b86170ea2b044b95cf093762506f, type: 2}
+    - {fileID: 11400000, guid: 5669f76e3c3120944b8ae3b9461091b2, type: 2}
+    - {fileID: 11400000, guid: 7ecbfa2781d32c945a258994495c8011, type: 2}
+    _dropItemPropList: []
+    _runtimeItemPropPrefab: {fileID: 3438937148223015464, guid: 58a1030dc1cfdef489e8768ddee7c8e3, type: 3}
     _useRandomItemProp: 0
     _minDropItemPropCount: 0
     _dropRadius: 5
@@ -34629,8 +34632,8 @@ MonoBehaviour:
   _sightConditionData:
     _eyeTransform: {fileID: 2228565721118875876}
     _detectionDistance: 20
-    _loseDistance: 25
-    _sightAngle: 360
+    _loseDistance: 250
+    _sightAngle: 130
     _scanInterval: 0.1
     _maxDetectionCount: 16
     _targetLayerMask:
@@ -34638,12 +34641,19 @@ MonoBehaviour:
       m_Bits: 8
     _obstacleLayerMask:
       serializedVersion: 2
-      m_Bits: 0
+      m_Bits: 64
     _useGizmos: 1
     _gizmosColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  _useAggroShare: 1
+  _aggroShareRadius: 25
+  _aggroShareInterval: 0.25
+  _ignoreYAxisForAggroShare: 1
+  _loseTargetSightDelay: 2
+  _sharedAggroCooldownAfterLost: 3
   _useDebugState: 1
   _agentController: {fileID: 7747088347802246887}
   _aiBrainData: {fileID: 11400000, guid: 265d81415fcb53e4094d63cdb92a8de5, type: 2}
+  _patrolRoute: {fileID: 0}
   _aiRuntimeDebugs: []
   _aiRuntimeSettings:
     _runtimeSettings: []
@@ -34704,9 +34714,16 @@ MonoBehaviour:
   _weaponPivot: {fileID: 8614676347035484923}
   _firePoint: {fileID: 7762371136219527416}
   _blendSpeed: 6
-  _maxAimAngle: 100
+  _maxAimAngle: 35
   _bodyClearance: 0.12
-  _shotSpreadAngle: 10
+  _hipsBone: {fileID: 0}
+  _chestBone: {fileID: 0}
+  _leftUpperArmBone: {fileID: 0}
+  _leftLowerArmBone: {fileID: 0}
+  _leftHandBone: {fileID: 0}
+  _rightUpperArmBone: {fileID: 0}
+  _rightLowerArmBone: {fileID: 0}
+  _rightHandBone: {fileID: 0}
 --- !u!114 &6171121325972365863
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39783,7 +39800,7 @@ MonoBehaviour:
   _skin: {fileID: 3860231480964522944}
   _targetLayerMask:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 4294967295
   _useFirePointForShot: 1
   _tracerSystem: {fileID: 0}
   _tracerInterval: 3

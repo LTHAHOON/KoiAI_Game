@@ -41,6 +41,11 @@ MonoBehaviour:
   _isCreatableObj: 1
   _weaponType: 0
   _weaponDamage: 0
+  _attackDelayTime: 0.8
+  _overrideAimCameraPitch: 1
+  _aimCameraMinPitch: 0
+  _aimCameraMaxPitch: 0
+  _fireImpulseData: {fileID: 11400000, guid: c239c21231b74064bac65b6494e98611, type: 2}
   _layerMaskForAim:
     serializedVersion: 2
     m_Bits: 64

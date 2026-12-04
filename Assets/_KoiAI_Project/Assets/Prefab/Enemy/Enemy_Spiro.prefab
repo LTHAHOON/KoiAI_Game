@@ -31509,7 +31509,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -115.23, y: -26.16, z: 30.25}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalScale: {x: 0.50000006, y: 0.5, z: 0.50000006}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7943344260591565325}
@@ -31635,7 +31635,7 @@ MonoBehaviour:
   _sightConditionData:
     _eyeTransform: {fileID: 3239538328083206801}
     _detectionDistance: 20
-    _loseDistance: 40
+    _loseDistance: 220
     _sightAngle: 360
     _scanInterval: 0.1
     _maxDetectionCount: 1
@@ -31644,12 +31644,19 @@ MonoBehaviour:
       m_Bits: 8
     _obstacleLayerMask:
       serializedVersion: 2
-      m_Bits: 0
+      m_Bits: 64
     _useGizmos: 1
     _gizmosColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  _useAggroShare: 1
+  _aggroShareRadius: 25
+  _aggroShareInterval: 0.25
+  _ignoreYAxisForAggroShare: 1
+  _loseTargetSightDelay: 2
+  _sharedAggroCooldownAfterLost: 3
   _useDebugState: 1
   _agentController: {fileID: 4129940667833861889}
   _aiBrainData: {fileID: 11400000, guid: 92d473c7c4d85b64895e9a336938d818, type: 2}
+  _patrolRoute: {fileID: 0}
   _aiRuntimeDebugs: []
   _aiRuntimeSettings:
     _runtimeSettings:
@@ -31702,11 +31709,19 @@ MonoBehaviour:
   _ditherDuration: 0.6
   _deathParticlePrefab: {fileID: 3167395012800652672, guid: a5a0110ef07ea10408e40d69ecb83fbe, type: 3}
   _deathParticlePosOffset: {x: 0, y: 1, z: 0}
-  _useDropItemProp: 0
+  _useDropItemProp: 1
   _itemPropDropper:
+    _dropItemDataList:
+    - {fileID: 11400000, guid: e6af11ada5b42a74e99eda6df29d80ae, type: 2}
+    - {fileID: 11400000, guid: 7ecbfa2781d32c945a258994495c8011, type: 2}
+    - {fileID: 11400000, guid: 147349b027402df4db570e371b51ef67, type: 2}
+    - {fileID: 11400000, guid: 147349b027402df4db570e371b51ef67, type: 2}
+    - {fileID: 11400000, guid: 1d0104d88ca21cb43a77fbeaf3381302, type: 2}
+    - {fileID: 11400000, guid: 9294b86170ea2b044b95cf093762506f, type: 2}
+    - {fileID: 11400000, guid: 12d58ea322087c04ba6379be477c29b5, type: 2}
     _dropItemPropList: []
-    _runtimeItemPropPrefab: {fileID: 0}
-    _useRandomItemProp: 0
+    _runtimeItemPropPrefab: {fileID: 3438937148223015464, guid: 58a1030dc1cfdef489e8768ddee7c8e3, type: 3}
+    _useRandomItemProp: 1
     _minDropItemPropCount: 1
     _dropRadius: 5
     _dropJumpPower: 3

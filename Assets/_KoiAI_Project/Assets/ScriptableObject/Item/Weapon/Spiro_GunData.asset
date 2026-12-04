@@ -28,7 +28,7 @@ MonoBehaviour:
       _compareValue: 0
       _comparisonType: 0
   _itemCount: 1
-  _itemPrefab: {fileID: 188779150067398950, guid: c6a3e3319aed1034fb59ba87595f2dc2, type: 3}
+  _itemPrefab: {fileID: 0}
   _itemTex: {fileID: 0}
   _itemMesh: {fileID: 0}
   _itemMaterials: []
@@ -36,7 +36,12 @@ MonoBehaviour:
   _itemDescription: 
   _isCreatableObj: 0
   _weaponType: 1
-  _weaponDamage: 5
+  _weaponDamage: 0
+  _attackDelayTime: 1
+  _overrideAimCameraPitch: 0
+  _aimCameraMinPitch: -35
+  _aimCameraMaxPitch: 60
+  _fireImpulseData: {fileID: 0}
   _layerMaskForAim:
     serializedVersion: 2
     m_Bits: 8
@@ -53,3 +58,8 @@ MonoBehaviour:
   _minPitchAngle: 0
   _maxYawAngle: 90
   _minYawAngle: -90
+  _recoilVertical: 1.5
+  _recoilHorizontal: 0.6
+  _recoilSnappiness: 18
+  _recoilRecoverySpeed: 8
+  _maxRecoilPitch: 15

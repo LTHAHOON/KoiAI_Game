@@ -36,7 +36,9 @@ MonoBehaviour:
   _itemDescription: "\uCD1D\uC5D0 \uC4F0\uC774\uB294 \uD0C4\uC54C\uC785\uB2C8\uB2E4."
   _isCreatableObj: 0
   _projectileType: 1
-  _projectileDamage: 10
+  _projectileDamage: 15
+  _impactImpulseData: {fileID: 11400000, guid: 29252cdff05ffc346b7387d87e121ccb, type: 2}
+  _playerHitImpulseData: {fileID: 0}
   _bulletSkin: {fileID: 6786683381315247821, guid: 026c0306f52fdb14490284ebd16eb834, type: 3}
   _bulletPoolSize:
     _initPoolSize: 1

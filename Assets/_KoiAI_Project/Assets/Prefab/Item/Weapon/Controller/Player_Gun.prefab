@@ -62,7 +62,7 @@ MonoBehaviour:
   _skin: {fileID: 87791421812022370, guid: e48e1eb08e1593248a8ed7484e4979e2, type: 3}
   _targetLayerMask:
     serializedVersion: 2
-    m_Bits: 128
+    m_Bits: 192
   _useFirePointForShot: 1
   _tracerSystem: {fileID: 0}
-  _tracerInterval: 3
+  _tracerInterval: 1

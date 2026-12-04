@@ -72,6 +72,7 @@ namespace KoiAI.Item
 
         public override void Init(WeaponBase wepaonItem)
         {
+            ResolveOwnerIdentity(wepaonItem);
             CancelReload();
             _curBallCount = _cannonData.IsInfiniteLoad ? Mathf.Max(0, _cannonData.LoadMaxCount) : 0;
             _remainingBallCount = 0;
@@ -124,9 +125,11 @@ namespace KoiAI.Item
             return ActivateWithSpread(0f);
         }
 
+        public override float AttackDelayTime => _cannonData ? _cannonData.AttackDelayTime : base.AttackDelayTime;
+
         public override bool ActivateWithSpread(float spreadAngle)
         {
-            if (!_cannonData || _isFireLoading)
+            if (!_cannonData || _isFireLoading || !CanAttack())
             {
                 return false;
             }
@@ -152,6 +155,7 @@ namespace KoiAI.Item
                     return false;
                 }
             }
+            cannonballItem.CannonBallController.SetInstigator(_ownerIdentity);
             cannonballItem.TrailRenderer.Clear();
             cannonballItem.TrailRenderer.enabled = false;
             cannonballItem.TrailRenderer.enabled = true;
@@ -161,6 +165,7 @@ namespace KoiAI.Item
                 return false;
             }
             --_curBallCount;
+            ConsumeAttackCooldown();
             OnPlayFireEffect.Invoke();
             bulletRigid.transform.position = _cannonSkin.FirePoint.position;
             bulletRigid.linearDamping = _cannonData.LinearDamping;
@@ -168,6 +173,10 @@ namespace KoiAI.Item
             Vector3 launchVelocity = GetLaunchVelocity();
             Vector3 launchDirection = ApplySpread(launchVelocity.normalized, _cannonSkin.FirePoint.up, spreadAngle);
             bulletRigid.linearVelocity = launchDirection * _cannonData.LaunchSpeed;
+            if (_cannonData.FireImpulseData)
+            {
+                _cannonData.FireImpulseData.PlayImpulse(_cannonSkin.FirePoint.position, -launchDirection);
+            }
             PoolManager.Instance.ReturnDelay(_pool, cannonballItem, _cannonData.CannonBallData.CannonBallLifeTime);
             TryAutoReload();
             return true;

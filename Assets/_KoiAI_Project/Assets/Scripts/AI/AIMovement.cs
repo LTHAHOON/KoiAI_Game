@@ -91,7 +91,6 @@ namespace KoiAI.AI
         private AIMovementExtensionData _extensionData;
         private AnimatorParamData _animParamData;
         private GameObject _target;
-        private bool _bHasTarget = false;
         private float _ratioStopDistance = 0f;
         public override void InitFeature(AIFeatureValueData enemyFeatureValueData = null,
             AIFeatureExtensionData enemyFeatureExtensionData = null)
@@ -124,10 +123,8 @@ namespace KoiAI.AI
 
             SetMovementAnimation(Vector3.zero, 0f);
 
-            _bHasTarget = TryGetTarget(out _target);
+            TryGetTarget(out _target);
             _ratioStopDistance = UnityEngine.Random.Range(-1f, 1f);
-            if (!_bHasTarget)
-                return;
         }
 
         public override void ExitFeature()
@@ -140,16 +137,26 @@ namespace KoiAI.AI
                     .SuppressCancellationThrow().Forget();
             }
 
-            _bHasTarget = false;
+            _target = null;
         }
 
         public override void UpdateFeature()
         {
-            if (!Brain.TargetContext.HasTarget || !_bHasTarget || !_target)
+            if (!Brain.TargetContext.HasTarget || !Brain.TargetContext.Target)
             {
                 Brain.AgentController.StopMovement_Force();
                 SetMovementAnimation(Vector3.zero, 0f);
                 return;
+            }
+
+            GameObject currentTarget = Brain.TargetContext.Target.gameObject;
+            if (_target != currentTarget)
+            {
+                if (_target)
+                {
+                    SurroundPosManager.Instance?.ReleaseSurroundPos(Brain.gameObject, _target);
+                }
+                _target = currentTarget;
             }
 
             float stopDistance = _valueData.SizeForMoveStop + _extensionData.SizeForMoveStopMod;

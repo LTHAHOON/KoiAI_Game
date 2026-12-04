@@ -37,6 +37,17 @@ namespace KoiAI.Item
         private float _maxYawAngle = 90f;
         [SerializeField]
         private float _minYawAngle = -90f;
+        [Header("Recoil")]
+        [SerializeField, Min(0f)]
+        private float _recoilVertical = 1.5f;
+        [SerializeField, Min(0f)]
+        private float _recoilHorizontal = 0.6f;
+        [SerializeField, Min(0.01f)]
+        private float _recoilSnappiness = 18f;
+        [SerializeField, Min(0f)]
+        private float _recoilRecoverySpeed = 8f;
+        [SerializeField, Min(0f)]
+        private float _maxRecoilPitch = 15f;
 
         public bool IsInfiniteLoad => _isInfiniteLoad;
         public bool IsAutoLoad => _isAutoLoad;
@@ -51,5 +62,10 @@ namespace KoiAI.Item
         public float LoadTime => _loadTime;
         public float MaxPitchAngle => _maxPitchAngle;
         public float MinPitchAngle => _minPitchAngle;
+        public float RecoilVertical => _recoilVertical;
+        public float RecoilHorizontal => _recoilHorizontal;
+        public float RecoilSnappiness => _recoilSnappiness;
+        public float RecoilRecoverySpeed => _recoilRecoverySpeed;
+        public float MaxRecoilPitch => _maxRecoilPitch;
     }
 }

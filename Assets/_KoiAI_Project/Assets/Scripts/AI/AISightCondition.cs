@@ -91,6 +91,42 @@ namespace KoiAI.AI
 
         public GameObject Target => _target;
 
+        public bool IsTargetInLineOfSight(AIBrain brain, Transform target)
+        {
+            if (_data == null || !brain || !target)
+            {
+                return false;
+            }
+
+            Vector3 eyePosition = GetEyePosition(brain);
+            Vector3 targetPosition = target.TryGetComponent(out Collider targetCollider)
+                ? targetCollider.bounds.center
+                : target.position;
+
+            Vector3 direction = targetPosition - eyePosition;
+            float distance = direction.magnitude;
+
+            if (distance > _data.LoseDistance)
+            {
+                return false;
+            }
+
+            if (distance <= Mathf.Epsilon)
+            {
+                return true;
+            }
+
+            direction /= distance;
+            bool blocked = Physics.Raycast(
+                eyePosition,
+                direction,
+                distance,
+                _data.ObstacleLayerMask,
+                QueryTriggerInteraction.Ignore);
+
+            return !blocked;
+        }
+
         /// <summary>
         /// EnemyAI에서 프레임당 한 번만 호출합니다.
         /// </summary>

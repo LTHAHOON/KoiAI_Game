@@ -29,6 +29,7 @@ MonoBehaviour:
     _stopStepAudioData: {fileID: 0}
     _jumpAudioData: {fileID: 0}
     _moveSpeedMod: 3.5
+    _chaseSpeedMultiplier: 1
     _jumpForceMod: 0
     _jumpMaxCountMod: 0
     _stepAudioThresold: 0
@@ -50,3 +51,4 @@ MonoBehaviour:
       m_Bits: 8
   _aiAttackExtensionData:
     _attackDelayTime: 0.1
+    _shotSpreadAngle: 20

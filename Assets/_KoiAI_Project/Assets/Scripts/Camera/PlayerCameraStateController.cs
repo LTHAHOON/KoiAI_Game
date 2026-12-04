@@ -76,6 +76,7 @@ namespace KoiAI.KoiCamera
 
         public void ResetState()
         {
+            _aimCameraPivot?.ResetPitchLimits();
             _currentState = PlayerCameraState.Gameplay;
             ApplyState(_currentState);
         }
@@ -124,15 +125,31 @@ namespace KoiAI.KoiCamera
         {
             if (isAiming)
             {
+                WeaponData weaponData = _weaponController.GetWeaponData();
+                if (_aimCameraPivot)
+                {
+                    if (weaponData && weaponData.OverrideAimCameraPitch)
+                    {
+                        _aimCameraPivot.SetPitchLimits(weaponData.AimCameraMinPitch, weaponData.AimCameraMaxPitch);
+                    }
+                    else
+                    {
+                        _aimCameraPivot.ResetPitchLimits();
+                    }
+                }
                 _aimCameraPivot?.AlignToCameraForward(UnityEngine.Camera.main ? UnityEngine.Camera.main.transform : null);
                 _aimCameraPivot?.SetLookSensitivity(_weaponController is CannonController
                     ? GetCannonAimSensitivity()
                     : GetGunAimSensitivity());
             }
-            else if (_gameplayOrbitalFollow && UnityEngine.Camera.main)
+            else
             {
-                Transform activeCameraTransform = UnityEngine.Camera.main.transform;
-                _gameplayOrbitalFollow.ForceCameraPosition(activeCameraTransform.position, activeCameraTransform.rotation);
+                _aimCameraPivot?.ResetPitchLimits();
+                if (_gameplayOrbitalFollow && UnityEngine.Camera.main)
+                {
+                    Transform activeCameraTransform = UnityEngine.Camera.main.transform;
+                    _gameplayOrbitalFollow.ForceCameraPosition(activeCameraTransform.position, activeCameraTransform.rotation);
+                }
             }
 
             ChangeState(isAiming ? PlayerCameraState.Aim : PlayerCameraState.Gameplay);

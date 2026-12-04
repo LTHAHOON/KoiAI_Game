@@ -14,11 +14,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Item.PaperData
   _entityType: 3
   _guidString: e2e7d6f0-a552-426b-9381-0002a901da36
+  _itemPickUpCondition:
+    itemSizeCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    hpCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    slotCountCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
   _itemCount: 1
   _itemPrefab: {fileID: 3477853961162517895, guid: 270a4e05f3f440542beb26bbf2cffb70, type: 3}
   _itemTex: {fileID: 2800000, guid: ab75b6016b3765748b3840cb055eef65, type: 3}
-  _itemMesh: {fileID: 0}
-  _itemMaterials: []
+  _itemMesh: {fileID: 5060444177187149915, guid: ccfadceec575532458d96e02140fb2fe, type: 3}
+  _itemMaterials:
+  - {fileID: 2100000, guid: e055b48751b56dd44b97c697050f4514, type: 2}
   _itemName: "\uBCF4\uC548 \uC6B4\uC601 \uAC00\uC774\uB4DC \uBB38\uC11C"
   _itemDescription: "\uCEF4\uD4E8\uD130 \uBCF4\uC548\uC5D0 \uAD00\uB828\uB41C \uBB38\uC11C\uC785\uB2C8\uB2E4."
   _isCreatableObj: 0

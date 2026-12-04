@@ -14,6 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.BulletData
   _entityType: 3
   _guidString: 345ae08b-79de-4a2b-b7fd-1be6181d11a8
+  _itemPickUpCondition:
+    itemSizeCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    hpCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    slotCountCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+  _itemCount: 1
   _itemPrefab: {fileID: 4269043998097811684, guid: 88ba9a9da0e886c499018bfbebac580c, type: 3}
   _itemTex: {fileID: 0}
   _itemMesh: {fileID: 0}
@@ -22,8 +36,9 @@ MonoBehaviour:
   _itemDescription: 
   _isCreatableObj: 0
   _projectileType: 1
-  _count: 50
-  _projectileDamage: 15
+  _projectileDamage: 5
+  _impactImpulseData: {fileID: 0}
+  _playerHitImpulseData: {fileID: 11400000, guid: 42b01c9519471074e81584ce815d9cc5, type: 2}
   _bulletSkin: {fileID: 6786683381315247821, guid: 1557835a3bbc5fc489504f2e71a42e6e, type: 3}
   _bulletPoolSize:
     _initPoolSize: 1

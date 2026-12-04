@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using KoiAI.Core;
 using KoiAI.Pool;
 using KoiAI.Utilities;
 using UnityEngine;
@@ -33,6 +34,37 @@ namespace KoiAI.Quest
         }
 
         private void Start()
+        {
+            if (GameManager.Instance != null && GameManager.Instance.IsCutScenePlaying)
+            {
+                GameManager.Instance.OnCutSceneEnded += OnStartCutSceneEnded;
+                return;
+            }
+
+            StartInitialQuest();
+        }
+
+        private void OnDestroy()
+        {
+            QuestEvents.OnQuestObjectiveCleared -= ClearQuestObjective;
+            QuestEvents.OnQuestObjectiveFailed -= FailOuestObjective;
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.OnCutSceneEnded -= OnStartCutSceneEnded;
+            }
+        }
+
+        private void OnStartCutSceneEnded()
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.OnCutSceneEnded -= OnStartCutSceneEnded;
+            }
+
+            StartInitialQuest();
+        }
+
+        private void StartInitialQuest()
         {
             if (_questDataList != null && _questDataList.Count > 0)
             {
@@ -69,6 +101,10 @@ namespace KoiAI.Quest
                 QuestObjectiveController objectiveController = CreateQuestObjectiveControl(questID, objectiveData, objectiveView);
                 objectiveController.AcppetObjective();
                 _inProgressObjectives.Add(objectiveController);
+            }
+            if (_questView != null)
+            {
+                _questView.SetView(questData);
             }
             QuestEvents.OnQuestAccpeted?.Invoke(questData);
         }
