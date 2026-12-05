@@ -50,5 +50,4 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 8
   _aiAttackExtensionData:
-    _attackDelayTime: 0.55
-    _shotSpreadAngle: 6
+    _shotSpreadAngle: 20

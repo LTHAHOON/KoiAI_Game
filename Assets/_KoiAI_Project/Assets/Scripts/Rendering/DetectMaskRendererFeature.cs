@@ -51,7 +51,140 @@ namespace KoiAI.Rendering
         [SerializeField]
         private Material _interactCompositeMaterial;
 
-        private static float _targetOutlineAlpha;        
+        private static float _targetOutlineAlpha;
+        private static int _activeStageIndex;
+        private static readonly HashSet<StageZoneTrigger> _stageZones = new();
+        private static readonly List<AutoDetectableEntry> _autoDetectables = new();
+        private static int _detectableLayer = -1;
+        private static bool _sceneDetectablesCached;
+
+        private struct AutoDetectableEntry
+        {
+            public GameObject TargetObject;
+            public int StageIndex;
+        }
+
+        public static int ActiveStageIndex => _activeStageIndex;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _detectionProgress = 0f;
+            _screenDissolve = 1f;
+            _screenAlpha = 1f;
+            _interactableRenderers.Clear();
+            _targetOutlineAlpha = 0f;
+            _activeStageIndex = 0;
+            _stageZones.Clear();
+            _autoDetectables.Clear();
+            _detectableLayer = -1;
+            _sceneDetectablesCached = false;
+        }
+
+        public static void SetActiveStageIndex(int stageIndex)
+        {
+            _activeStageIndex = stageIndex;
+            EnsureSceneDetectablesCached();
+
+            if (_detectableLayer >= 0)
+            {
+                for (int i = 0; i < _autoDetectables.Count; i++)
+                {
+                    AutoDetectableEntry entry = _autoDetectables[i];
+                    if (entry.TargetObject == null)
+                    {
+                        continue;
+                    }
+
+                    entry.TargetObject.layer = entry.StageIndex == _activeStageIndex ? _detectableLayer : 0;
+                }
+            }
+        }
+
+        internal static void RegisterStageZone(StageZoneTrigger zone)
+        {
+            if (zone != null)
+            {
+                _stageZones.Add(zone);
+            }
+        }
+
+        internal static void UnregisterStageZone(StageZoneTrigger zone)
+        {
+            if (zone != null)
+            {
+                _stageZones.Remove(zone);
+            }
+        }
+
+        private static void EnsureSceneDetectablesCached()
+        {
+            if (_sceneDetectablesCached || _stageZones.Count == 0)
+            {
+                return;
+            }
+
+            _detectableLayer = LayerMask.NameToLayer("Detectable");
+            if (_detectableLayer < 0)
+            {
+                _sceneDetectablesCached = true;
+                return;
+            }
+
+            List<(int stageIndex, float avgY)> stageFloors = _stageZones
+                .Where(z => z != null)
+                .GroupBy(z => z.StageIndex)
+                .Select(g => (stageIndex: g.Key, avgY: g.Average(z => z.transform.position.y)))
+                .OrderBy(item => item.avgY)
+                .ToList();
+
+            if (stageFloors.Count == 0)
+            {
+                return;
+            }
+
+            _sceneDetectablesCached = true;
+            _autoDetectables.Clear();
+
+            HashSet<GameObject> visited = new();
+            Renderer[] allRenderers = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < allRenderers.Length; i++)
+            {
+                Renderer r = allRenderers[i];
+                if (r == null)
+                {
+                    continue;
+                }
+
+                GameObject go = r.gameObject;
+                if (go.layer != _detectableLayer || !visited.Add(go))
+                {
+                    continue;
+                }
+
+                int stageIndex = ResolveStageIndexByY(r.bounds.center.y, stageFloors);
+                _autoDetectables.Add(new AutoDetectableEntry
+                {
+                    TargetObject = go,
+                    StageIndex = stageIndex,
+                });
+            }
+        }
+
+        private static int ResolveStageIndexByY(float y, List<(int stageIndex, float avgY)> stageFloors)
+        {
+            for (int i = 0; i < stageFloors.Count - 1; i++)
+            {
+                float midpoint = (stageFloors[i].avgY + stageFloors[i + 1].avgY) * 0.5f;
+                if (y < midpoint)
+                {
+                    return stageFloors[i].stageIndex;
+                }
+            }
+
+            return stageFloors[stageFloors.Count - 1].stageIndex;
+        }
+
         private float _currentOutlineAlpha;
         private DetectMaskPass _maskPass;
         private DetectCompositePass _compositePass;

@@ -149,7 +149,8 @@ namespace KoiAI.Quest
             return objectiveData.ObjectiveType switch
             {
                 QuestObjectiveType.KILL => new QuestObjectiveController_Kill(questID, objectiveData, objectiveView),
-                QuestObjectiveType.COLLECTION =>  new QuestObjectiveController_Collection(questID, objectiveData, objectiveView),
+                QuestObjectiveType.COLLECTION => new QuestObjectiveController_Collection(questID, objectiveData, objectiveView),
+                QuestObjectiveType.INTERACTION => new QuestObjectiveController_Interaction(questID, objectiveData, objectiveView),
                 _ => null
             };
         }

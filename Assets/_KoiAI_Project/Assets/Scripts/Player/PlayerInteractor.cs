@@ -13,6 +13,11 @@ namespace KoiAI.Player
         void OnCompletedSetOutlineRenderer();
     }
 
+    public interface IInteractPromptProvider
+    {
+        bool TryGetInteractPrompt(out ContextPromptUIType promptType, out string description, out string keyText);
+    }
+
     public class PlayerInteractor : MonoBehaviour
     {
         [Header("상호작용 설정")]
@@ -55,7 +60,7 @@ namespace KoiAI.Player
                 if(_currentHit.collider != null)
                 {
                     DetectMaskRendererFeature.ClearInteractableRenderers();
-                    ContextUI.Hide(ContextPromptUIType.InteractPrompt);
+                    HideAllPrompts();
                 }
                 _currentHit = default;
                 return;
@@ -66,8 +71,50 @@ namespace KoiAI.Player
             }
 
             _currentHit = hit;
-            ContextUI.Show(ContextPromptUIType.InteractPrompt, _currentHit.collider.gameObject, "상호작용", InputService.PlayerIA.Player.Interact.GetBindingDisplayString(), false);
             TryGetInteractable(hit, out IPlayerInteractable interactable);
+            ShowPromptForInteractable(hit.collider.gameObject, interactable);
+        }
+
+        public void RefreshCurrentPrompt()
+        {
+            if (_currentHit.collider == null)
+            {
+                return;
+            }
+
+            if (TryGetInteractable(_currentHit, out IPlayerInteractable interactable))
+            {
+                ShowPromptForInteractable(_currentHit.collider.gameObject, interactable);
+            }
+        }
+
+        private void ShowPromptForInteractable(GameObject targetObject, IPlayerInteractable interactable)
+        {
+            if (interactable is IInteractPromptProvider promptProvider)
+            {
+                if (promptProvider.TryGetInteractPrompt(out ContextPromptUIType promptType, out string description, out string keyText))
+                {
+                    ContextPromptUIType otherType = promptType == ContextPromptUIType.InteractPrompt
+                        ? ContextPromptUIType.LockedInteractPrompt
+                        : ContextPromptUIType.InteractPrompt;
+                    ContextUI.Hide(otherType);
+                    ContextUI.Show(promptType, targetObject, description, keyText, false);
+                }
+                else
+                {
+                    HideAllPrompts();
+                }
+                return;
+            }
+
+            ContextUI.Hide(ContextPromptUIType.LockedInteractPrompt);
+            ContextUI.Show(ContextPromptUIType.InteractPrompt, targetObject, "상호작용", InputService.PlayerIA.Player.Interact.GetBindingDisplayString(), false);
+        }
+
+        private void HideAllPrompts()
+        {
+            ContextUI.Hide(ContextPromptUIType.InteractPrompt);
+            ContextUI.Hide(ContextPromptUIType.LockedInteractPrompt);
         }
 
         private void OnEnable()

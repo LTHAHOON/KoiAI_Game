@@ -15,6 +15,8 @@ namespace KoiAI.Interact
         private float _openDuration = 5f;
         [SerializeField]
         private Ease _openEaseType = Ease.Linear;
+        [SerializeField]
+        private Vector3 _targetRotation;
 
         private IDisposable _disposableInteract;
         
@@ -41,7 +43,7 @@ namespace KoiAI.Interact
         
         public void Open()
         {
-            transform.DOLocalRotate(Vector3.zero, _openDuration).SetEase(_openEaseType);
+            transform.DOLocalRotate(_targetRotation, _openDuration).SetEase(_openEaseType);
         }
     }
 }

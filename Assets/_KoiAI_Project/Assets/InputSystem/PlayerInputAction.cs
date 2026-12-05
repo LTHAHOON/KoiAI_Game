@@ -1306,6 +1306,34 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
                     ""isPartOfComposite"": true
                 }
             ]
+        },
+        {
+            ""name"": ""Handwheel"",
+            ""id"": ""a7f2b4b9-4e7a-4b11-9d21-6c5f2e914f88"",
+            ""actions"": [
+                {
+                    ""name"": ""Turn"",
+                    ""type"": ""Button"",
+                    ""id"": ""b8f3c1e2-5d8a-4c22-8e34-7a6b3f025e99"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                }
+            ],
+            ""bindings"": [
+                {
+                    ""name"": """",
+                    ""id"": ""c9a4d2f3-6e9b-4d33-9f45-8b7c4a136f00"",
+                    ""path"": ""<Keyboard>/space"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Turn"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                }
+            ]
         }
     ],
     ""controlSchemes"": [
@@ -1407,6 +1435,9 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
         // Monitor
         m_Monitor = asset.FindActionMap("Monitor", throwIfNotFound: true);
         m_Monitor_Hacking_Move = m_Monitor.FindAction("Hacking_Move", throwIfNotFound: true);
+        // Handwheel
+        m_Handwheel = asset.FindActionMap("Handwheel", throwIfNotFound: true);
+        m_Handwheel_Turn = m_Handwheel.FindAction("Turn", throwIfNotFound: true);
     }
 
     ~@PlayerInputAction()
@@ -1415,6 +1446,7 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
         UnityEngine.Debug.Assert(!m_Player.enabled, "This will cause a leak and performance issues, PlayerInputAction.Player.Disable() has not been called.");
         UnityEngine.Debug.Assert(!m_Lobby.enabled, "This will cause a leak and performance issues, PlayerInputAction.Lobby.Disable() has not been called.");
         UnityEngine.Debug.Assert(!m_Monitor.enabled, "This will cause a leak and performance issues, PlayerInputAction.Monitor.Disable() has not been called.");
+        UnityEngine.Debug.Assert(!m_Handwheel.enabled, "This will cause a leak and performance issues, PlayerInputAction.Handwheel.Disable() has not been called.");
     }
 
     /// <summary>
@@ -2134,6 +2166,102 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
     /// Provides a new <see cref="MonitorActions" /> instance referencing this action map.
     /// </summary>
     public MonitorActions @Monitor => new MonitorActions(this);
+
+    // Handwheel
+    private readonly InputActionMap m_Handwheel;
+    private List<IHandwheelActions> m_HandwheelActionsCallbackInterfaces = new List<IHandwheelActions>();
+    private readonly InputAction m_Handwheel_Turn;
+    /// <summary>
+    /// Provides access to input actions defined in input action map "Handwheel".
+    /// </summary>
+    public struct HandwheelActions
+    {
+        private @PlayerInputAction m_Wrapper;
+
+        /// <summary>
+        /// Construct a new instance of the input action map wrapper class.
+        /// </summary>
+        public HandwheelActions(@PlayerInputAction wrapper) { m_Wrapper = wrapper; }
+        /// <summary>
+        /// Provides access to the underlying input action "Handwheel/Turn".
+        /// </summary>
+        public InputAction @Turn => m_Wrapper.m_Handwheel_Turn;
+        /// <summary>
+        /// Provides access to the underlying input action map instance.
+        /// </summary>
+        public InputActionMap Get() { return m_Wrapper.m_Handwheel; }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Enable()" />
+        public void Enable() { Get().Enable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Disable()" />
+        public void Disable() { Get().Disable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.enabled" />
+        public bool enabled => Get().enabled;
+        /// <summary>
+        /// Implicitly converts an <see ref="HandwheelActions" /> to an <see ref="InputActionMap" /> instance.
+        /// </summary>
+        public static implicit operator InputActionMap(HandwheelActions set) { return set.Get(); }
+        /// <summary>
+        /// Adds <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <param name="instance">Callback instance.</param>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c> or <paramref name="instance"/> have already been added this method does nothing.
+        /// </remarks>
+        /// <seealso cref="HandwheelActions" />
+        public void AddCallbacks(IHandwheelActions instance)
+        {
+            if (instance == null || m_Wrapper.m_HandwheelActionsCallbackInterfaces.Contains(instance)) return;
+            m_Wrapper.m_HandwheelActionsCallbackInterfaces.Add(instance);
+            @Turn.started += instance.OnTurn;
+            @Turn.performed += instance.OnTurn;
+            @Turn.canceled += instance.OnTurn;
+        }
+
+        /// <summary>
+        /// Removes <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <remarks>
+        /// Calling this method when <paramref name="instance" /> have not previously been registered has no side-effects.
+        /// </remarks>
+        /// <seealso cref="HandwheelActions" />
+        private void UnregisterCallbacks(IHandwheelActions instance)
+        {
+            @Turn.started -= instance.OnTurn;
+            @Turn.performed -= instance.OnTurn;
+            @Turn.canceled -= instance.OnTurn;
+        }
+
+        /// <summary>
+        /// Unregisters <param cref="instance" /> and unregisters all input action callbacks via <see cref="HandwheelActions.UnregisterCallbacks(IHandwheelActions)" />.
+        /// </summary>
+        /// <seealso cref="HandwheelActions.UnregisterCallbacks(IHandwheelActions)" />
+        public void RemoveCallbacks(IHandwheelActions instance)
+        {
+            if (m_Wrapper.m_HandwheelActionsCallbackInterfaces.Remove(instance))
+                UnregisterCallbacks(instance);
+        }
+
+        /// <summary>
+        /// Replaces all existing callback instances and previously registered input action callbacks associated with them with callbacks provided via <param cref="instance" />.
+        /// </summary>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c>, calling this method will only unregister all existing callbacks but not register any new callbacks.
+        /// </remarks>
+        /// <seealso cref="HandwheelActions.AddCallbacks(IHandwheelActions)" />
+        /// <seealso cref="HandwheelActions.RemoveCallbacks(IHandwheelActions)" />
+        /// <seealso cref="HandwheelActions.UnregisterCallbacks(IHandwheelActions)" />
+        public void SetCallbacks(IHandwheelActions instance)
+        {
+            foreach (var item in m_Wrapper.m_HandwheelActionsCallbackInterfaces)
+                UnregisterCallbacks(item);
+            m_Wrapper.m_HandwheelActionsCallbackInterfaces.Clear();
+            AddCallbacks(instance);
+        }
+    }
+    /// <summary>
+    /// Provides a new <see cref="HandwheelActions" /> instance referencing this action map.
+    /// </summary>
+    public HandwheelActions @Handwheel => new HandwheelActions(this);
     private int m_KeyboardMouseSchemeIndex = -1;
     /// <summary>
     /// Provides access to the input control scheme.
@@ -2426,5 +2554,20 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnHacking_Move(InputAction.CallbackContext context);
+    }
+    /// <summary>
+    /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Handwheel" which allows adding and removing callbacks.
+    /// </summary>
+    /// <seealso cref="HandwheelActions.AddCallbacks(IHandwheelActions)" />
+    /// <seealso cref="HandwheelActions.RemoveCallbacks(IHandwheelActions)" />
+    public interface IHandwheelActions
+    {
+        /// <summary>
+        /// Method invoked when associated input action "Turn" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnTurn(InputAction.CallbackContext context);
     }
 }

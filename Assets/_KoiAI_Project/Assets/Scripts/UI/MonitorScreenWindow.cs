@@ -29,6 +29,7 @@ namespace KoiAI.UI
 
         private bool _initialized;
         private bool _canCancelInteraction;
+        private Type _initialChildType = typeof(LoginMonitorWindow);
 
         public Action<MonitorInteractContext> OnInteractToCheckPin;
         public Action<bool> OnGetResultPinLogin;
@@ -60,6 +61,12 @@ namespace KoiAI.UI
 
         public void Show()
         {
+            Show<LoginMonitorWindow>();
+        }
+
+        public void Show<TInitialChild>() where TInitialChild : PopUpWindow_Canvas
+        {
+            _initialChildType = typeof(TInitialChild);
             CheckOrInitialize();
             PopUpManager.Instance.ChangePopUpState(PopUpState.Open, this);
         }
@@ -78,7 +85,7 @@ namespace KoiAI.UI
                 PopUpManager.Instance.ChangeCanvasGroupState(PopUpState.Close, canvasGroup, _hideFadeSettings);
             }
 
-            OpenChildView<LoginMonitorWindow>();
+            OpenChildView(_initialChildType ?? typeof(LoginMonitorWindow));
         }
 
         public override void OnBeginClose()
@@ -124,14 +131,25 @@ namespace KoiAI.UI
 
         public void OpenChildView<T>() where T : PopUpWindow_Canvas
         {
+            OpenChildView(typeof(T));
+        }
+
+        public void OpenChildView(Type targetWindowType)
+        {
+            PopUpWindow_Canvas targetWindow = null;
             foreach (PopUpWindow_Canvas childPopUpWindow in _childPopUpWindows)
             {
-                if(childPopUpWindow is T)
+                if (childPopUpWindow != null && targetWindowType.IsInstanceOfType(childPopUpWindow))
                 {
-                    PopUpManager.Instance.ChangePopUpState(PopUpState.Open, childPopUpWindow);
-                    return;
+                    targetWindow = childPopUpWindow;
+                    continue;
                 }
                 PopUpManager.Instance.ChangePopUpState(PopUpState.Close, childPopUpWindow);
+            }
+
+            if (targetWindow != null)
+            {
+                PopUpManager.Instance.ChangePopUpState(PopUpState.Open, targetWindow);
             }
         }
 

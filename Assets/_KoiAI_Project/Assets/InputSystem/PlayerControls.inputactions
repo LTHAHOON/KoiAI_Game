@@ -1220,6 +1220,34 @@
                     "isPartOfComposite": true
                 }
             ]
+        },
+        {
+            "name": "Handwheel",
+            "id": "a7f2b4b9-4e7a-4b11-9d21-6c5f2e914f88",
+            "actions": [
+                {
+                    "name": "Turn",
+                    "type": "Button",
+                    "id": "b8f3c1e2-5d8a-4c22-8e34-7a6b3f025e99",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "c9a4d2f3-6e9b-4d33-9f45-8b7c4a136f00",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Turn",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
         }
     ],
     "controlSchemes": [

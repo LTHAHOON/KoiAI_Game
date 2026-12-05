@@ -10,6 +10,7 @@ namespace KoiAI.Input
         Player,
         Lobbdy,
         Monitor,
+        Handwheel,
     }
 
     [RequireComponent(typeof(PlayerInput))]
@@ -55,19 +56,30 @@ namespace KoiAI.Input
                     _playerIA.Player.Disable();
                     _playerIA.Lobby.Disable();
                     _playerIA.Monitor.Disable();
+                    _playerIA.Handwheel.Disable();
                     _playerIA.Global.Enable();
                     return;
                 case InputActionMapContext.Player:
                     _playerIA.Lobby.Disable();
+                    _playerIA.Monitor.Disable();
+                    _playerIA.Handwheel.Disable();
                     _playerIA.Player.Enable();
                     break;
                 case InputActionMapContext.Lobbdy:
                     _playerIA.Player.Disable();
+                    _playerIA.Monitor.Disable();
+                    _playerIA.Handwheel.Disable();
                     _playerIA.Lobby.Enable();
                     break;
                 case InputActionMapContext.Monitor:
                     _playerIA.Player.Disable();
+                    _playerIA.Handwheel.Disable();
                     _playerIA.Monitor.Enable();
+                    break;
+                case InputActionMapContext.Handwheel:
+                    _playerIA.Player.Disable();
+                    _playerIA.Monitor.Disable();
+                    _playerIA.Handwheel.Enable();
                     break;
             }
             _playerIA.Global.Enable();
