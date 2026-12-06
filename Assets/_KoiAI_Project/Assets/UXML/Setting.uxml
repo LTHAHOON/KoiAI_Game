@@ -1,0 +1,70 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/_KoiAI_Project/Assets/UXML/Global.uss?fileID=7433441132597879392&amp;guid=6ab1825469abf394097e891374d6718e&amp;type=3#Global"/>
+    <ui:VisualElement name="root" class="gray-background" style="flex-grow: 1; height: 100%; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px;">
+        <ui:VisualElement name="header" style="flex-grow: 0; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom-width: 2px; border-bottom-color: rgba(255, 255, 255, 0.5);">
+            <ui:Label text="설정" name="title-label" class="terrarum-text" style="font-size: 38px; color: rgb(25, 25, 25);"/>
+            <ui:Button text="닫기" name="close-button" class="menu-button terrarum-text" style="width: 110px; height: 44px; font-size: 24px;"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="body" style="flex-grow: 1; flex-direction: row;">
+            <ui:VisualElement name="category-sidebar" style="width: 190px; flex-shrink: 0; margin-right: 20px; padding-right: 16px; border-right-width: 2px; border-right-color: rgba(255, 255, 255, 0.5);">
+                <ui:Button text="Graphic" name="tab-graphic-button" class="menu-button terrarum-text" style="width: 100%; height: 56px; font-size: 24px; margin-bottom: 12px;"/>
+                <ui:Button text="Sound" name="tab-sound-button" class="menu-button terrarum-text" style="width: 100%; height: 56px; font-size: 24px; margin-bottom: 12px;"/>
+                <ui:Button text="Info" name="tab-info-button" class="menu-button terrarum-text" style="width: 100%; height: 56px; font-size: 24px; margin-bottom: 12px;"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="content-area" style="flex-grow: 1; padding-top: 4px; padding-right: 8px; padding-bottom: 8px; padding-left: 8px;">
+                <ui:VisualElement name="graphic-panel" style="flex-grow: 1;">
+                    <ui:Label text="그래픽 품질" class="terrarum-text" style="font-size: 26px; color: rgb(25, 25, 25); margin-bottom: 10px;"/>
+                    <ui:VisualElement style="flex-direction: row; margin-bottom: 24px;">
+                        <ui:Button text="낮음" name="quality-low-button" class="menu-button terrarum-text" style="flex-grow: 1; height: 48px; font-size: 22px; margin-right: 10px;"/>
+                        <ui:Button text="중간" name="quality-medium-button" class="menu-button terrarum-text" style="flex-grow: 1; height: 48px; font-size: 22px; margin-right: 10px;"/>
+                        <ui:Button text="높음" name="quality-high-button" class="menu-button terrarum-text" style="flex-grow: 1; height: 48px; font-size: 22px;"/>
+                    </ui:VisualElement>
+                    <ui:Label text="안티앨리어싱 (MSAA)" class="terrarum-text" style="font-size: 26px; color: rgb(25, 25, 25); margin-bottom: 10px;"/>
+                    <ui:VisualElement style="flex-direction: row; margin-bottom: 24px;">
+                        <ui:Button text="Off" name="aa-off-button" class="menu-button terrarum-text" style="flex-grow: 1; height: 48px; font-size: 22px; margin-right: 8px;"/>
+                        <ui:Button text="2x" name="aa-2x-button" class="menu-button terrarum-text" style="flex-grow: 1; height: 48px; font-size: 22px; margin-right: 8px;"/>
+                        <ui:Button text="4x" name="aa-4x-button" class="menu-button terrarum-text" style="flex-grow: 1; height: 48px; font-size: 22px; margin-right: 8px;"/>
+                        <ui:Button text="8x" name="aa-8x-button" class="menu-button terrarum-text" style="flex-grow: 1; height: 48px; font-size: 22px;"/>
+                    </ui:VisualElement>
+                    <ui:Toggle label="전체 화면" name="fullscreen-toggle" class="terrarum-text" style="font-size: 24px; color: rgb(25, 25, 25); margin-bottom: 16px;"/>
+                    <ui:Toggle label="수직 동기화 (VSync)" name="vsync-toggle" class="terrarum-text" style="font-size: 24px; color: rgb(25, 25, 25); margin-bottom: 16px;"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="sound-panel" style="flex-grow: 1; display: none;">
+                    <ui:VisualElement style="margin-bottom: 24px;">
+                        <ui:VisualElement style="flex-direction: row; justify-content: space-between; margin-bottom: 8px;">
+                            <ui:Label text="전체 볼륨 (Master)" class="terrarum-text" style="font-size: 24px; color: rgb(25, 25, 25);"/>
+                            <ui:Label text="100%" name="master-volume-value" class="terrarum-text" style="font-size: 24px; color: rgb(25, 25, 25);"/>
+                        </ui:VisualElement>
+                        <ui:Slider name="master-volume-slider" low-value="0" high-value="1" value="1" style="height: 32px;"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement style="margin-bottom: 24px;">
+                        <ui:VisualElement style="flex-direction: row; justify-content: space-between; margin-bottom: 8px;">
+                            <ui:Label text="배경음악 (Music)" class="terrarum-text" style="font-size: 24px; color: rgb(25, 25, 25);"/>
+                            <ui:Label text="100%" name="music-volume-value" class="terrarum-text" style="font-size: 24px; color: rgb(25, 25, 25);"/>
+                        </ui:VisualElement>
+                        <ui:Slider name="music-volume-slider" low-value="0" high-value="1" value="1" style="height: 32px;"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement style="margin-bottom: 24px;">
+                        <ui:VisualElement style="flex-direction: row; justify-content: space-between; margin-bottom: 8px;">
+                            <ui:Label text="효과음 (SFX)" class="terrarum-text" style="font-size: 24px; color: rgb(25, 25, 25);"/>
+                            <ui:Label text="100%" name="sfx-volume-value" class="terrarum-text" style="font-size: 24px; color: rgb(25, 25, 25);"/>
+                        </ui:VisualElement>
+                        <ui:Slider name="sfx-volume-slider" low-value="0" high-value="1" value="1" style="height: 32px;"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="info-panel" style="flex-grow: 1; display: none;">
+                    <ui:Label text="게임 정보" class="terrarum-text" style="font-size: 28px; color: rgb(25, 25, 25); margin-bottom: 20px;"/>
+                    <ui:VisualElement style="flex-direction: row; justify-content: space-between; margin-bottom: 14px; padding-bottom: 8px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.4);">
+                        <ui:Label text="게임 이름" class="terrarum-text" style="font-size: 24px; color: rgb(50, 50, 50);"/>
+                        <ui:Label text="KoiAI Game" name="info-game-name" class="terrarum-text" style="font-size: 24px; color: rgb(25, 25, 25);"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement style="flex-direction: row; justify-content: space-between; margin-bottom: 28px; padding-bottom: 8px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.4);">
+                        <ui:Label text="버전" class="terrarum-text" style="font-size: 24px; color: rgb(50, 50, 50);"/>
+                        <ui:Label text="v0.1.0" name="info-version" class="terrarum-text" style="font-size: 24px; color: rgb(25, 25, 25);"/>
+                    </ui:VisualElement>
+                    <ui:Button text="GitHub 저장소 열기" name="info-github-button" class="menu-button terrarum-text" style="width: 100%; height: 54px; font-size: 24px;"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

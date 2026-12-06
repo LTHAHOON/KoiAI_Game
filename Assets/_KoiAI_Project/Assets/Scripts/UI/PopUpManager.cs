@@ -28,6 +28,8 @@ namespace KoiAI.UI
         private Func<bool> _cancelInputHandler;
 
         public static PopUpManager Instance { get; private set; }
+        public PopUpWindow TopPopUpWindow => _popUpWindowStack != null && _popUpWindowStack.Count > 0 ? _popUpWindowStack.Peek() : null;
+        public int OpenPopUpCount => _popUpWindowStack?.Count ?? 0;
 
         private void Awake()
         {

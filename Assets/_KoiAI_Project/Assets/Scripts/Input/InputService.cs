@@ -26,6 +26,7 @@ namespace KoiAI.Input
             _playerInput = GetComponent<PlayerInput>();
             _playerIA = new();
             _playerInput.actions = _playerIA.asset;
+            _playerIA.devices = null;
         }
 
         public static void SwitchCurrentActionMap(InputActionMapContext actionMap)
@@ -100,6 +101,7 @@ namespace KoiAI.Input
         public static void ReconnectInputAction()
         {
             _playerIA.Disable();
+            _playerIA.devices = null;
             _playerIA.Enable();
         }
 

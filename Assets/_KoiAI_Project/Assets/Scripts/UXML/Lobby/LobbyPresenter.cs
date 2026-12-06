@@ -5,6 +5,7 @@ using UnityEngine.UIElements;
 
 namespace KoiAI.UI
 {
+    using KoiAI.Core;
     using KoiAI.Input;
     using KoiAI.Utilities;
 
@@ -19,10 +20,18 @@ namespace KoiAI.UI
 
         protected override void Initalize(UIDocument uiDocument, ref LobbyView visualView, LobbyViewInfo visualViewInfo)
         {
+            SettingService.EnsureInstance();
             visualView = new LobbyView(uiDocument.rootVisualElement, visualViewInfo);
             
             visualView.PlayButton.clicked += OnClickPlayButton;
             visualView.CharacterSettingButton.clicked += OnClickCharacterSettingButton;
+            if (visualView.SettingOpenButtons != null)
+            {
+                for (int i = 0; i < visualView.SettingOpenButtons.Count; i++)
+                {
+                    visualView.SettingOpenButtons[i].clicked += OnClickSettingButton;
+                }
+            }
 
             InputService.SetEnableActionMap(InputActionMapContext.Lobbdy);
         }
@@ -37,6 +46,35 @@ namespace KoiAI.UI
             PopUpWindow[] popUpWindows =  GetPopUpWindows();
             CharacterSettingWindow characterSettingWindow = PopUpManager.Instance.FindPopUpWindow<CharacterSettingWindow>(popUpWindows);
             PopUpManager.Instance.ChangePopUpState(PopUpState.Open, characterSettingWindow);
+        }
+
+        private void OnClickSettingButton()
+        {
+            PopUpWindow[] popUpWindows = GetPopUpWindows();
+            LobbySettingWindow settingWindow = PopUpManager.Instance.FindPopUpWindow<LobbySettingWindow>(popUpWindows);
+            PopUpManager.Instance.ChangePopUpState(PopUpState.Open, settingWindow);
+        }
+
+        private void OnDestroy()
+        {
+            LobbyView visualView = GetVisualView();
+            if (visualView == null)
+            {
+                return;
+            }
+
+            if (visualView.PlayButton != null) visualView.PlayButton.clicked -= OnClickPlayButton;
+            if (visualView.CharacterSettingButton != null) visualView.CharacterSettingButton.clicked -= OnClickCharacterSettingButton;
+            if (visualView.SettingOpenButtons != null)
+            {
+                for (int i = 0; i < visualView.SettingOpenButtons.Count; i++)
+                {
+                    if (visualView.SettingOpenButtons[i] != null)
+                    {
+                        visualView.SettingOpenButtons[i].clicked -= OnClickSettingButton;
+                    }
+                }
+            }
         }
 
         //TODO: FadeIn-End 타임라인 시그널로 인해 호출되어 로딩화면 씬으로 전환합니다. 

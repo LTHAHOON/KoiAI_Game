@@ -43,9 +43,11 @@ namespace KoiAI.UI
         //TODO: FadeOut-End 타임라인 시그널로 인해 호출되어 목표 씬으로 전환합니다.
         public void OnEndLoadingScreenEnter_Signal()
         {
-            if (_loadSceneReference == null)
+            SceneReference targetScene = LoadingScreenNavigation.ConsumeNextScene() ?? _loadSceneReference;
+            if (targetScene == null || string.IsNullOrEmpty(targetScene.ScenePath))
             {
-                Debug.LogError("Error: LoadSceneReference is null");
+                Debug.LogError("Error: Target SceneReference is null or empty");
+                return;
             }
 
             LoadingScreenView visualView = GetVisualView();
@@ -60,7 +62,7 @@ namespace KoiAI.UI
                 {
                     visualView.LoadingSlider.value = pct;
                 }, cancellationToken)
-                .StartChangeScene(this, _loadSceneReference, true);
+                .StartChangeScene(this, targetScene, true);
         }
         
     }
