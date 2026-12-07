@@ -50,8 +50,73 @@
 - 씬 전환 중에는 버튼 중복 실행을 차단하고, 인게임 UI와 입력 상태를 정리한다. 로비 진입 후 로비 Action Map과 설정 서비스 재사용을 확인한다.
 - Play Mode에서 Esc로 열기, C 입력으로 열리지 않는지 확인, 설정 열기·닫기, 닫기 버튼으로 게임 재개, 메뉴 복귀 시 로딩 화면 표시, 로비에서 설정 값 유지, 재입장 후 Esc 및 플레이어 입력 정상 동작을 확인한다.
 
+## 6. 3스테이지 Roi 구출 연출, 말풍선, 적 전투 전환 및 캐릭터 전환
+
+### 현재 씬·에셋 상태 분석
+
+- **3스테이지 배치**: `InGameScene`에 `Friend/Roi`, `--Enemies/Enemy_Human_02`, `--Enemies/Enemy_Human_03`, `CM/CM_DollySpline_Storyboard`(CinemachineSplineDolly), `CM/SplineContainer`가 배치되어 있다.
+- **Roi 상태**: 씬의 `Roi` 및 `Assets/ImportedPacks/cyber-girl/Roi.prefab`에 `Animator` 컴포넌트가 아직 붙어 있지 않다. `Assets/ImportedPacks/cyber-girl/AC_Roi.controller`는 `A_Roi_Laying`(0.67s, `loop=True`, `speed=0.5`) → `hasExitTime=True, exitTime=1.50` → `A_Roi_Laying_Seizure`(5.00s, `loop=False`) 두 상태만 연결되어 있다. 추가로 `A_Roi_Idle`, `A_Roi_Running`, `A_Roi_Jump`, `A_Roi_Hit`, `A_Roi_Dying`, `A_Roi_Pistol_AimingIdle`, `A_Roi_Rifle_*`, `A_Roi_Sword_*` 등 플레이어블용 클립 18종이 존재한다.
+- **Enemy_Human_02 / 03 상태**:
+  - `Enemy_Human_02`: `Skin_GunPistol`이 제거되어 있고 `AIWeaponAim`의 `_weapon`, `_weaponPivot`, `_firePoint`가 모두 `null`이라 `Awake()`에서 초기화 에러 로그를 남기고 비활성화된다. `AC_Enemy_Human_02.controller`에는 `A_Human_02_Idle`(13.90s, `loop=False`)만 있고 `A_Human_02_Reaction`(5.70s, `loop=False`)과 전투 상태가 빠져 있다.
+  - `Enemy_Human_03`: `mixamorig:RightHand` 아래에 `Skin_GunPistol`이 아직 남아 있으며 `AIWeaponAim`에도 연결되어 있다. `AC_Enemy_Human_03.controller`에는 `A_Human_03_Idle`(12.17s, `loop=False`)만 있고 `A_Human_03_Reaction`(4.90s, `loop=False`)과 전투 상태가 빠져 있다.
+  - 공용 전투 컨트롤러인 `AC_Enemy_Human_01.controller`는 `NavigationController`가 제어하는 `Idle_Anim`(Bool), `Run_Anim`(Bool), `CurrentXMove`(Float), `CurrentZMove`(Float) 4개 파라미터와 `Idle`, `Patrol`, `Chase` 상태로 구성되어 있다.
+
+### Enemy_Human_02 / 03 무기 처리 방침
+
+- **권장 방식(선배치 후 비활성화)**: 런타임에 총기를 새로 생성(`Instantiate`)하고 `AIWeaponAim` 직렬화 필드를 동적으로 꽂는 대신, 에디터에서 `Enemy_Human_02`에도 `Enemy_Human_01`/`03`과 동일하게 `Skin_GunPistol`과 `FirePoint`를 미리 배치·연결해 둔다. (`Enemy_Human_03`의 기존 `Skin_GunPistol` 연결은 유지한다.)
+- **연출 중 비활성화 → 연출 종료 후 활성화**:
+  - 고문 연출 시작 전(초기 상태)에는 `Enemy_Human_02`와 `Enemy_Human_03`의 `AIBrain`, `AIWeaponAim`, 총기 오브젝트(`Skin_GunPistol`)를 비활성화해 맨손 상태로 `Idle`/`Reaction` 연출만 수행하게 한다. 이 방식은 `AIWeaponAim.Awake()`의 직렬화 참조 누락 에러를 방지하고, 런타임 리플렉션이나 동적 바인딩 없이 안정적으로 전환할 수 있다.
+  - 연출이 끝나고 전투로 전환되는 시점(또는 Animation Event/전투 진입 콜백)에 `Skin_GunPistol.SetActive(true)`와 함께 `AIBrain.enabled = true`, `AIWeaponAim.enabled = true`를 켜서 즉시 `Enemy_Human_01`과 동일한 전투 AI로 합류시킨다.
+
+### Animator 작업 계획
+
+1. **Roi (`AC_Roi.controller` 및 씬 `Roi` 연결)**
+   - 씬의 `Roi` 오브젝트(및 `Roi.prefab`)에 `Animator` 컴포넌트를 추가하고 `Roi_T-PoseAvatar`와 `AC_Roi.controller`를 연결한다.
+   - 고문 연출 구간에서 수동 `ExitTime=1.50`에만 의존하지 않고 `PlaySeizure`(Trigger) 파라미터를 추가한다. `A_Roi_Laying`은 루프 대기하고, 연출 컨트롤러가 `Human_02`/`Human_03`의 `Reaction` 중간 또는 종료 시점에 `PlaySeizure`를 발동해 `A_Roi_Laying_Seizure`(5.00s)로 정확히 동기화한다.
+   - 구출 후 플레이어블 전환을 대비해 `A_Roi_Running` 등 이동/전투 클립의 `Loop Time` 설정을 점검하고, 기존 `PlayerController`의 Animator 파라미터 구조와 맞춘 전투/이동 레이어 또는 전용 플레이어블 상태를 정리한다.
+2. **Enemy_Human_02 / 03 (`AC_Enemy_Human_02`, `AC_Enemy_Human_03`)**
+   - 파라미터 추가: 연출용 `PlayReaction`(Trigger), `EndCutscene`(Bool 또는 Trigger) + 전투용 `Idle_Anim`(Bool), `Run_Anim`(Bool), `CurrentXMove`(Float), `CurrentZMove`(Float).
+   - 상태 구성:
+     - `Cutscene_Idle` (`A_Human_02_Idle` / `A_Human_03_Idle`, 연출 대기 중 끊기지 않도록 필요 시 `Loop Time` 확인)
+     - `Cutscene_Idle` → (`PlayReaction` Trigger) → `Cutscene_Reaction` (`A_Human_02_Reaction` 5.70s / `A_Human_03_Reaction` 4.90s)
+     - `Cutscene_Reaction` → (`EndCutscene` 또는 연출 종료 시 전이) → `Combat_Idle` (`rifle aiming idle`)
+     - `Combat_Idle` ↔ `Patrol` ↔ `Chase` 서브머신(또는 상태)을 `AC_Enemy_Human_01.controller`와 동일한 파라미터·BlendTree 구조(`Assets/ImportedPacks/Human/PublicHumanAndHuman_01/Rifle/`의 Rifle 클립)로 연결해 `NavigationController`가 그대로 구동할 수 있게 한다.
+
+### 연출씬 자동 사각형 말풍선 대화 시스템
+
+- **UI 구조**: 마우스 클릭으로 넘기는 대화창 대신, 기존 `UIFollowToObject` / `UIManager.ViewPortToAnchoredPoint` 및 `CanvasGroup` + DOTween 페이드 패턴을 재사용한 `CutsceneSpeechBubbleUI`(사각형 배경 `Image` + `TMP_Text` + `CanvasGroup`)를 제작한다.
+- **자동 연출 흐름(`Stage3TortureCutsceneController`)**:
+  - 대사 목록(`CutsceneDialogueLine`: 화자 타입/앵커 `Transform`, 대사 내용, 시작 오프셋 또는 선행 대기 시간, 표시 지속 시간)을 Inspector에서 직렬화 데이터로 관리한다.
+  - `UniTask` 기반 시퀀스로 다음을 순서대로 자동 실행한다(오브젝트 파괴/씬 전환 시 `CancellationToken`으로 정리):
+    1. `CM_DollySpline_Storyboard` 활성화 및 스플라인 카메라 이동 시작, `Human_02`/`03`은 `Cutscene_Idle`, `Roi`는 `A_Roi_Laying` 유지.
+    2. `Human_02`, `Human_03`의 대사 말풍선을 순서대로 자동 Fade-In → 유지 → Fade-Out.
+    3. 지정 시간 경과 후 `Human_02`, `Human_03`에 `PlayReaction` 트리거 발동 및 반응 대사 출력.
+    4. `Reaction` 진행 중간~종료 타이밍에 `Roi`의 `PlaySeizure` 트리거 발동 및 `Roi` 발작 대사/비명 말풍선 출력.
+    5. 연출 종료 시 모든 말풍선 숨김, `CM_DollySpline_Storyboard` 비활성화 및 플레이어 카메라 복귀, `Enemy_Human_02`/`03` 무기 오브젝트와 `AIBrain`/`AIWeaponAim` 활성화 및 `EndCutscene` 전이.
+
+### Roi 구출 및 Tab 키 길게 눌러 캐릭터 전환·동료 AI
+
+- **입력**: `PlayerControls.inputactions`의 `Player` Action Map에 `Tab` 키 Hold 액션(예: `SwitchCharacter`)을 추가한다. 1번(Z 키 버리기)과 동일한 Hold 패턴을 사용해 짧게 누름은 무시하고 Hold 완료 시 1회 전환한다.
+- **해금 조건**: 3스테이지에서 `Enemy_Human_02`/`03` 처치 또는 구출 상호작용 완료 시 `Roi`가 기상해 합류하며 캐릭터 전환이 해금된다. 해금 전에는 `Tab` 입력이 동작하지 않는다.
+- **플레이어 ↔ 동료 AI NPC 역할 스왑(Koi / Roi 공존)**:
+  - 단순히 외형만 바꾸는 것이 아니라 **Koi와 Roi 두 캐릭터가 모두 필드에 존재**하며, 플레이어가 직접 조종하지 않는 나머지 한 캐릭터는 **동료 AI NPC**로 동작해 플레이어를 따라다니고 적과 함께 교전한다.
+  - 기존 `AIBrain`, `NavigationController`, `AIWeaponAim`, `NavMeshAgent`, `Health`, `EntityIdentity` 구조를 재사용해 각 캐릭터가 **플레이어 제어 모드**와 **동료 AI 모드**를 전환할 수 있도록 구성한다.
+  - **플레이어 제어 측**: `PlayerController`, 입력 구독, Cinemachine 카메라 `Follow`/`LookAt` 타겟, HUD(체력·무기·스킬 UI) 바인딩을 활성화하고, `AIBrain`·`NavMeshAgent`·`AIWeaponAim`은 비활성화한다.
+  - **동료 AI 측**: `PlayerController`·입력 구독을 비활성화하고 `AIBrain`·`NavMeshAgent`·`AIWeaponAim`을 활성화한다. 동료 AI는 아군(`Friend`/`Player` 태그·레이어)을 공격하지 않도록 타겟 필터를 분리해 적(`Enemy`)만 탐지·공격하게 한다.
+  - **동료 AI 행동 흐름**: 비전투 시에는 현재 조종 중인 캐릭터를 일정 거리(추종 반경) 유지하며 따라다니고(예: `CompanionFollow` 상태, 과도하게 멀어지면 이동/재배치), 탐지 범위 내 적이 있으면 교전 상태로 전환해 사격·지원한다.
+  - **전환 시 동기화**: `Tab` Hold 완료 시 현재 조종 캐릭터와 동료 AI 캐릭터의 역할을 서로 맞바꾸며, 카메라 타겟·HUD(체력/장비 표시)·`PlayerInteractor` 기준점·Animator 상태를 새 조종 캐릭터 기준으로 갱신한다. 전환 중 사망 상태인 캐릭터로는 전환할 수 없도록 가드한다.
+
+### 세부 작업 순서 (단계별 구현·검증)
+
+의존성이 꼬이지 않도록 아래 4단계로 나누어 한 단계씩 구현하고 검증한다.
+
+1. **1단계 — 에셋·프리팹·Animator 기반 세팅**: `Roi`에 `Animator`와 `Roi_T-PoseAvatar`·`AC_Roi`를 연결하고, `Enemy_Human_02`에 `Skin_GunPistol`·`FirePoint`·`AIWeaponAim` 참조를 채워 초기화 에러를 없앤다. `AC_Enemy_Human_02`/`03`에 연출 파라미터(`PlayReaction`, `EndCutscene`)와 공용 전투 상태(`Idle`, `Patrol`, `Chase`)를 구성하고, `AC_Roi`의 `PlaySeizure` 및 이동 클립 Loop 설정을 점검한다. (검증: Play Mode 시작 시 콘솔 에러 없음, Animator 상태 전이 확인)
+2. **2단계 — 고문 연출, 자동 말풍선, 적 전투 전환**: `CutsceneSpeechBubbleUI`와 `Stage3TortureCutsceneController`를 구현해 스플라인 카메라(`CM_DollySpline_Storyboard`), `Human_02`/`03` `Reaction`, `Roi` `Seizure`, 자동 말풍선 Fade-In/Out을 동기화한다. 연출 종료 시 `Skin_GunPistol`·`AIBrain`·`AIWeaponAim`을 켜고 전투 상태로 전이시킨다. (검증: 연출 시작 → 말풍선 → 전투 전환까지 Play Mode 확인)
+3. **3단계 — Roi 구출 합류 및 동료 AI NPC**: 적 처치 또는 구출 상호작용으로 `Roi`가 기상해 아군 동료 AI로 합류하게 한다. 적 전용 타겟 필터와 플레이어 추종(`CompanionFollow`)을 붙여 `Roi`가 Koi를 따라다니며 적을 공격하는지 먼저 단독 검증한다. (검증: `Tab` 전환 없이 Roi 동료 AI 추종·교전 확인)
+4. **4단계 — Tab Hold 캐릭터 전환 (Koi ↔ Roi 역할 스왑)**: `PlayerControls.inputactions`에 `Tab` Hold 액션을 추가하고, 두 캐릭터 간의 조종권(`PlayerController`/입력/카메라/HUD)과 동료 AI(`AIBrain`/`NavMeshAgent`/`AIWeaponAim`) 역할을 맞바꾸는 스왑 로직을 연결한다. (검증: 구출 전 `Tab` 차단, 구출 후 Koi ↔ Roi 반복 전환 및 남은 캐릭터 동료 AI 동작 확인)
+
 ## 구현 및 검증 순서
 
-1. 인벤토리, 적 AI, 스테이지 구역, 팝업, 로딩 흐름을 확인하고 변경할 스크립트와 에셋 참조를 확정한다.
-2. 아이템 버리기, 사람형 적, 2스테이지 상호작용, 보스, 일시정지·설정 순으로 구현하고, 각 작업마다 Unity 컴파일 및 Console을 확인한다.
-3. Play Mode에서 개별 기능을 확인한 뒤 2스테이지 진행과 로비 복귀·재입장을 이어서 테스트한다. 적, 상호작용, 화면 전환 등 시각 확인이 필요한 결과를 캡처한다.
+1. 인벤토리, 적 AI, 스테이지 구역, 팝업, 로딩 흐름, 3스테이지 연출·캐릭터 전환 구조를 확인하고 변경할 스크립트와 에셋 참조를 확정한다.
+2. 아이템 버리기, 사람형 적, 2스테이지 상호작용, 보스, 일시정지·설정, 3스테이지 Roi 연출(말풍선·Animator·무기 전환·Tab 캐릭터 전환) 순으로 구현하고, 각 작업마다 Unity 컴파일 및 Console을 확인한다.
+3. Play Mode에서 개별 기능을 확인한 뒤 2스테이지 진행, 3스테이지 구출 연출→전투 전환→Tab 캐릭터 전환, 로비 복귀·재입장을 이어서 테스트한다. 적, 상호작용, 말풍선·연출, 화면 전환 등 시각 확인이 필요한 결과를 캡처한다.

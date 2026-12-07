@@ -730,6 +730,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2030964379444689327}
+  - component: {fileID: 5315703831861384039}
   m_Layer: 0
   m_Name: Roi
   m_TagString: Untagged
@@ -746,8 +747,8 @@ Transform:
   m_GameObject: {fileID: 2193498172083403123}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -90.986176, y: -28.23, z: 43.182632}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1270302624130716668}
@@ -763,6 +764,28 @@ Transform:
   - {fileID: 7343485564527019577}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!95 &5315703831861384039
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2193498172083403123}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: 5d6eb2b62d9d1fc488088ed864e1b1bc, type: 2}
+  m_Controller: {fileID: 9100000, guid: ee03e5b0abd1bbd429a32384cd01d3ec, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &2205182553795262339
 GameObject:
   m_ObjectHideFlags: 0

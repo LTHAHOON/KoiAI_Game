@@ -5,10 +5,12 @@ using UnityEngine;
 namespace KoiAI.Interact
 {
     using KoiAI.Audio;
+    using KoiAI.Input;
     using KoiAI.Item;
     using KoiAI.Player;
     using KoiAI.Rendering;
     using KoiAI.UI;
+    using UnityEngine.InputSystem;
 
     [Serializable]
     public enum CrateKeyType
@@ -23,7 +25,7 @@ namespace KoiAI.Interact
         public CrateKeyType KeyType { get; set; }
     }
 
-    public class CrateInteractable : BaseInteractable<CrateInteractContext>, IPlayerInteractable
+    public class CrateInteractable : BaseInteractable<CrateInteractContext>, IPlayerInteractable, IInteractPromptProvider
     {
         [SerializeField]
         private bool _onlyOpen = true;
@@ -74,6 +76,7 @@ namespace KoiAI.Interact
 
             OpenOrClose();
             _nextInteractTime = Time.time + Mathf.Max(0f, _throttleFirstTime);
+            _playerInteractor?.RefreshCurrentPrompt();
         }
 
         public void OnCompletedSetOutlineRenderer()
@@ -82,6 +85,24 @@ namespace KoiAI.Interact
             {
                 DetectMaskRendererFeature.SetInteractOutlineAlpha(1f);
             }
+        }
+
+        public bool TryGetInteractPrompt(out ContextPromptUIType promptType, out string description, out string keyText)
+        {
+            if (_onlyOpen && _isOpened)
+            {
+                promptType = ContextPromptUIType.InteractPrompt;
+                description = string.Empty;
+                keyText = string.Empty;
+                return false;
+            }
+
+            promptType = ContextPromptUIType.InteractPrompt;
+            description = _isOpened ? "상자 닫기" : "상자 열기";
+            keyText = InputService.PlayerIA != null
+                ? InputService.PlayerIA.Player.Interact.GetBindingDisplayString()
+                : string.Empty;
+            return true;
         }
 
         public override void Interact(CrateInteractContext context)

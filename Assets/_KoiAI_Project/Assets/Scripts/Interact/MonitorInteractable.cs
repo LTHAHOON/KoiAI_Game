@@ -7,6 +7,7 @@ namespace KoiAI.Interact
     using KoiAI.Player;
     using KoiAI.Rendering;
     using KoiAI.UI;
+    using UnityEngine.InputSystem;
 
 
     [Serializable]
@@ -23,7 +24,7 @@ namespace KoiAI.Interact
         public readonly int PinCode => _pinCode;
     }
 
-    public class MonitorInteractable : BaseInteractable<MonitorInteractContext>, IPlayerInteractable
+    public class MonitorInteractable : BaseInteractable<MonitorInteractContext>, IPlayerInteractable, IInteractPromptProvider
     {
         [SerializeField]
         private MonitorInteractContext _monitorUserInfo;
@@ -53,6 +54,16 @@ namespace KoiAI.Interact
         public void OnCompletedSetOutlineRenderer()
         {
             DetectMaskRendererFeature.SetInteractOutlineAlpha(1f);
+        }
+
+        public bool TryGetInteractPrompt(out ContextPromptUIType promptType, out string description, out string keyText)
+        {
+            promptType = ContextPromptUIType.InteractPrompt;
+            description = "모니터 해킹 시도";
+            keyText = InputService.PlayerIA != null
+                ? InputService.PlayerIA.Player.Interact.GetBindingDisplayString()
+                : string.Empty;
+            return true;
         }
 
         private bool HandleMonitorCancelInput()
