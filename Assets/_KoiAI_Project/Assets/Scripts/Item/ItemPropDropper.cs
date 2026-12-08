@@ -93,9 +93,8 @@ namespace KoiAI.Item
                 {
                     continue;
                 }
-                Vector3 randomOffset = UnityEngine.Random.insideUnitSphere * _dropRadius;
-                randomOffset.y = 0f;
-                Vector3 targetPos = origin + randomOffset;
+
+                Vector3 targetPos = GetDropTargetPosition(origin, 0.15f);
                 newDropItemProp.transform.DOJump(targetPos, _dropJumpPower, 1, _dropJumpDuration);
             }
         }
@@ -127,11 +126,24 @@ namespace KoiAI.Item
                 newDropItemProp.InitializeRuntime(itemData, ownerSize);
                 newDropItemProp.transform.localScale = Vector3.one * dropScale;
 
-                Vector3 randomOffset = UnityEngine.Random.insideUnitSphere * _dropRadius;
-                randomOffset.y = 0f;
-                Vector3 targetPos = origin + randomOffset;
+                Vector3 targetPos = GetDropTargetPosition(origin, 0.15f * dropScale);
                 newDropItemProp.transform.DOJump(targetPos, _dropJumpPower, 1, _dropJumpDuration);
             }
+        }
+
+        private Vector3 GetDropTargetPosition(Vector3 origin, float groundOffset)
+        {
+            Vector3 randomOffset = UnityEngine.Random.insideUnitSphere * _dropRadius;
+            randomOffset.y = 0f;
+            Vector3 targetPos = origin + randomOffset;
+            Vector3 rayOrigin = new Vector3(targetPos.x, Mathf.Max(origin.y, targetPos.y) + 1.5f, targetPos.z);
+            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 50f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                targetPos = hit.point + Vector3.up * groundOffset;
+            }
+
+            return targetPos;
         }
 
         private int ResolveMaxTargetIndex(int totalCount)

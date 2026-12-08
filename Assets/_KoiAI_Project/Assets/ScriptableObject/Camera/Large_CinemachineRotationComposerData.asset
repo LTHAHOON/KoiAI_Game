@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Large_CinemachineRotationComposerData
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Camera.CinemachineRotationComposerData
   _screenPosition: {x: 0, y: 0, z: 0}
-  _targetOffset: {x: 0, y: 2, z: 0}
+  _targetOffset: {x: 0, y: 6, z: 0}
   _damping: {x: 0.5, y: 0.5}

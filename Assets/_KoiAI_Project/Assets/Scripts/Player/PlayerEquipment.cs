@@ -476,6 +476,10 @@ namespace KoiAI.Player
                 ItemBase item = selectedSlot.GetItem();
                 if (item != null)
                 {
+                    if (item is WeaponBase weapon && !weapon.CanOwnerUseWeapon)
+                    {
+                        return;
+                    }
                     item.UseItem();
                 }
             }
@@ -551,6 +555,17 @@ namespace KoiAI.Player
                 {
                     SetWeaponInfo(0, 0);
                 }
+                else if (slot.GetItem() is WeaponBase weapon)
+                {
+                    if (!weapon.CanOwnerUseWeapon)
+                    {
+                        SetOtherCharacterWeaponInfo(weapon.OwnerDisplayName);
+                    }
+                    else
+                    {
+                        weapon.RefreshWeaponInfoUI();
+                    }
+                }
             }
         }
 
@@ -608,6 +623,38 @@ namespace KoiAI.Player
             _sb.Append(remainingCount);
             _weaponInfoControl.SetRemainingCountText(_sb);
             _sb.Clear();
+        }
+
+        public void SetOtherCharacterWeaponInfo(string ownerName)
+        {
+            if (!_weaponInfoControl)
+            {
+                return;
+            }
+            _weaponInfoControl.SetOtherOwnerWeaponText(ownerName);
+        }
+
+        public void RefreshSelectedEquippedWeaponInfo()
+        {
+            Slot slot = GetSelectedSlot(ItemSlotType.Equipped);
+            if (!slot || slot.IsEmpty())
+            {
+                SetWeaponInfo(0, 0);
+                return;
+            }
+
+            if (slot.GetItem() is WeaponBase weapon)
+            {
+                if (!weapon.CanOwnerUseWeapon)
+                {
+                    weapon.CancelAimingIfNeeded();
+                    SetOtherCharacterWeaponInfo(weapon.OwnerDisplayName);
+                }
+                else
+                {
+                    weapon.RefreshWeaponInfoUI();
+                }
+            }
         }
 
         public Slot GetSelectedSlot(ItemSlotType itemSlotType)

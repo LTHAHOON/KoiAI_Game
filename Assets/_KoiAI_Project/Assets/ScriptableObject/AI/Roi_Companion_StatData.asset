@@ -28,7 +28,7 @@ MonoBehaviour:
     _stepAuidoData: {fileID: 0}
     _stopStepAudioData: {fileID: 0}
     _jumpAudioData: {fileID: 0}
-    _moveSpeedMod: 5.5
+    _moveSpeedMod: 10
     _chaseSpeedMultiplier: 1.15
     _jumpForceMod: 0
     _jumpMaxCountMod: 0

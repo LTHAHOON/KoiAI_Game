@@ -32,7 +32,7 @@ namespace KoiAI.Item
                 return;
             }
             //장전 중일 경우 무기 정보(탄 갯수 Text) 설정
-            if (_equipmentFeature && IsEquipped && _gunControl.IsFireLoading())
+            if (_equipmentFeature && IsEquipped && CanOwnerUseWeapon && _gunControl.IsFireLoading())
             {
                 _equipmentFeature.SetWeaponInfo(_gunControl.CurBallLoadCount, _gunControl.RemainingBallLoadCount);
             }
@@ -104,16 +104,39 @@ namespace KoiAI.Item
             if (IsEquipped)
             {
                 ConnectPlayerIA();
-                _equipmentFeature.SetWeaponInfo(_gunControl.CurBallCount, _gunControl.RemainingBallCount);
+                RefreshWeaponInfoUI();
+            }
+        }
+
+        public override void RefreshWeaponInfoUI()
+        {
+            if (!_equipmentFeature || !_gunControl || !IsEquipped)
+            {
+                return;
+            }
+            if (!CanOwnerUseWeapon)
+            {
+                _equipmentFeature.SetOtherCharacterWeaponInfo(OwnerDisplayName);
+                return;
+            }
+            _equipmentFeature.SetWeaponInfo(_gunControl.CurBallCount, _gunControl.RemainingBallCount);
+        }
+
+        public override void CancelAimingIfNeeded()
+        {
+            if (_gunControl && _gunControl.IsAiming())
+            {
+                _gunControl.EndAiming();
+                if (_rotationFeature)
+                {
+                    _rotationFeature.ConnectPlayerIA();
+                }
             }
         }
 
         private void OnReloadAmmoChanged(bool isReloading)
         {
-            if (_equipmentFeature && IsEquipped)
-            {
-                _equipmentFeature.SetWeaponInfo(_gunControl.CurBallCount, _gunControl.RemainingBallCount);
-            }
+            RefreshWeaponInfoUI();
         }
         public override ItemData GetItemData()
         {
@@ -171,8 +194,9 @@ namespace KoiAI.Item
 
         public void OnStartProjectileAiming(InputAction.CallbackContext context)
         {
-            if (!IsEquipped || !_isControllerInitialized)
+            if (!IsEquipped || !_isControllerInitialized || !CanOwnerUseWeapon)
             {
+                CancelAimingIfNeeded();
                 return;
             }
             if (context.performed)
@@ -194,7 +218,7 @@ namespace KoiAI.Item
 
         public void OnFire(InputAction.CallbackContext context)
         {
-            if (!IsEquipped || !_isControllerInitialized)
+            if (!IsEquipped || !_isControllerInitialized || !CanOwnerUseWeapon)
             {
                 return;
             }
@@ -224,7 +248,7 @@ namespace KoiAI.Item
         public void OnLoadCannonBall(BulletData bulletData)
         {
             _gunControl.OnLoadCannonBall(bulletData);
-            _equipmentFeature.SetWeaponInfo(_gunControl.CurBallCount, _gunControl.RemainingBallCount);
+            RefreshWeaponInfoUI();
         }
 
         /// <summary>
@@ -232,7 +256,7 @@ namespace KoiAI.Item
         /// </summary>
         private void OnReLoadCannonBall(InputAction.CallbackContext context)
         {
-            if (!IsEquipped || !_isControllerInitialized)
+            if (!IsEquipped || !_isControllerInitialized || !CanOwnerUseWeapon)
             {
                 return;
             }

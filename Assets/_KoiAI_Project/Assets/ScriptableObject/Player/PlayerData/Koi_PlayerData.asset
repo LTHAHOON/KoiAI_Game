@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc181690cd3a60b43bee8db9c2970258, type: 3}
   m_Name: Koi_PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Player.PlayerData
+  _entityType: 0
+  _guidString: cce792b9-366a-48ee-ba57-5bae5bb6dcac
   _chracterBaseName: Koi
+  _characterID: 0
   _playerFeatureDataBase: {fileID: 11400000, guid: d696849b4c6184b49b4ee354e8f18a3a, type: 2}
   _playerFeatureDataType: 1
   _playerSkin: {fileID: 2513457811619122350, guid: a7eb6b07e27283c4190f9cf2ae1d9b15, type: 3}
@@ -26,6 +29,8 @@ MonoBehaviour:
     _jumpAudioData: {fileID: 11400000, guid: d2074f1a90b541e4ba69c1b9fb0b31c8, type: 2}
     _moveSpeedMod: 0
     _jumpForceMod: 0
+    _jumpLaunchDelay: 0
+    _lockDirectionAndRotationInAir: 0
     _jumpMaxCountMod: 1
     _stepAudioThresold: 7
     _gravityData:
@@ -45,8 +50,8 @@ MonoBehaviour:
       _angularDamping: 0.05
     _colliderData:
       _center: {x: 0, y: 0.35, z: 0}
-      _radius: 0.7
-      _height: 3.5
+      _radius: 1
+      _height: 5
       _direction: 1
   _playerRotationExtensionData:
     _lookSpeedMod: 0

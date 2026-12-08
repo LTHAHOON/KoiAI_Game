@@ -51,6 +51,7 @@ namespace KoiAI.Player
     
         public override PlayerFeatureProperty FeatureProperty => PlayerFeatureProperty.Rotation;
         private SurfaceAngleFinder _surfaceAngleFinder;
+        private PlayerMovement _playerMovement;
         private UnityEngine.Camera _camera;
         private Vector2 _input = Vector2.zero;
         private Vector3 _targetAngle = Vector3.zero;
@@ -68,35 +69,75 @@ namespace KoiAI.Player
             _extensionValueData = extensionValueData;
             _camera = UnityEngine.Camera.main;
             _surfaceAngleFinder = new(_valueData.SurfaceCheckDistance + _extensionValueData.SurfaceCheckDistanceMod);
+            TryGetComponent(out _playerMovement);
             InputService.PlayerIA.Player.Move.started += OnRotation;
             InputService.PlayerIA.Player.Move.performed += OnRotation;
             InputService.PlayerIA.Player.Move.canceled += OnRotation;
         }
     
+        private void OnEnable()
+        {
+            _targetAngle = transform.localEulerAngles;
+        }
+
+        private void OnDisable()
+        {
+            _input = Vector2.zero;
+            _targetAngle = transform.localEulerAngles;
+        }
+
         public override void UpdateFeature()
         {
-            if (!IsValid())
+            if (!IsValid() || (_playerMovement != null && _playerMovement.ShouldLockInAir))
+            {
                 return;
-            Vector3 localForward = transform.InverseTransformDirection(transform.forward);
+            }
+
             _surfaceAngleFinder.TryGetLocalSurfaceAngle(out _targetAngle, transform, _extensionValueData.SurfaceLayerMask);
             _targetAngle.y = GetAngleWithAtan(_input);
         }
 
         public void FixedUpdate()
         {
-            if ((Owner != null && Owner.IsCutScenePlaying) || !IsValid())
+            if (!isActiveAndEnabled || (Owner != null && Owner.IsCutScenePlaying))
+            {
                 return;
-            Quaternion quat = Quaternion.Euler(_targetAngle.x, _targetAngle.y, _targetAngle.z);
-            transform.rotation = Quaternion.Slerp(transform.rotation, quat, Time.deltaTime * (_valueData.LookSpeed + _extensionValueData.LookSpeedMod));
-
+            }
+            if (_playerMovement != null && _playerMovement.ShouldLockInAir)
+            {
+                return;
+            }
+            if (!IsValid())
+            {
+                Vector3 currentEuler = transform.localEulerAngles;
+                if (Mathf.Abs(Mathf.DeltaAngle(currentEuler.x, 0f)) > 0.01f ||
+                    Mathf.Abs(Mathf.DeltaAngle(currentEuler.z, 0f)) > 0.01f)
+                {
+                    Vector3 flatForward = Vector3.ProjectOnPlane(transform.localRotation * Vector3.forward, Vector3.up);
+                    if (flatForward.sqrMagnitude > 0.0001f)
+                    {
+                        Quaternion upright = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
+                        transform.localRotation = Quaternion.Slerp(transform.localRotation, upright, Time.deltaTime * (_valueData.LookSpeed + _extensionValueData.LookSpeedMod));
+                    }
+                }
+                return;
+            }
+            Quaternion localQuat = Quaternion.Euler(_targetAngle.x, _targetAngle.y, _targetAngle.z);
+            transform.localRotation = Quaternion.Slerp(transform.localRotation, localQuat, Time.deltaTime * (_valueData.LookSpeed + _extensionValueData.LookSpeedMod));
         }
 
         private float GetAngleWithAtan(Vector2 input)
         {
-            Vector3 xDir = _camera.transform.right * input.x;
-            Vector3 zDir = _camera.transform.forward * input.y;
+            Vector3 cameraRight = Vector3.ProjectOnPlane(_camera.transform.right, Vector3.up).normalized;
+            Vector3 cameraForward = Vector3.ProjectOnPlane(_camera.transform.forward, Vector3.up).normalized;
+            Vector3 xDir = cameraRight * input.x;
+            Vector3 zDir = cameraForward * input.y;
             Vector3 dir = (xDir + zDir).normalized;
             dir.y = 0f;
+            if (transform.parent != null)
+            {
+                dir = transform.parent.InverseTransformDirection(dir);
+            }
             float angle = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             return angle;
         }
@@ -115,12 +156,16 @@ namespace KoiAI.Player
             if(crossY < 0f)
                 angle = -angle;
         
-            return angle + transform.eulerAngles.y;
+            return angle + transform.localEulerAngles.y;
             #endregion
         }
 
         public void OnRotation(InputAction.CallbackContext context)
         {
+            if (!isActiveAndEnabled)
+            {
+                return;
+            }
             if (context.started)
                 return;
             if (context.performed)

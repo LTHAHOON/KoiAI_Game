@@ -18,6 +18,21 @@ namespace KoiAI.Quest
         {
             _description.text = questObjectiveData.Description;
 
+            if (_clearText)
+            {
+                _clearText.gameObject.SetActive(false);
+            }
+
+            if (_requireAmount)
+            {
+                _requireAmount.gameObject.SetActive(questObjectiveData.RequirementCount > 0);
+            }
+
+            if (_questTimer)
+            {
+                _questTimer.gameObject.SetActive(questObjectiveData.TimeLimit > 0);
+            }
+
             SetRequirementCount(curCount: 0, questObjectiveData.RequirementCount);
             SetTime(curTime: 0, questObjectiveData.TimeLimit);
         }

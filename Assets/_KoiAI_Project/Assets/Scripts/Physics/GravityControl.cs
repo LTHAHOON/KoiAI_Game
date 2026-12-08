@@ -50,20 +50,24 @@ namespace KoiAI.CustomPhysics
             {
                 return;
             }
-            if (IsGround(out Vector3 hitPoint))
+
+            bool isRising = _initialVelocity > 0f && (_initialVelocity + _curGravity * (Time.time - _startTime)) > 0f;
+            if (!isRising && IsGround(out Vector3 hitPoint))
             {
                 if (_curGravity < _gravityData.Gravity)
                 {
                     Init();
                 }
+                float feetOffsetY = _gravityData.FeetPoint.position.y - transform.position.y;
+                float targetY = hitPoint.y + _groundCheckDist - feetOffsetY;
                 Vector3 pos = transform.position;
                 if(_gravityData.CanUseSmoothGravity)
                 {
-                    pos.y = Mathf.Lerp(pos.y, hitPoint.y + _groundCheckDist , Time.fixedDeltaTime * _gravityData.SpeedToFeetPos);
+                    pos.y = Mathf.Lerp(pos.y, targetY, Time.fixedDeltaTime * _gravityData.SpeedToFeetPos);
                 }
                 else
                 {
-                    pos.y = Mathf.MoveTowards(pos.y, hitPoint.y + _groundCheckDist, Time.fixedDeltaTime * _gravityData.SpeedToFeetPos);
+                    pos.y = Mathf.MoveTowards(pos.y, targetY, Time.fixedDeltaTime * _gravityData.SpeedToFeetPos);
                 }
                 transform.position = pos;
                 _startY = transform.position.y;
@@ -127,7 +131,16 @@ namespace KoiAI.CustomPhysics
 
         private bool IsGround(out Vector3 hitPoint)
         {
-            _isGrounded = UnityEngine.Physics.Raycast(_gravityData.FeetPoint.position, Vector3.down, out RaycastHit hit, _groundCheckDist, _gravityData.GroundLayerMask);
+            const float rayOriginOffset = 0.5f;
+            float groundTolerance = _initialVelocity <= 0f ? 0.1f : 0f;
+            Vector3 rayOrigin = _gravityData.FeetPoint.position + Vector3.up * rayOriginOffset;
+            _isGrounded = UnityEngine.Physics.Raycast(
+                rayOrigin,
+                Vector3.down,
+                out RaycastHit hit,
+                _groundCheckDist + rayOriginOffset + groundTolerance,
+                _gravityData.GroundLayerMask,
+                QueryTriggerInteraction.Ignore);
             hitPoint = hit.point;
             return _isGrounded;
         }

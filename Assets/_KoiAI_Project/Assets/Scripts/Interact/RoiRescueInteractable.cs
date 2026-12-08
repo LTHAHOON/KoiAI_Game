@@ -10,6 +10,7 @@ namespace KoiAI.Interact
     using KoiAI.AI;
     using KoiAI.Core;
     using KoiAI.Input;
+    using KoiAI.Nav;
     using KoiAI.Player;
     using KoiAI.Quest;
     using KoiAI.Rendering;
@@ -37,6 +38,8 @@ namespace KoiAI.Interact
         private NavMeshAgent _roiNavAgent;
         [SerializeField]
         private GameObject _roiWeaponObject;
+        [SerializeField]
+        private Collider _roiCollider;
         [SerializeField]
         private Transform _followTarget;
         [SerializeField]
@@ -109,6 +112,11 @@ namespace KoiAI.Interact
             if (_roiWeaponObject)
             {
                 _roiWeaponObject.SetActive(false);
+            }
+
+            if (_roiCollider)
+            {
+                _roiCollider.enabled = false;
             }
         }
 
@@ -239,17 +247,37 @@ namespace KoiAI.Interact
                 _roiWeaponObject.SetActive(true);
             }
 
-            if (_roiNavAgent)
+            if (_roiCollider)
             {
-                _roiNavAgent.enabled = true;
+                _roiCollider.enabled = true;
             }
 
-            if (_roiWeaponAim)
+            bool isPlayerControlled = _roiBrain &&
+                _roiBrain.TryGetComponent(out PlayerController playerController) &&
+                playerController.isActiveAndEnabled;
+
+            if (!isPlayerControlled && _roiNavAgent)
+            {
+                NavigationController navController = null;
+                if (_roiNavAgent.TryGetComponent(out navController) &&
+                    _roiNavAgent.TryGetComponent(out Rigidbody roiRigidbody))
+                {
+                    roiRigidbody.isKinematic = !navController.IsRigidPhysics;
+                }
+
+                _roiNavAgent.enabled = true;
+                if (navController != null)
+                {
+                    navController.EnsureOnNavMesh();
+                }
+            }
+
+            if (!isPlayerControlled && _roiWeaponAim)
             {
                 _roiWeaponAim.enabled = true;
             }
 
-            if (_roiBrain)
+            if (!isPlayerControlled && _roiBrain)
             {
                 _roiBrain.SetCompanionMode(true, followTarget);
                 _roiBrain.enabled = true;

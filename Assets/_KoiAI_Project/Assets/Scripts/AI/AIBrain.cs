@@ -49,6 +49,8 @@ namespace KoiAI.AI
         private Transform _followTarget;
         [SerializeField, Min(1f)]
         private float _followTeleportDistance = 25f;
+        [SerializeField]
+        private AIStatData _companionStatDataOverride;
 
         [SerializeField]
         private bool _useDebugState = true;
@@ -157,7 +159,11 @@ namespace KoiAI.AI
             }
 
             EntityData entityData = GetComponent<EntityIdentity>().EntityData;
-            if(entityData is not AIStatData aiStatData)
+            if (entityData is not AIStatData aiStatData)
+            {
+                aiStatData = _companionStatDataOverride;
+            }
+            if (aiStatData == null)
             {
                 Debug.LogError("Error: EntityData를 AIStatData로 변환할 수 없습니다.");
                 return;
@@ -185,6 +191,7 @@ namespace KoiAI.AI
             };
             _aiStateController = new AIStateController(this, _aiBrainData.AIStateProfile);
             TryGetComponent(out _aiAnimator);
+            _aiAnimator = ResolveAnimator(_aiAnimator);
             TryGetComponent(out _health);
             if (_health)
             {
@@ -192,6 +199,24 @@ namespace KoiAI.AI
                 _health.OnDamaged += OnHealthDamaged;
             }
             _isInitialized = true;
+        }
+
+        private Animator ResolveAnimator(Animator currentAnimator)
+        {
+            if (currentAnimator != null && currentAnimator.runtimeAnimatorController != null)
+            {
+                return currentAnimator;
+            }
+
+            foreach (Animator childAnimator in GetComponentsInChildren<Animator>(true))
+            {
+                if (childAnimator != null && childAnimator.runtimeAnimatorController != null)
+                {
+                    return childAnimator;
+                }
+            }
+
+            return currentAnimator;
         }
         
         private void OnEnable()

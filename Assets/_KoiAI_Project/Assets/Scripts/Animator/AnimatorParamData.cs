@@ -314,7 +314,9 @@ namespace KoiAI.AnimatorSystem
                 case MovementAnimatorType.Bool:
                     if(!IsNone(_moveParam))
                     {
-                        animator.SetBool(MoveParmID, normalizedVelocity.magnitude > 0.0001f);
+                        Vector3 horizontalNormalized = normalizedVelocity;
+                        horizontalNormalized.y = 0f;
+                        animator.SetBool(MoveParmID, horizontalNormalized.magnitude > 0.02f);
                     }
                     break;
                 case MovementAnimatorType.Speed:

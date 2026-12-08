@@ -15,7 +15,7 @@ MonoBehaviour:
   _agentTypeIndex: 2
   _agentPhysicsType: 0
   _moveSpeed: 60
-  _angularSpeed: 150
-  _acceleration: 30
+  _angularSpeed: 720
+  _acceleration: 100
   _stoppingDistance: 0.3
   _avoidancePriority: 50

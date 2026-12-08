@@ -49,6 +49,7 @@ namespace KoiAI.AI
         private GameObject _target;
         private bool _bHasTarget = false;
         private bool _isEntered;
+        private bool _hasCompanionMoveDirection;
 
         public override void InitFeature(AIFeatureValueData aiFeatureValueData = null,
             AIFeatureExtensionData aiFeatureExtensionData = null)
@@ -62,30 +63,72 @@ namespace KoiAI.AI
             _extensionData = extensionData;
             _surfaceAngleFinder = new(_valueData.SurfaceCheckDistance + _extensionData.SurfaceCheckDistanceMod);
 
-            Observable.EveryUpdate(UnityFrameProvider.Update).Where(_ => _isEntered).Subscribe(_ =>
+            Observable.EveryUpdate(UnityFrameProvider.Update).Where(_ => _isEntered && Brain.isActiveAndEnabled).Subscribe(_ =>
             {
-                
+                if (ShouldUseNavMeshAgentRotation() || ShouldUseCompanionRigidbodyRotation() ||
+                    (Brain.IsCompanion && !_bHasTarget && !_hasCompanionMoveDirection))
+                {
+                    return;
+                }
+
                 Quaternion quat = Quaternion.Euler(_targetAngle.x, _targetAngle.y, _targetAngle.z);
                 float speed = _valueData.LookSpeed + _extensionData.LookSpeedMod;
                 Brain.transform.rotation = Quaternion.Slerp(Brain.transform.rotation, quat, Time.deltaTime * speed);   
             }).AddTo(Brain);
+
+            // Apply after physics so interpolated Rigidbody updates do not overwrite the rotation.
+            Observable.EveryUpdate(UnityFrameProvider.PostFixedUpdate)
+                .Where(_ => _isEntered && Brain.isActiveAndEnabled && ShouldUseCompanionRigidbodyRotation() && _hasCompanionMoveDirection)
+                .Subscribe(_ =>
+                {
+                    Rigidbody body = Brain.AgentController.Rigidbody;
+                    Quaternion targetRotation = Quaternion.Euler(_targetAngle.x, _targetAngle.y, _targetAngle.z);
+                    if (Quaternion.Angle(body.rotation, targetRotation) > 0.05f)
+                    {
+                        float speed = _valueData.LookSpeed + _extensionData.LookSpeedMod;
+                        body.rotation = Quaternion.Slerp(body.rotation, targetRotation, Time.fixedDeltaTime * speed);
+                    }
+                }).AddTo(Brain);
+        }
+
+        private bool ShouldUseNavMeshAgentRotation()
+        {
+            return !_bHasTarget && Brain.AgentController != null && Brain.AgentController.UsesAgentRotation;
+        }
+
+        private bool ShouldUseCompanionRigidbodyRotation()
+        {
+            return Brain.IsCompanion && !_bHasTarget && Brain.AgentController != null &&
+                Brain.AgentController.IsRigidPhysics && Brain.AgentController.Rigidbody != null;
         }
 
         public override void EnterFeature()
         {
             _bHasTarget = TryGetTarget(out _target);
+            _hasCompanionMoveDirection = false;
             _isEntered = true;
         }
 
         public override void UpdateFeature()
         {
-            _surfaceAngleFinder.TryGetWorldSurfaceAngle(out _targetAngle, Brain.transform);
+            _surfaceAngleFinder.TryGetWorldSurfaceAngle(out Vector3 surfaceAngle, Brain.transform);
             _bHasTarget = TryGetTarget(out _target);
 
             Vector3 dir;
             if (_bHasTarget)
             {
+                _hasCompanionMoveDirection = false;
                 dir = _target.transform.position - Brain.transform.position;
+            }
+            else if (Brain.IsCompanion)
+            {
+                dir = Brain.AgentController.CurrentMoveVelocity;
+                dir.y = 0f;
+                if (dir.sqrMagnitude <= 0.0001f)
+                {
+                    return;
+                }
+                _hasCompanionMoveDirection = true;
             }
             else if (Brain.TryGetPatrolWaitingDirection(out Vector3 waitingDirection))
             {
@@ -96,6 +139,7 @@ namespace KoiAI.AI
                 dir = Brain.AgentController.CurrentMoveVelocity;
                 if (dir.sqrMagnitude <= 0.0001f)
                 {
+                    _targetAngle = surfaceAngle;
                     return;
                 }
             }
@@ -105,9 +149,11 @@ namespace KoiAI.AI
             }
             else
             {
+                _targetAngle = surfaceAngle;
                 return;
             }
 
+            _targetAngle = surfaceAngle;
             float angle = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             _targetAngle.y = angle;
         }
@@ -116,6 +162,7 @@ namespace KoiAI.AI
         {
             _isEntered = false;
             _bHasTarget = false;
+            _hasCompanionMoveDirection = false;
         }
     }
 }

@@ -98,7 +98,7 @@ namespace KoiAI.AI
         private void Awake()
         {
             _brain = GetComponent<AIBrain>();
-            _animator = GetComponent<Animator>();
+            _animator = ResolveAnimator(GetComponent<Animator>());
             if (!_weapon || !_weaponPivot || !_firePoint)
             {
                 Debug.LogError("AIWeaponAim에는 무기 컨트롤러, 무기 회전축, 발사 위치가 필요합니다.", this);
@@ -133,6 +133,24 @@ namespace KoiAI.AI
             }
 
             _weaponAttachedToHand = _weaponPivot.IsChildOf(_rightArm.Hand) || _weaponPivot.IsChildOf(_leftArm.Hand);
+        }
+
+        private Animator ResolveAnimator(Animator currentAnimator)
+        {
+            if (currentAnimator != null && currentAnimator.runtimeAnimatorController != null)
+            {
+                return currentAnimator;
+            }
+
+            foreach (Animator childAnimator in GetComponentsInChildren<Animator>(true))
+            {
+                if (childAnimator != null && childAnimator.runtimeAnimatorController != null)
+                {
+                    return childAnimator;
+                }
+            }
+
+            return currentAnimator;
         }
 
         private void Update()

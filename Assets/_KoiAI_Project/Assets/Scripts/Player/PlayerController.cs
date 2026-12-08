@@ -70,6 +70,8 @@ namespace KoiAI.Player
         [Header("플레이어 데이터")]
         [SerializeField]
         private PlayerData _playerData;
+        [SerializeField]
+        private bool _useExistingSkinAndAnimator;
         [SerializeField] 
         private PlayableDirector _timeline;
         [SerializeField]
@@ -94,6 +96,7 @@ namespace KoiAI.Player
         private Animator _playerAnimator;
         private EntityIdentity _playerIdentity;
         private WeaponControllerBase _weaponController;
+        private bool _isFeaturesInitialized;
 
         public event Action<WeaponControllerBase> WeaponControllerChanged;
         private void Awake()
@@ -106,6 +109,17 @@ namespace KoiAI.Player
 
         private void Start()
         {
+            EnsureFeaturesInitialized();
+        }
+
+        public void EnsureFeaturesInitialized()
+        {
+            if (_isFeaturesInitialized)
+            {
+                return;
+            }
+
+            _isFeaturesInitialized = true;
             for (int i = 0; i < _playerFeatures.Length; i++)
             {
                 PlayerFeatureProperty featureProperty = _playerFeatures[i].FeatureProperty;
@@ -137,6 +151,21 @@ namespace KoiAI.Player
         private void Init()
         {
             _playerFeatures = GetComponents<PlayerFeature>();
+            _playerAnimator = GetComponent<Animator>();
+            if (_useExistingSkinAndAnimator)
+            {
+                _playerAnimator = ResolveExistingAnimator(_playerAnimator);
+                if (_playerData != null && _playerIdentity.EntityData == null)
+                {
+                    _playerIdentity.SetEntityData(_playerData);
+                }
+                _playerAutoFeatureGenerator.GeneratePlayerFeature();
+                if (_playerCmDataMediator != null)
+                {
+                    _playerCmDataMediator.ConnectHandlesInConnector();
+                }
+                return;
+            }
 
             //스킨 생성
             PlayerSkin playerSkin = _playerData.PlayerSkin;
@@ -152,16 +181,56 @@ namespace KoiAI.Player
             }
             _playerIdentity.SetEntityData(_playerData);
             _playerAutoFeatureGenerator.GeneratePlayerFeature();
-            _playerCmDataMediator.ConnectHandlesInConnector();
+            ApplyCinemachineSettings();
             
             //Animator 초기화
-            _playerAnimator = GetComponent<Animator>();
             AnimatorData animatorData = _playerData.AnimatorData;
             if (animatorData.IsValid())
             {
                 _playerAnimator.runtimeAnimatorController = animatorData.RuntimeAnimController;
                 _playerAnimator.avatar = animatorData.AnimatorAvatar;
             }
+        }
+
+        private Animator ResolveExistingAnimator(Animator currentAnimator)
+        {
+            if (currentAnimator != null && currentAnimator.runtimeAnimatorController != null)
+            {
+                return currentAnimator;
+            }
+
+            foreach (Animator childAnimator in GetComponentsInChildren<Animator>(true))
+            {
+                if (childAnimator != null && childAnimator.runtimeAnimatorController != null)
+                {
+                    return childAnimator;
+                }
+            }
+
+            return currentAnimator;
+        }
+
+        public void ApplyCinemachineSettings()
+        {
+            if (!_playerCmDataMediator || !_playerData)
+            {
+                return;
+            }
+
+            PlayerFeatureData playerFeatureData = _playerData.GetPlayerFeatureData();
+            if (playerFeatureData && playerFeatureData.PlayerCinemachineData != null)
+            {
+                CinemachineData[] cmData = playerFeatureData.PlayerCinemachineData;
+                for (int i = 0; i < cmData.Length; i++)
+                {
+                    if (cmData[i])
+                    {
+                        _playerCmDataMediator.ChangeDataInHandle(gameObject, cmData[i]);
+                    }
+                }
+            }
+
+            _playerCmDataMediator.ConnectHandlesInConnector();
         }
 
         public void InitInEditor()

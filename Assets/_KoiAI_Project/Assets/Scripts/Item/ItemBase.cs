@@ -67,6 +67,14 @@ namespace KoiAI.Item
         private bool _suppressDefaultAmmoCreation;
 
         public bool SuppressDefaultAmmoCreationEnabled => _suppressDefaultAmmoCreation;
+        public bool CanOwnerUseWeapon => ItemOwner != null && ItemOwner.isActiveAndEnabled;
+        public string OwnerDisplayName =>
+            ItemOwner != null && ItemOwner.PlayerData != null && !string.IsNullOrEmpty(ItemOwner.PlayerData.CharacterBaseName)
+                ? ItemOwner.PlayerData.CharacterBaseName
+                : string.Empty;
+
+        public virtual void RefreshWeaponInfoUI() { }
+        public virtual void CancelAimingIfNeeded() { }
 
         public void SuppressDefaultAmmoCreation()
         {

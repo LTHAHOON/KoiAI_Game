@@ -29,8 +29,8 @@ namespace KoiAI.Editor
         private const string Human03StatPath = "Assets/_KoiAI_Project/Assets/ScriptableObject/Enemy/EnemyData/Enemy_Human_03_StatData.asset";
 
         private const string RoiStatPath = "Assets/_KoiAI_Project/Assets/ScriptableObject/AI/Roi_Companion_StatData.asset";
-        private const string RoiStateProfilePath = "Assets/_KoiAI_Project/Assets/ScriptableObject/AI/Roi_Companion_AIStateProfile.asset";
-        private const string RoiBrainDataPath = "Assets/_KoiAI_Project/Assets/ScriptableObject/AI/Roi_Companion_AIBrainData.asset";
+        private const string RoiStateProfilePath = "Assets/_KoiAI_Project/Assets/ScriptableObject/AI/Companion_AIStateProfile.asset";
+        private const string RoiBrainDataPath = "Assets/_KoiAI_Project/Assets/ScriptableObject/AI/Companion_AIBrainData.asset";
         private const string Human01BrainDataPath = "Assets/_KoiAI_Project/Assets/ScriptableObject/AI/Enemy_Human_01_AIBrainData.asset";
         private const string StateProfile01Path = "Assets/_KoiAI_Project/Assets/ScriptableObject/AI/AIStateProfile_01.asset";
         private const string RescueQuestPath = "Assets/_KoiAI_Project/Assets/Scripts/Quest/QuestData_Stage3_RescueRoi.asset";

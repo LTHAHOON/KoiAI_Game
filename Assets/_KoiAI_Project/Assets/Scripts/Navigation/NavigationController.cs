@@ -18,10 +18,12 @@ namespace KoiAI.Nav
         private Rigidbody _rigidBody;
         private bool _hasDestination;
         private Vector3 _currentDestination;
+        private float _nextRepathTime;
 
         private bool _isInitialized;
 
         private bool IsAgentReady => _navMeshAgent && _navMeshAgent.isActiveAndEnabled && _navMeshAgent.isOnNavMesh;
+        public bool UsesAgentRotation => _navMeshAgent != null && _navMeshAgent.enabled && _navMeshAgent.updateRotation;
 
         private void Awake()
         {
@@ -49,7 +51,7 @@ namespace KoiAI.Nav
             }
         }
 
-        private void EnsureInitialized()
+        public void EnsureInitialized()
         {
             if (_isInitialized)
             {
@@ -90,26 +92,43 @@ namespace KoiAI.Nav
             }
         }
 
-        public void MoveToDest(Vector3 destination, float maxMoveSpeed)
+        public void SetAutoBraking(bool autoBraking)
         {
+            EnsureInitialized();
+            if (_navMeshAgent)
+            {
+                _navMeshAgent.autoBraking = autoBraking;
+            }
+        }
+
+        public void MoveToDest(Vector3 destination, float maxMoveSpeed, bool allowPartialPath = false)
+        {
+            EnsureInitialized();
             if (!IsAgentReady)
             {
                 return;
             }
 
-            bool destinationUnchanged =
-                _hasDestination &&
-                (_currentDestination - destination).sqrMagnitude <= 0.0001f;
-            if (destinationUnchanged &&
-                Mathf.Approximately(_maxMoveSpeed, maxMoveSpeed))
+            if (_hasDestination && _navMeshAgent.hasPath)
             {
-                return;
+                float sqrMoved = (_currentDestination - destination).sqrMagnitude;
+                float sqrThreshold = _navMeshAgent.remainingDistance <= 2.5f ? 0.25f : 2.25f;
+                if ((sqrMoved <= sqrThreshold || Time.time < _nextRepathTime) &&
+                    Mathf.Approximately(_maxMoveSpeed, maxMoveSpeed))
+                {
+                    return;
+                }
             }
 
-            if (!TryGetNavMeshPath(out NavMeshPath path, destination))
+            if (!TryGetNavMeshPath(out NavMeshPath path, destination, allowPartialPath))
             {
-                if (!NavMesh.SamplePosition(destination, out NavMeshHit navMeshHit, 10, _navMeshAgent.areaMask)
-                    || !TryGetNavMeshPath(out path, navMeshHit.position))
+                NavMeshQueryFilter filter = new()
+                {
+                    agentTypeID = _navMeshAgent.agentTypeID,
+                    areaMask = _navMeshAgent.areaMask
+                };
+                if (!NavMesh.SamplePosition(destination, out NavMeshHit navMeshHit, 10f, filter)
+                    || !TryGetNavMeshPath(out path, navMeshHit.position, allowPartialPath))
                 {
                     StopMovement_Force();
                     return;
@@ -123,6 +142,7 @@ namespace KoiAI.Nav
             }
             _maxMoveSpeed = maxMoveSpeed;
             _currentDestination = destination;
+            _nextRepathTime = Time.time + 0.15f;
             _navMeshAgent.speed = maxMoveSpeed;
             _hasDestination = true;
         }
@@ -142,6 +162,7 @@ namespace KoiAI.Nav
 
             _maxMoveSpeed = 0f;
             _hasDestination = false;
+            _nextRepathTime = 0f;
         }
 
         public bool IsAgentArrived()
@@ -188,7 +209,7 @@ namespace KoiAI.Nav
             return true;
         }
 
-        private bool TryGetNavMeshPath(out NavMeshPath path, Vector3 destination)
+        private bool TryGetNavMeshPath(out NavMeshPath path, Vector3 destination, bool allowPartialPath = false)
         {
             path = default;
             if (_navMeshPath == null || !IsAgentReady)
@@ -198,16 +219,46 @@ namespace KoiAI.Nav
 
             if (_navMeshAgent.CalculatePath(destination, _navMeshPath))
             {
-                if (_navMeshPath.status == NavMeshPathStatus.PathInvalid || _navMeshPath.status == NavMeshPathStatus.PathPartial)
+                if (_navMeshPath.status == NavMeshPathStatus.PathInvalid)
                 {
                     return false;
                 }
+
+                if (_navMeshPath.status == NavMeshPathStatus.PathPartial &&
+                    (!allowPartialPath || _navMeshPath.corners.Length < 2))
+                {
+                    return false;
+                }
+
                 path = _navMeshPath;
                 return true;
             }
             return false;
         }
 
+        public bool IsRigidPhysics =>
+            _navigationData != null && _navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate;
+
+        public void EnsureOnNavMesh(float sampleRadius = 5f)
+        {
+            EnsureInitialized();
+            if (!_navMeshAgent || !_navMeshAgent.enabled || _navMeshAgent.isOnNavMesh)
+            {
+                return;
+            }
+
+            NavMeshQueryFilter filter = new()
+            {
+                agentTypeID = _navMeshAgent.agentTypeID,
+                areaMask = NavMesh.AllAreas
+            };
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, sampleRadius, filter))
+            {
+                Vector3 warpPosition = hit.position;
+                warpPosition.y += _navMeshAgent.baseOffset;
+                _navMeshAgent.Warp(warpPosition);
+            }
+        }
         public Vector3 CurrentMoveVelocity =>
             _navigationData && _navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate && _rigidBody
                 ? _rigidBody.linearVelocity

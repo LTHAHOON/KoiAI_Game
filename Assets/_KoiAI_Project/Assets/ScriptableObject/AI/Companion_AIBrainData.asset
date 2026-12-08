@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fecce98cbc2371145b0587aabd96d1f4, type: 3}
-  m_Name: Roi_Companion_AIBrainData
+  m_Name: Companion_AIBrainData
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.AI.AIBrainData
   _aiFeatureTransitions:
   - _featureProperty: 4

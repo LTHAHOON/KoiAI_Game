@@ -77,6 +77,11 @@ namespace KoiAI.KoiCamera
             UpdateAimPivot();
         }
 
+        public void SetPlayerTarget(Transform player)
+        {
+            _player = player;
+        }
+
         private void UpdateAimPivot()
         {
             float finalPitch = Mathf.Clamp(_pitch + _currentRecoil.x, _activeMinPitch, _activeMaxPitch);
