@@ -16,23 +16,82 @@ namespace KoiAI.Input
     [RequireComponent(typeof(PlayerInput))]
     public class InputService : MonoBehaviour
     {
+        private static InputService _instance;
         private static PlayerInput _playerInput;
-
         private static PlayerInputAction _playerIA;
+        private static bool _isInInputUpdate;
+        private static bool _hasPendingActionMap;
+        private static InputActionMapContext _pendingActionMap;
+        private static bool _pendingDisableAll;
+
         private void Awake()
         {
+            if (_instance != null && _instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            _instance = this;
             DontDestroyOnLoad(gameObject);
 
             _playerInput = GetComponent<PlayerInput>();
             _playerIA = new();
             _playerInput.actions = _playerIA.asset;
             _playerIA.devices = null;
+
+            InputSystem.onBeforeUpdate += OnBeforeInputUpdate;
+            InputSystem.onAfterUpdate += OnAfterInputUpdate;
+        }
+
+        private void OnDestroy()
+        {
+            if (_instance != this)
+            {
+                return;
+            }
+
+            InputSystem.onBeforeUpdate -= OnBeforeInputUpdate;
+            InputSystem.onAfterUpdate -= OnAfterInputUpdate;
+            _isInInputUpdate = false;
+            _hasPendingActionMap = false;
+            _pendingDisableAll = false;
+
+            _playerIA?.Disable();
+            _playerIA?.Dispose();
+            _playerIA = null;
+            _playerInput = null;
+            _instance = null;
+        }
+
+        private static void OnBeforeInputUpdate()
+        {
+            _isInInputUpdate = true;
+        }
+
+        private static void OnAfterInputUpdate()
+        {
+            _isInInputUpdate = false;
+
+            if (_pendingDisableAll)
+            {
+                _pendingDisableAll = false;
+                _hasPendingActionMap = false;
+                ApplyDisableAllInput();
+                return;
+            }
+
+            if (_hasPendingActionMap)
+            {
+                InputActionMapContext nextMap = _pendingActionMap;
+                _hasPendingActionMap = false;
+                ApplyEnableActionMap(nextMap);
+            }
         }
 
         public static void SwitchCurrentActionMap(InputActionMapContext actionMap)
         {
-            _playerInput.SwitchCurrentActionMap(actionMap.ToString());
-            _playerIA.Global.Enable();
+            SetEnableActionMap(actionMap);
         }
 
         public static void SetEnableActionMap(InputActionMapContext actionMap)
@@ -42,7 +101,25 @@ namespace KoiAI.Input
                 return;
             }
 
-            if (_playerInput != null)
+            if (_isInInputUpdate)
+            {
+                _pendingDisableAll = false;
+                _pendingActionMap = actionMap;
+                _hasPendingActionMap = true;
+                return;
+            }
+
+            ApplyEnableActionMap(actionMap);
+        }
+
+        private static void ApplyEnableActionMap(InputActionMapContext actionMap)
+        {
+            if (_playerIA == null)
+            {
+                return;
+            }
+
+            if (_playerInput != null && !_playerInput.inputIsActive)
             {
                 _playerInput.ActivateInput();
             }
@@ -50,10 +127,6 @@ namespace KoiAI.Input
             switch (actionMap)
             {
                 case InputActionMapContext.Global:
-                    if (_playerInput != null)
-                    {
-                        _playerInput.SwitchCurrentActionMap(actionMap.ToString());
-                    }
                     _playerIA.Player.Disable();
                     _playerIA.Lobby.Disable();
                     _playerIA.Monitor.Disable();
@@ -88,8 +161,20 @@ namespace KoiAI.Input
 
         public static void DisableAllInput()
         {
+            if (_isInInputUpdate)
+            {
+                _hasPendingActionMap = false;
+                _pendingDisableAll = true;
+                return;
+            }
+
+            ApplyDisableAllInput();
+        }
+
+        private static void ApplyDisableAllInput()
+        {
             _playerIA?.Disable();
-            if (_playerInput != null)
+            if (_playerInput != null && _playerInput.inputIsActive)
             {
                 _playerInput.DeactivateInput();
             }

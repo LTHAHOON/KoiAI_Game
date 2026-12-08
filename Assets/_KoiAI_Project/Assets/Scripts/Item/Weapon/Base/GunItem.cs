@@ -54,6 +54,10 @@ namespace KoiAI.Item
                 _gunControl.EndAiming();
             }
             DisConnectPlayerIA();
+            if (ItemOwner && _gunControl && ItemOwner.CurrentWeaponController == _gunControl)
+            {
+                ItemOwner.UnregisterWeaponController(_gunControl);
+            }
             if (wasAiming && _rotationFeature)
             {
                 _rotationFeature.ConnectPlayerIA();
@@ -83,7 +87,10 @@ namespace KoiAI.Item
                 _gunControl = GetComponent<GunController>();
             }
             _gunData = _gunControl.GunData;
-            _equipmentFeature = (PlayerEquipment)ItemOwner.GetPlayerFeatureWithProperty(PlayerFeature.PlayerFeatureProperty.Equipment);
+            if (!_equipmentFeature && ItemOwner)
+            {
+                _equipmentFeature = (PlayerEquipment)ItemOwner.GetPlayerFeatureWithProperty(PlayerFeature.PlayerFeatureProperty.Equipment);
+            }
             _gunControl.OnReloadStateChanged -= OnReloadAmmoChanged;
             _gunControl.OnReloadStateChanged += OnReloadAmmoChanged;
             if (curSlotType == ItemSlotType.Equipped)
@@ -99,10 +106,14 @@ namespace KoiAI.Item
                 _gunControl.Init(this);
                 _isControllerInitialized = true;
             }
-            _rotationFeature = ItemOwner.GetComponent<PlayerRotation>();
-            ItemOwner.RegisterWeaponController(_gunControl);
-            if (IsEquipped)
+            else
             {
+                _gunControl.UpdateOwnerIdentity(this);
+            }
+            _rotationFeature = ItemOwner ? ItemOwner.GetComponent<PlayerRotation>() : null;
+            if (IsEquipped && ItemOwner)
+            {
+                ItemOwner.RegisterWeaponController(_gunControl);
                 ConnectPlayerIA();
                 RefreshWeaponInfoUI();
             }
@@ -116,7 +127,6 @@ namespace KoiAI.Item
             }
             if (!CanOwnerUseWeapon)
             {
-                _equipmentFeature.SetOtherCharacterWeaponInfo(OwnerDisplayName);
                 return;
             }
             _equipmentFeature.SetWeaponInfo(_gunControl.CurBallCount, _gunControl.RemainingBallCount);

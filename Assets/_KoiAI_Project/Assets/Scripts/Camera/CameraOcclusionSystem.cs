@@ -71,6 +71,15 @@ namespace KoiAI.KoiCamera
 
         private void DetectObjects()
         {
+            if (!_camera)
+            {
+                _camera = Camera.main;
+                if (!_camera)
+                {
+                    return;
+                }
+            }
+
             _detectedObjects.Clear();
 
             Vector3 cameraPosition = _camera.transform.position;

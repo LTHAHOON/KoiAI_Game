@@ -8,6 +8,7 @@ using Cysharp.Threading.Tasks;
 
 namespace KoiAI.UI
 {
+    using KoiAI.Core;
     using KoiAI.Input;
     using KoiAI.Item;
     using KoiAI.Player;
@@ -287,6 +288,9 @@ namespace KoiAI.UI
             {
                 return;
             }
+
+            EntityIdentity playerIdentity = _playerEquipment.GetComponentInParent<EntityIdentity>();
+            GameplayEvents.OnCollected?.Invoke(new ObjectiveProgressEventData(playerIdentity, selectedItem.ItemData, 1));
 
             _onItemTaken?.Invoke(selectedItem.ItemData);
 

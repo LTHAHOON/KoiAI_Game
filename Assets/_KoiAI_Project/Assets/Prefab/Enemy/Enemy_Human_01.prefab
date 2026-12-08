@@ -2768,7 +2768,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1
+  m_Radius: 1.35
   m_Height: 8
   m_Direction: 1
   m_Center: {x: 0, y: 4, z: 0}
@@ -2923,6 +2923,10 @@ MonoBehaviour:
   _ignoreYAxisForAggroShare: 1
   _loseTargetSightDelay: 2
   _sharedAggroCooldownAfterLost: 3
+  _isCompanion: 0
+  _followTarget: {fileID: 0}
+  _followTeleportDistance: 25
+  _companionStatDataOverride: {fileID: 0}
   _useDebugState: 1
   _agentController: {fileID: 7183325032079967066}
   _aiBrainData: {fileID: 11400000, guid: 7808927c83c9d9b4a9062573a130291c, type: 2}
@@ -3003,6 +3007,7 @@ MonoBehaviour:
     _dropRadius: 5
     _dropJumpPower: 3
     _dropJumpDuration: 0.7
+    _additionalGroundClearance: 0
     _useAutoDropOrgin: 1
     _dropOrigin: {x: 0, y: 0, z: 0}
     _useDropOriginOffset: 1

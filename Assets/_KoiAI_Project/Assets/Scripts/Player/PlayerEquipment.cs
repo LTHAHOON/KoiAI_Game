@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace KoiAI.Player
 {
@@ -73,6 +74,15 @@ namespace KoiAI.Player
         private readonly StringBuilder _sb = new();
         private ItemBase _dropHoldItem;
         private bool _isDropHolding;
+        private Slot _companionWeaponSlot;
+        private Slot _koiSelectedWeaponSlot;
+        private Slot _roiSelectedWeaponSlot;
+        private PlayerController _activePlayer;
+        private PlayerController _roiPlayer;
+        private Transform _roiWeaponAttachPoint;
+
+        private PlayerController ActivePlayer => _activePlayer ? _activePlayer : Owner;
+        private PlayerController CompanionPlayer => ActivePlayer == Owner ? _roiPlayer : Owner;
         public override PlayerFeatureProperty FeatureProperty => PlayerFeatureProperty.Equipment;
         public override void InitAutoInEnditor()
         {
@@ -148,8 +158,20 @@ namespace KoiAI.Player
 
         public override void UpdateFeature() { }
 
+        private void Update()
+        {
+            if (_companionWeaponSlot && _companionWeaponSlot.IsSelected() &&
+                _companionWeaponSlot.WeaponOwner == _activePlayer &&
+                _companionWeaponSlot.ExternalWeapon is GunController gun && gun.IsFireLoading())
+            {
+                RefreshExternalGunInfo(gun);
+            }
+        }
+
         private void OnDestroy()
         {
+            if (_companionWeaponSlot && _companionWeaponSlot.ExternalWeapon)
+                _companionWeaponSlot.ExternalWeapon.OnReloadStateChanged -= OnCompanionReloadStateChanged;
             if (InputService.PlayerIA == null)
             {
                 return;
@@ -158,10 +180,19 @@ namespace KoiAI.Player
             InputService.PlayerIA.Player.DropItem.started -= OnDropItem;
             InputService.PlayerIA.Player.DropItem.performed -= OnDropItem;
             InputService.PlayerIA.Player.DropItem.canceled -= OnDropItem;
+            InputService.PlayerIA.Player.SelectItem_Equip.performed -= OnSelectEquipItem;
+            InputService.PlayerIA.Player.SelectItem_NotEquip.performed -= OnSelectNotEquipItem;
+            InputService.PlayerIA.Player.UseItem.performed -= OnUseItem;
         }
 
         private void OnDropItem(InputAction.CallbackContext context)
         {
+            if (!ActivePlayer || !ActivePlayer.isActiveAndEnabled)
+            {
+                _dropHoldItem = null;
+                _isDropHolding = false;
+                return;
+            }
             if (context.started)
             {
                 _dropHoldItem = GetSelectedItem();
@@ -207,10 +238,11 @@ namespace KoiAI.Player
             ItemData itemData = selectedItem.GetItemData();
             float dropScale = _valueData != null ? _valueData.ItemDropScale : 1f;
             ItemPickUpSize ownerSize = _valueData != null ? _valueData.ItemPickUpSize : ItemPickUpSize.None;
-            if (!_itemPropDropper.TryDropItemProp(
+            PlayerController activePlayer = ActivePlayer;
+            if (!activePlayer || !_itemPropDropper.TryDropItemProp(
                 itemData,
-                Owner.transform.position,
-                Owner.transform.forward,
+                activePlayer.transform.position,
+                activePlayer.transform.forward,
                 dropScale,
                 ownerSize,
                 IsAmmoWeapon(itemData)))
@@ -220,13 +252,14 @@ namespace KoiAI.Player
 
             TryDropRemainingAmmo(selectedItem, dropScale, ownerSize);
 
-            if (selectedItem is WeaponBase && selectedItem.TryGetComponent(out WeaponControllerBase weaponController) && Owner.CurrentWeaponController == weaponController)
+            if (selectedItem is WeaponBase && selectedItem.TryGetComponent(out WeaponControllerBase weaponController) && activePlayer.CurrentWeaponController == weaponController)
             {
-                Owner.UnregisterWeaponController(weaponController);
+                activePlayer.UnregisterWeaponController(weaponController);
                 SetWeaponInfo(0, 0);
             }
 
             RemoveItemInSlot(selectedItem);
+            RefreshCompanionWeaponTexts();
         }
 
         private static bool IsAmmoWeapon(ItemData itemData)
@@ -442,6 +475,7 @@ namespace KoiAI.Player
                             weapon.SuppressDefaultAmmoCreation();
                         }
                     }
+                    RefreshCompanionWeaponTexts();
                     return true;
                 }
             }
@@ -468,6 +502,8 @@ namespace KoiAI.Player
 
         private void OnUseItem(InputAction.CallbackContext context)
         {
+            if (!ActivePlayer || !ActivePlayer.isActiveAndEnabled)
+                return;
             if (context.performed)
             {
                 Slot selectedSlot = GetSelectedSlot(ItemSlotType.NotEquipped);
@@ -476,11 +512,12 @@ namespace KoiAI.Player
                 ItemBase item = selectedSlot.GetItem();
                 if (item != null)
                 {
-                    if (item is WeaponBase weapon && !weapon.CanOwnerUseWeapon)
+                    if (item is WeaponBase weapon)
                     {
-                        return;
+                        AttachWeaponToPlayer(weapon, ActivePlayer);
                     }
                     item.UseItem();
+                    RefreshCompanionWeaponTexts();
                 }
             }
         }
@@ -516,6 +553,8 @@ namespace KoiAI.Player
         private int _maxSelectNotEquipIndex = 0;
         private void OnSelectNotEquipItem(InputAction.CallbackContext context)
         {
+            if (!ActivePlayer || !ActivePlayer.isActiveAndEnabled)
+                return;
             if (context.performed)
             {
                 float value = context.ReadValue<float>();
@@ -537,36 +576,215 @@ namespace KoiAI.Player
         {
             if (context.performed)
             {
-                float value = context.ReadValue<float>();
-                int curSelectedIndex = Mathf.RoundToInt(value - 1);
-                if (curSelectedIndex < 0)
-                    return;
-                int prevSelectedIndex = _inventorySystem.FindSelectedIndex(ItemSlotType.Equipped);
-                _inventorySystem.DeSelectItemSlot(ItemSlotType.Equipped, prevSelectedIndex);
-                _inventorySystem.SelectItemSlot(ItemSlotType.Equipped, curSelectedIndex);
+                TrySelectEquipSlot(Mathf.RoundToInt(context.ReadValue<float>() - 1));
+            }
+        }
 
-                _inventorySystem.TryGetInventorySlot(ItemSlotType.Equipped, out var inventorySlot);
-                Slot slot = _inventorySystem.FindSlotWithIndex(inventorySlot, curSelectedIndex);
-                if (!slot)
+        private bool TrySelectEquipSlot(int index)
+        {
+            PlayerController activePlayer = ActivePlayer;
+            if (!activePlayer || !activePlayer.isActiveAndEnabled || index < 0 ||
+                !_inventorySystem.TryGetInventorySlot(ItemSlotType.Equipped, out var inventorySlot))
+                return false;
+
+            Slot slot = _inventorySystem.FindSlotWithIndex(inventorySlot, index);
+            if (!slot || !slot.gameObject.activeInHierarchy)
+                return false;
+
+            Slot companionSlot = GetCharacterWeaponSlot(CompanionPlayer);
+            if (companionSlot == slot)
+                return false;
+
+            int previousIndex = _inventorySystem.FindSelectedIndex(ItemSlotType.Equipped);
+            Slot previousSlot = _inventorySystem.FindSlotWithIndex(inventorySlot, previousIndex);
+            if (previousSlot == _companionWeaponSlot && previousSlot.ExternalWeapon &&
+                activePlayer.CurrentWeaponController == previousSlot.ExternalWeapon)
+            {
+                activePlayer.UnregisterWeaponController(previousSlot.ExternalWeapon);
+            }
+            _inventorySystem.DeSelectItemSlot(ItemSlotType.Equipped, previousIndex);
+
+            if (slot.GetItem() is WeaponBase selectedWeapon)
+                AttachWeaponToPlayer(selectedWeapon, activePlayer);
+
+            _inventorySystem.SelectItemSlot(ItemSlotType.Equipped, index);
+            SetCharacterWeaponSlot(activePlayer, slot);
+            if (slot == _companionWeaponSlot && slot.ExternalWeapon)
+                activePlayer.RegisterWeaponController(slot.ExternalWeapon);
+
+            if (slot.IsEmpty())
+            {
+                if (activePlayer.CurrentWeaponController)
+                    activePlayer.UnregisterWeaponController(activePlayer.CurrentWeaponController);
+                SetWeaponInfo(0, 0);
+            }
+            else
+            {
+                RefreshSelectedEquippedWeaponInfo();
+            }
+            RefreshCompanionWeaponTexts();
+            return true;
+        }
+
+        public bool RegisterCompanionWeapon(PlayerController companion, WeaponControllerBase weapon, Transform attachPoint = null)
+        {
+            if (_companionWeaponSlot)
+                return true;
+            if (!companion || !_inventorySystem ||
+                !_inventorySystem.TryGetInventorySlot(ItemSlotType.Equipped, out var inventorySlot))
+            {
+                Debug.LogError("동료 무기 슬롯에 필요한 캐릭터 또는 인벤토리 참조가 없습니다.", this);
+                return false;
+            }
+            _roiPlayer = companion;
+            _roiWeaponAttachPoint = attachPoint ? attachPoint : (weapon ? weapon.transform.parent : null);
+            _companionWeaponSlot = inventorySlot.AddExternalWeaponSlot(companion, weapon);
+            _roiSelectedWeaponSlot ??= _companionWeaponSlot;
+            _companionWeaponSlot.gameObject.SetActive(ActivePlayer == _roiPlayer);
+            RebuildEquippedLayout(inventorySlot);
+            if (weapon)
+            {
+                weapon.OnReloadStateChanged += OnCompanionReloadStateChanged;
+            }
+            RefreshCompanionWeaponTexts();
+            return true;
+        }
+
+        private void OnCompanionReloadStateChanged(bool isReloading)
+        {
+            if (_companionWeaponSlot && _companionWeaponSlot.IsSelected() &&
+                _companionWeaponSlot.WeaponOwner == _activePlayer &&
+                _companionWeaponSlot.ExternalWeapon is GunController gun)
+            {
+                RefreshExternalGunInfo(gun);
+            }
+        }
+
+        private void RefreshExternalGunInfo(GunController gun)
+        {
+            if (gun.IsFireLoading())
+                SetWeaponInfo(gun.CurBallLoadCount, gun.RemainingBallLoadCount);
+            else
+                SetWeaponInfo(gun.CurBallCount, gun.RemainingBallCount);
+        }
+
+        public void SetActiveCharacter(PlayerController activePlayer)
+        {
+            if (!activePlayer || !_inventorySystem ||
+                !_inventorySystem.TryGetInventorySlot(ItemSlotType.Equipped, out var inventorySlot))
+            {
+                Debug.LogError("활성 캐릭터 또는 무기 인벤토리 참조가 없습니다.", this);
+                return;
+            }
+
+            PlayerController previousPlayer = ActivePlayer;
+            Slot previous = inventorySlot.SelectedSlot;
+            if (previous && previous.IsSelected())
+            {
+                SetCharacterWeaponSlot(previousPlayer, previous);
+                if (previous.GetItem() is WeaponBase previousWeapon && previousPlayer != activePlayer)
+                    previousWeapon.CancelAimingIfNeeded();
+                previous.DeSelectKeepingItemActive();
+            }
+
+            _activePlayer = activePlayer;
+            if (_companionWeaponSlot)
+                _companionWeaponSlot.gameObject.SetActive(activePlayer != Owner);
+            RebuildEquippedLayout(inventorySlot);
+
+            Slot target = GetCharacterWeaponSlot(activePlayer);
+            if (!target)
+            {
+                target = activePlayer == Owner
+                    ? (inventorySlot.SlotList != null && inventorySlot.SlotList.Count > 0 ? inventorySlot.SlotList[0] : null)
+                    : _companionWeaponSlot;
+            }
+
+            if (target)
+            {
+                if (target.GetItem() is WeaponBase targetWeapon)
+                    AttachWeaponToPlayer(targetWeapon, activePlayer);
+                inventorySlot.SelectSlot(target);
+                SetCharacterWeaponSlot(activePlayer, target);
+                if (target == _companionWeaponSlot)
                 {
-                    return;
-                }
-                if (slot.IsEmpty())
-                {
-                    SetWeaponInfo(0, 0);
-                }
-                else if (slot.GetItem() is WeaponBase weapon)
-                {
-                    if (!weapon.CanOwnerUseWeapon)
-                    {
-                        SetOtherCharacterWeaponInfo(weapon.OwnerDisplayName);
-                    }
-                    else
-                    {
-                        weapon.RefreshWeaponInfoUI();
-                    }
+                    if (target.ExternalWeapon)
+                        activePlayer.RegisterWeaponController(target.ExternalWeapon);
+                    else if (activePlayer.CurrentWeaponController)
+                        activePlayer.UnregisterWeaponController(activePlayer.CurrentWeaponController);
                 }
             }
+            else
+            {
+                SetWeaponInfo(0, 0);
+            }
+            RefreshSelectedEquippedWeaponInfo();
+            RefreshCompanionWeaponTexts();
+        }
+
+        private Slot GetCharacterWeaponSlot(PlayerController player)
+        {
+            if (!player)
+                return null;
+            if (player == Owner)
+            {
+                if (!_koiSelectedWeaponSlot && _inventorySystem &&
+                    _inventorySystem.TryGetInventorySlot(ItemSlotType.Equipped, out var inventorySlot))
+                {
+                    _koiSelectedWeaponSlot = inventorySlot.SelectedSlot;
+                }
+                return _koiSelectedWeaponSlot;
+            }
+            if (player == _roiPlayer)
+                return _roiSelectedWeaponSlot;
+            return null;
+        }
+
+        private void SetCharacterWeaponSlot(PlayerController player, Slot slot)
+        {
+            if (player == Owner)
+                _koiSelectedWeaponSlot = slot;
+            else if (player == _roiPlayer)
+                _roiSelectedWeaponSlot = slot;
+        }
+
+        private void AttachWeaponToPlayer(WeaponBase weapon, PlayerController targetPlayer)
+        {
+            if (!weapon || !targetPlayer)
+                return;
+
+            Transform targetParent = targetPlayer == Owner
+                ? GetItemParent(ItemCategory.Weapon)
+                : _roiWeaponAttachPoint;
+
+            if (targetParent && weapon.transform.parent != targetParent)
+            {
+                weapon.transform.SetParent(targetParent, false);
+                weapon.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            }
+
+            if (weapon.ItemOwner != targetPlayer)
+                weapon.SetItemOwner(targetPlayer);
+        }
+
+        private static void RebuildEquippedLayout(InventorySystem.InventorySlot inventorySlot)
+        {
+            if (inventorySlot?.SlotParent is RectTransform slotParentRect)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(slotParentRect);
+            }
+        }
+
+        private void RefreshCompanionWeaponTexts()
+        {
+            if (!_inventorySystem || !_inventorySystem.TryGetInventorySlot(ItemSlotType.Equipped, out var inventorySlot) ||
+                inventorySlot.SlotList == null)
+                return;
+
+            PlayerController companion = CompanionPlayer;
+            Slot companionSlot = GetCharacterWeaponSlot(companion);
+            foreach (Slot slot in inventorySlot.SlotList)
+                slot.RefreshCompanionWeaponText(companion, companionSlot);
         }
 
         public void PushItemInSlot(ItemBase item, ItemSlotType slotTypeToPush)
@@ -577,6 +795,7 @@ namespace KoiAI.Player
                 return;
             }
             _inventorySystem.PushItem(curSlot, slotTypeToPush);
+            RefreshCompanionWeaponTexts();
         }
 
         public void CreateAndPushItemInSlot(ItemSlotType slotTypeToPush, ItemData itemData)
@@ -648,12 +867,15 @@ namespace KoiAI.Player
                 if (!weapon.CanOwnerUseWeapon)
                 {
                     weapon.CancelAimingIfNeeded();
-                    SetOtherCharacterWeaponInfo(weapon.OwnerDisplayName);
                 }
                 else
                 {
                     weapon.RefreshWeaponInfoUI();
                 }
+            }
+            else if (slot.ExternalWeapon is GunController gun)
+            {
+                RefreshExternalGunInfo(gun);
             }
         }
 

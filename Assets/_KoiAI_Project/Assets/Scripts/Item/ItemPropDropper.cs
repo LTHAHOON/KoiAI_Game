@@ -29,6 +29,8 @@ namespace KoiAI.Item
         private float _dropJumpPower = 3f;
         [SerializeField]
         private float _dropJumpDuration = 0.7f;
+        [SerializeField, Min(0f)]
+        private float _additionalGroundClearance;
         [SerializeField]
         private bool _useAutoDropOrgin = true;
         [AllowNesting]
@@ -94,8 +96,9 @@ namespace KoiAI.Item
                     continue;
                 }
 
-                Vector3 targetPos = GetDropTargetPosition(origin, 0.15f);
-                newDropItemProp.transform.DOJump(targetPos, _dropJumpPower, 1, _dropJumpDuration);
+                Vector3 targetPos = GetDropTargetPosition(origin, PrepareDropGroundOffset(newDropItemProp, 0.15f));
+                newDropItemProp.transform.DOJump(targetPos, _dropJumpPower, 1, _dropJumpDuration)
+                    .SetLink(newDropItemProp.gameObject);
             }
         }
 
@@ -126,9 +129,30 @@ namespace KoiAI.Item
                 newDropItemProp.InitializeRuntime(itemData, ownerSize);
                 newDropItemProp.transform.localScale = Vector3.one * dropScale;
 
-                Vector3 targetPos = GetDropTargetPosition(origin, 0.15f * dropScale);
-                newDropItemProp.transform.DOJump(targetPos, _dropJumpPower, 1, _dropJumpDuration);
+                Vector3 targetPos = GetDropTargetPosition(origin, PrepareDropGroundOffset(newDropItemProp, 0.15f * dropScale));
+                newDropItemProp.transform.DOJump(targetPos, _dropJumpPower, 1, _dropJumpDuration)
+                    .SetLink(newDropItemProp.gameObject);
             }
+        }
+
+        private float PrepareDropGroundOffset(ItemProp itemProp, float minimumOffset)
+        {
+            if (!itemProp.TryGetComponent(out Renderer itemRenderer))
+            {
+                Debug.LogError($"Item prop '{itemProp.name}' is missing its renderer.", itemProp);
+                return minimumOffset;
+            }
+
+            if (itemProp.TryGetComponent(out BoxCollider pickupCollider) && pickupCollider.isTrigger &&
+                itemProp.TryGetComponent(out MeshFilter meshFilter) && meshFilter.sharedMesh)
+            {
+                Vector3 center = pickupCollider.center;
+                center.y = Mathf.Max(center.y, meshFilter.sharedMesh.bounds.min.y + pickupCollider.size.y * 0.5f);
+                pickupCollider.center = center;
+            }
+
+            float meshOffset = itemProp.transform.position.y - itemRenderer.bounds.min.y;
+            return Mathf.Max(minimumOffset, meshOffset + 0.02f) + _additionalGroundClearance;
         }
 
         private Vector3 GetDropTargetPosition(Vector3 origin, float groundOffset)
@@ -209,14 +233,6 @@ namespace KoiAI.Item
             }
 
             Vector3 spawnPosition = origin + flatForward * 1.25f + Vector3.up * 0.75f;
-            Vector3 rayOrigin = origin + Vector3.up * 1f;
-            Vector3 targetPosition = origin - Vector3.up * 0.6f;
-            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 50f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                targetPosition = hit.point + Vector3.up * (0.15f * dropScale);
-            }
-
             ItemProp droppedItem = UnityEngine.Object.Instantiate(_runtimeItemPropPrefab, spawnPosition, Quaternion.identity);
             if (!droppedItem)
             {
@@ -229,7 +245,16 @@ namespace KoiAI.Item
                 suppressDefaultAmmoCreation);
             droppedItem.transform.localScale = Vector3.one * dropScale;
             droppedItem.BeginPickupGrace(0.75f);
-            droppedItem.transform.DOJump(targetPosition, _dropJumpPower, 1, _dropJumpDuration);
+            float groundOffset = PrepareDropGroundOffset(droppedItem, 0.15f * dropScale);
+            Vector3 rayOrigin = origin + Vector3.up * 1f;
+            Vector3 targetPosition = origin - Vector3.up * 0.6f;
+            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 50f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                targetPosition = hit.point + Vector3.up * groundOffset;
+            }
+            droppedItem.transform.DOJump(targetPosition, _dropJumpPower, 1, _dropJumpDuration)
+                .SetLink(droppedItem.gameObject);
             return true;
         }
     }

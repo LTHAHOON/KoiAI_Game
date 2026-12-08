@@ -114,9 +114,34 @@ namespace KoiAI.Player
         private CancellationTokenSource _jumpLaunchCts;
         private bool _isJumpPending;
         private bool _isJumping;
+        private int _runningJumpLayer = -1;
+        private int _runningJumpState;
+        private bool _stopImmediatelyOnRelease;
         public override PlayerFeatureProperty FeatureProperty => PlayerFeatureProperty.Movement;
+        public float MoveSpeed => _valueData.MoveSpeed + _extensionValueData.MoveSpeedMod;
         public bool IsAirborne => _isJumping || (_gravityControl != null && !_gravityControl.IsGrounded);
         public bool ShouldLockInAir => IsAirborne && _extensionValueData != null && _extensionValueData.LockDirectionAndRotationInAir;
+
+        public void SetImmediateStopOnRelease(bool isEnabled)
+        {
+            _stopImmediatelyOnRelease = isEnabled;
+        }
+
+        public void ConfigureRunningJump(string layerName, string stateName)
+        {
+            Animator animator = Owner != null ? Owner.PlayerAnimator : null;
+            int layer = animator != null ? animator.GetLayerIndex(layerName) : -1;
+            int state = UnityEngine.Animator.StringToHash($"{layerName}.{stateName}");
+            if (layer < 0 || !animator.HasState(layer, state))
+            {
+                Debug.LogError($"Running jump animation state '{layerName}.{stateName}' is missing.", this);
+                _runningJumpLayer = -1;
+                return;
+            }
+
+            _runningJumpLayer = layer;
+            _runningJumpState = state;
+        }
 
         public override void InitAutoInEnditor()
         {
@@ -245,6 +270,10 @@ namespace KoiAI.Player
             if (!ShouldLockInAir && _isMoveStop)
             {
                 _translation = Vector3.zero;
+                if (_stopImmediatelyOnRelease && !_rigidBody.isKinematic)
+                {
+                    _rigidBody.linearVelocity = new Vector3(0f, _rigidBody.linearVelocity.y, 0f);
+                }
                 Vector3 horizontalVelocity = _rigidBody.linearVelocity;
                 horizontalVelocity.y = 0f;
                 float sqrHorizontalSpeed = horizontalVelocity.sqrMagnitude;
@@ -369,13 +398,22 @@ namespace KoiAI.Player
                         && Owner.PlayerAnimator != null
                         && Owner.PlayerAnimatorData.IsValid()
                         && _animParamData.JumpParmID != -1;
+                    bool useRunningJump = hasJumpAnimation && _runningJumpLayer >= 0 && _moveDir.sqrMagnitude > 0f;
                     if (hasJumpAnimation)
                     {
                         Owner.PlayerAnimator.ResetTrigger(_animParamData.JumpParmID);
-                        Owner.PlayerAnimator.SetTrigger(_animParamData.JumpParmID);
+                        if (useRunningJump)
+                        {
+                            Owner.PlayerAnimator.CrossFadeInFixedTime(
+                                _runningJumpState, 0.1f, _runningJumpLayer, _extensionValueData.JumpLaunchDelay);
+                        }
+                        else
+                        {
+                            Owner.PlayerAnimator.SetTrigger(_animParamData.JumpParmID);
+                        }
                     }
 
-                    float launchDelay = hasJumpAnimation ? _extensionValueData.JumpLaunchDelay : 0f;
+                    float launchDelay = hasJumpAnimation && !useRunningJump ? _extensionValueData.JumpLaunchDelay : 0f;
                     if (launchDelay > 0f)
                     {
                         LaunchJumpAfterDelayAsync(launchDelay).Forget();

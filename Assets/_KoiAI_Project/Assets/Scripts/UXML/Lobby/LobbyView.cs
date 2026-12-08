@@ -8,6 +8,7 @@ namespace KoiAI.UI
     {
         private Button _playButton;
         private Button _characterSettingButton;
+        private Button _controlsOpenButton;
         private List<Button> _settingOpenButtons;
 
         public LobbyView(VisualElement root, LobbyViewInfo info) : base(root, info) { }
@@ -16,6 +17,8 @@ namespace KoiAI.UI
         {
             _playButton = root.Q<Button>(info.PlayBtnName);
             _characterSettingButton = root.Q<Button>(info.CharSettingOpenBtn);
+            string controlsBtnName = !string.IsNullOrEmpty(info.ControlsOpenBtnName) ? info.ControlsOpenBtnName : "controlsOpenBtn";
+            _controlsOpenButton = root.Q<Button>(controlsBtnName);
             _settingOpenButtons = !string.IsNullOrEmpty(info.SettingOpenBtnName)
                 ? root.Query<Button>(info.SettingOpenBtnName).ToList()
                 : new List<Button>();
@@ -23,6 +26,7 @@ namespace KoiAI.UI
 
         public Button PlayButton => _playButton;
         public Button CharacterSettingButton => _characterSettingButton;
+        public Button ControlsOpenButton => _controlsOpenButton;
         public IReadOnlyList<Button> SettingOpenButtons => _settingOpenButtons;
     }
 }

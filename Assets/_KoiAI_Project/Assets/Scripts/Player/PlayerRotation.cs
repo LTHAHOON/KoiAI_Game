@@ -1,5 +1,6 @@
 using KoiAI.Input;
 using KoiAI.Utilities;
+using KoiAI.CustomPhysics;
 using NaughtyAttributes;
 using System;
 using UnityEngine;
@@ -52,6 +53,7 @@ namespace KoiAI.Player
         public override PlayerFeatureProperty FeatureProperty => PlayerFeatureProperty.Rotation;
         private SurfaceAngleFinder _surfaceAngleFinder;
         private PlayerMovement _playerMovement;
+        private GravityControl _gravityControl;
         private UnityEngine.Camera _camera;
         private Vector2 _input = Vector2.zero;
         private Vector3 _targetAngle = Vector3.zero;
@@ -70,6 +72,7 @@ namespace KoiAI.Player
             _camera = UnityEngine.Camera.main;
             _surfaceAngleFinder = new(_valueData.SurfaceCheckDistance + _extensionValueData.SurfaceCheckDistanceMod);
             TryGetComponent(out _playerMovement);
+            TryGetComponent(out _gravityControl);
             InputService.PlayerIA.Player.Move.started += OnRotation;
             InputService.PlayerIA.Player.Move.performed += OnRotation;
             InputService.PlayerIA.Player.Move.canceled += OnRotation;
@@ -93,7 +96,15 @@ namespace KoiAI.Player
                 return;
             }
 
-            _surfaceAngleFinder.TryGetLocalSurfaceAngle(out _targetAngle, transform, _extensionValueData.SurfaceLayerMask);
+            if (_gravityControl != null && _gravityControl.TryGetGroundNormal(out Vector3 normal, _extensionValueData.SurfaceLayerMask))
+            {
+                Vector3 localNormal = transform.InverseTransformDirection(normal);
+                _targetAngle = Quaternion.FromToRotation(Vector3.up, localNormal).eulerAngles;
+            }
+            else
+            {
+                _surfaceAngleFinder.TryGetLocalSurfaceAngle(out _targetAngle, transform, _extensionValueData.SurfaceLayerMask);
+            }
             _targetAngle.y = GetAngleWithAtan(_input);
         }
 

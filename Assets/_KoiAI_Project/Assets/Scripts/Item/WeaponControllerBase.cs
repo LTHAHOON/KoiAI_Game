@@ -59,6 +59,11 @@ namespace KoiAI.Item
         /// </summary>
         public abstract void Init(WeaponBase wepaonItem);
 
+        public void UpdateOwnerIdentity(WeaponBase weaponItem)
+        {
+            ResolveOwnerIdentity(weaponItem);
+        }
+
         protected void ResolveOwnerIdentity(WeaponBase weaponItem)
         {
             if (weaponItem && weaponItem.ItemOwner)

@@ -13,17 +13,14 @@ MonoBehaviour:
   m_Name: QuestData_Stage3_RescueRoi
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Quest.QuestData
   _questID: 90003
-  _questTitle: "3 \uC2A4\uD14C\uC774\uC9C0 - Roi \uAD6C\uCD9C"
+  _questTitle: "3 \uC2A4\uD14C\uC774\uC9C0 - \uB85C\uBD07\uB3C4 \uAC10\uC815\uC774
+    \uC788\uC5B4!"
   _questObjectiveData:
   - _objectiveType: 0
-    _description: "Roi \uADFC\uCC98 \uC801 \uBAA8\uB450 \uC8FD\uC774\uAE30 (Human
-      02)"
+    _description: "\uD574\uB2F9 \uC2A4\uD14C\uC774\uC9C0\uC5D0 \uC788\uB294 \uBAA8\uB4E0
+      \uC801\uC744 \uCC98\uCE58\uD558\uACE0 \uC778\uC9C8\uC744 \uAD6C\uCD9C\uC2DC\uD0A4\uC138\uC694."
     _targetEntityData: {fileID: 11400000, guid: a60276f0cab5dbd4dbe0cf5b8cc491c2, type: 2}
-    _requirementCount: 1
-    _timeLimit: 0
-  - _objectiveType: 0
-    _description: "Roi \uADFC\uCC98 \uC801 \uBAA8\uB450 \uC8FD\uC774\uAE30 (Human
-      03)"
-    _targetEntityData: {fileID: 11400000, guid: cb1d0f71431b60b4d8b8318ccef2e078, type: 2}
-    _requirementCount: 1
-    _timeLimit: 0
+    _additionalTargetEntityData:
+    - {fileID: 11400000, guid: cb1d0f71431b60b4d8b8318ccef2e078, type: 2}
+    _requirementCount: 2
+    _timeLimit: 100

@@ -13,9 +13,7 @@ namespace KoiAI.Utilities
 
         public bool TryGetLocalSurfaceAngle(out Vector3 angleVec,Transform rayTransform, int layerMask)
         {
-            const float rayOriginOffset = 1f;
-            Vector3 rayOrigin = rayTransform.position + Vector3.up * rayOriginOffset;
-            bool bGet = Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, _surfaceCheckDistance + rayOriginOffset, layerMask, QueryTriggerInteraction.Ignore);
+             bool bGet = Physics.Raycast(rayTransform.position, Vector3.down, out RaycastHit hit, _surfaceCheckDistance, layerMask);
             angleVec = Vector3.zero;
             if (bGet)
             {
@@ -32,9 +30,7 @@ namespace KoiAI.Utilities
         }
         public bool TryGetWorldSurfaceAngle(out Vector3 angleVec,Transform rayTransform, int layerMask)
         {
-            const float rayOriginOffset = 0.5f;
-            Vector3 rayOrigin = rayTransform.position + Vector3.up * rayOriginOffset;
-            bool bGet = Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, _surfaceCheckDistance + rayOriginOffset, layerMask, QueryTriggerInteraction.Ignore);
+            bool bGet = Physics.Raycast(rayTransform.position, Vector3.down, out RaycastHit hit, _surfaceCheckDistance, layerMask);
             if (bGet)
             {
                 angleVec = Quaternion.FromToRotation(Vector3.up, hit.normal).eulerAngles;

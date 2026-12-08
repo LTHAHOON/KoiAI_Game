@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f9f8ebf35af4f1c95baf38dc3a6c1f0, type: 3}
   m_Name: Companion_AIStateProfile
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.AI.AIStateProfile
-  _returnStartDistance: 6.5
-  _returnArrivalDistance: 3
+  _returnStartDistance: 20
+  _returnArrivalDistance: 15
   _stateFeatures:
   - _stateType: 1
     _featureProperties: 0100000003000000

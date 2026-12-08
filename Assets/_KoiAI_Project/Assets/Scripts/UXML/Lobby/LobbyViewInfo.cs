@@ -17,6 +17,8 @@ namespace KoiAI.UI
         [SerializeField]
         private string _charSetttingOpenBtn;
         [SerializeField]
+        private string _controlsOpenBtnName = "controlsOpenBtn";
+        [SerializeField]
         private string _exitGameBtn;
 
         public string PlayBtnName => _playBtnName;
@@ -24,6 +26,7 @@ namespace KoiAI.UI
         public string ProfileOpenBtnName => _profileOpenBtnName;
         public string ProfileNameTextName => _profileNameTextName;
         public string CharSettingOpenBtn => _charSetttingOpenBtn;
+        public string ControlsOpenBtnName => _controlsOpenBtnName;
         public string ExitGameBtn => _exitGameBtn;
 
     }

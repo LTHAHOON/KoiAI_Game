@@ -22,12 +22,19 @@ namespace KoiAI.Interact
         
         private void Awake()
         {
-            QuestEvents.OnQuestAccpeted = SubscribeOpen;
+            QuestEvents.OnQuestAccpeted += SubscribeOpen;
+        }
+
+        private void OnDestroy()
+        {
+            QuestEvents.OnQuestAccpeted -= SubscribeOpen;
+            QuestEvents.OnQuestCleared -= OnQuestCleared;
+            _disposableInteract?.Dispose();
         }
 
         public void SubscribeOpen(QuestData questData)
         {
-            if(questData.QuestIndex != _stageIndex)
+            if (questData == null || questData.QuestIndex != _stageIndex)
             {
                 return;
             }
@@ -38,7 +45,18 @@ namespace KoiAI.Interact
                 _disposableInteract.Dispose();
             });
             QuestEvents.OnQuestAccpeted -= SubscribeOpen;
-            QuestEvents.OnQuestCleared = Interact;
+            QuestEvents.OnQuestCleared += OnQuestCleared;
+        }
+
+        private void OnQuestCleared(QuestData questData)
+        {
+            if (questData == null || questData.QuestIndex != _stageIndex)
+            {
+                return;
+            }
+
+            QuestEvents.OnQuestCleared -= OnQuestCleared;
+            Interact(questData);
         }
         
         public void Open()

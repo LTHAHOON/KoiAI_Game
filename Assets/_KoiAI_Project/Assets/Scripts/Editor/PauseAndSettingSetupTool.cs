@@ -27,7 +27,9 @@ namespace KoiAI.Editor
         private const string KoreanFontGuid = "09f1f3a1ef52e934e98a1ed6a4dc8702";
         private const string AudioMixerPath = "Assets/_KoiAI_Project/Assets/AudioSource/AMC_InGame.mixer";
         private const string SettingUxmlPath = "Assets/_KoiAI_Project/Assets/UXML/Setting.uxml";
+        private const string ControlsUxmlPath = "Assets/_KoiAI_Project/Assets/UXML/ControlsGuide.uxml";
         private const string LobbyUxmlPath = "Assets/_KoiAI_Project/Assets/UXML/Lobby.uxml";
+        private const string LobbyViewInfoAssetPath = "Assets/_KoiAI_Project/Assets/ScriptableObject/UI/ViewInfo/LobbyViewInfo.asset";
         private const string LobbyScenePath = "Assets/_KoiAI_Project/Scenes/LobbyScene.unity";
         private const string LoadingScenePath = "Assets/_KoiAI_Project/Scenes/LoadingScreenScene.unity";
         private const string InGameScenePath = "Assets/_KoiAI_Project/Scenes/InGameScene.unity";
@@ -55,13 +57,15 @@ namespace KoiAI.Editor
 
             EnsureAudioMixerExposedParameters();
             EnsureLobbyUxmlHasSettingTemplate();
+            EnsureLobbyUxmlHasControlsElements();
 
             Scene activeScene = SceneManager.GetActiveScene();
             if (activeScene.IsValid() && activeScene.name == "InGameScene")
             {
                 PauseWindow existingPause = UnityEngine.Object.FindAnyObjectByType<PauseWindow>(FindObjectsInactive.Include);
                 InGameSettingWindow existingSetting = UnityEngine.Object.FindAnyObjectByType<InGameSettingWindow>(FindObjectsInactive.Include);
-                if (existingPause == null || existingSetting == null)
+                InGameControlsWindow existingControls = UnityEngine.Object.FindAnyObjectByType<InGameControlsWindow>(FindObjectsInactive.Include);
+                if (existingPause == null || existingSetting == null || existingControls == null)
                 {
                     SetupInGameScene(activeScene);
                 }
@@ -69,7 +73,8 @@ namespace KoiAI.Editor
             else if (activeScene.IsValid() && activeScene.name == "LobbyScene")
             {
                 LobbySettingWindow existingLobbySetting = UnityEngine.Object.FindAnyObjectByType<LobbySettingWindow>(FindObjectsInactive.Include);
-                if (existingLobbySetting == null)
+                LobbyControlsWindow existingLobbyControls = UnityEngine.Object.FindAnyObjectByType<LobbyControlsWindow>(FindObjectsInactive.Include);
+                if (existingLobbySetting == null || existingLobbyControls == null)
                 {
                     SetupLobbyScene(activeScene);
                 }
@@ -81,6 +86,7 @@ namespace KoiAI.Editor
         {
             EnsureAudioMixerExposedParameters();
             EnsureLobbyUxmlHasSettingTemplate();
+            EnsureLobbyUxmlHasControlsElements();
 
             Scene originalScene = SceneManager.GetActiveScene();
             string originalPath = originalScene.path;
@@ -98,7 +104,7 @@ namespace KoiAI.Editor
                 EditorSceneManager.OpenScene(originalPath, OpenSceneMode.Single);
             }
 
-            Debug.Log("[PauseAndSettingSetupTool] 모든 씬(InGameScene, LobbyScene) 일시정지 및 설정 구성 완료.");
+            Debug.Log("[PauseAndSettingSetupTool] 모든 씬(InGameScene, LobbyScene) 일시정지, 설정 및 조작방법 구성 완료.");
         }
 
         [MenuItem("KoiAI/Setup Pause & Settings (Current Scene)")]
@@ -106,6 +112,7 @@ namespace KoiAI.Editor
         {
             EnsureAudioMixerExposedParameters();
             EnsureLobbyUxmlHasSettingTemplate();
+            EnsureLobbyUxmlHasControlsElements();
 
             Scene activeScene = SceneManager.GetActiveScene();
             if (!activeScene.IsValid())
@@ -322,6 +329,143 @@ namespace KoiAI.Editor
             }
         }
 
+        private static void EnsureLobbyUxmlHasControlsElements()
+        {
+            string fullLobbyPath = Path.GetFullPath(LobbyUxmlPath);
+            if (!File.Exists(fullLobbyPath))
+            {
+                return;
+            }
+
+            string controlsGuid = AssetDatabase.AssetPathToGUID(ControlsUxmlPath);
+            if (string.IsNullOrEmpty(controlsGuid))
+            {
+                AssetDatabase.ImportAsset(ControlsUxmlPath);
+                controlsGuid = AssetDatabase.AssetPathToGUID(ControlsUxmlPath);
+            }
+
+            if (string.IsNullOrEmpty(controlsGuid))
+            {
+                Debug.LogWarning("[PauseAndSettingSetupTool] ControlsGuide.uxml GUID를 찾을 수 없습니다.");
+                return;
+            }
+
+            XDocument doc = XDocument.Load(fullLobbyPath);
+            XElement root = doc.Root;
+            if (root == null)
+            {
+                return;
+            }
+
+            XNamespace uiNs = "UnityEngine.UIElements";
+            bool changed = false;
+
+            bool hasTemplate = false;
+            foreach (XElement el in root.Elements(uiNs + "Template"))
+            {
+                if ((string)el.Attribute("name") == "ControlsGuide")
+                {
+                    hasTemplate = true;
+                    break;
+                }
+            }
+
+            if (!hasTemplate)
+            {
+                XElement templateEl = new(
+                    uiNs + "Template",
+                    new XAttribute("name", "ControlsGuide"),
+                    new XAttribute("src", $"project://database/{ControlsUxmlPath}?fileID=9197481963319205126&guid={controlsGuid}&type=3#ControlsGuide")
+                );
+                root.AddFirst(templateEl);
+                changed = true;
+            }
+
+            XElement mainMenuList = null;
+            foreach (XElement el in root.Descendants(uiNs + "VisualElement"))
+            {
+                if ((string)el.Attribute("name") == "mainMenuList")
+                {
+                    mainMenuList = el;
+                    break;
+                }
+            }
+
+            if (mainMenuList != null)
+            {
+                bool hasControlsButton = false;
+                XElement charSettingButton = null;
+                foreach (XElement btn in mainMenuList.Elements(uiNs + "Button"))
+                {
+                    string btnName = (string)btn.Attribute("name");
+                    if (btnName == "controlsOpenBtn")
+                    {
+                        hasControlsButton = true;
+                    }
+                    else if (btnName == "charSettingOpenBtn")
+                    {
+                        charSettingButton = btn;
+                    }
+                }
+
+                if (!hasControlsButton && charSettingButton != null)
+                {
+                    XElement controlsBtn = new(
+                        uiNs + "Button",
+                        new XAttribute("text", "조작방법"),
+                        new XAttribute("name", "controlsOpenBtn"),
+                        new XAttribute("class", "menu-button terrarum-text"),
+                        new XAttribute("style", "width: 325px; height: 80px; font-size: 50px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; margin-top: 25px; margin-right: 0; margin-bottom: 25px; margin-left: 0;")
+                    );
+                    charSettingButton.AddAfterSelf(controlsBtn);
+                    changed = true;
+                }
+            }
+
+            XElement popUpContainer = null;
+            foreach (XElement el in root.Descendants(uiNs + "VisualElement"))
+            {
+                if ((string)el.Attribute("name") == "pop-up")
+                {
+                    popUpContainer = el;
+                    break;
+                }
+            }
+
+            if (popUpContainer != null)
+            {
+                bool hasInstance = false;
+                foreach (XElement inst in popUpContainer.Elements(uiNs + "Instance"))
+                {
+                    if ((string)inst.Attribute("name") == "controls-window")
+                    {
+                        hasInstance = true;
+                        break;
+                    }
+                }
+
+                if (!hasInstance)
+                {
+                    XElement controlsInstance = new(
+                        uiNs + "Instance",
+                        new XAttribute("template", "ControlsGuide"),
+                        new XAttribute("name", "controls-window"),
+                        new XAttribute("enabled", "true"),
+                        new XAttribute("style", "position: absolute; left: 0; top: 0; right: 0; bottom: 0; visibility: hidden;")
+                    );
+                    popUpContainer.Add(controlsInstance);
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                doc.Save(fullLobbyPath);
+                AssetDatabase.ImportAsset(LobbyUxmlPath);
+                Debug.Log("[PauseAndSettingSetupTool] Lobby.uxml에 조작방법 버튼 및 ControlsGuide 템플릿을 추가했습니다.");
+            }
+        }
+
         private static void SetupLobbyScene(Scene scene)
         {
             EnsureSettingServiceInScene();
@@ -329,6 +473,7 @@ namespace KoiAI.Editor
             UIDocument uiDoc = UnityEngine.Object.FindAnyObjectByType<UIDocument>(FindObjectsInactive.Include);
             LobbyPresenter lobbyPresenter = UnityEngine.Object.FindAnyObjectByType<LobbyPresenter>(FindObjectsInactive.Include);
             LobbySettingWindow settingWindow = UnityEngine.Object.FindAnyObjectByType<LobbySettingWindow>(FindObjectsInactive.Include);
+            LobbyControlsWindow controlsWindow = UnityEngine.Object.FindAnyObjectByType<LobbyControlsWindow>(FindObjectsInactive.Include);
 
             if (settingWindow == null)
             {
@@ -336,45 +481,77 @@ namespace KoiAI.Editor
                 settingWindow = Undo.AddComponent<LobbySettingWindow>(settingObj);
             }
 
-            if (uiDoc != null)
+            if (controlsWindow == null)
             {
-                SerializedObject so = new(settingWindow);
-                SerializedProperty containerProp = so.FindProperty("_popUpWindowContainer");
-                if (containerProp != null)
-                {
-                    containerProp.FindPropertyRelative("_parent").objectReferenceValue = uiDoc;
-                    containerProp.FindPropertyRelative("_window").stringValue = "setting-window";
-                    containerProp.FindPropertyRelative("_renderType").enumValueIndex = (int)PopUpRenderType.UIDocument;
-                }
-                so.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(settingWindow);
+                GameObject controlsObj = new("LobbyControlsWindow");
+                controlsWindow = Undo.AddComponent<LobbyControlsWindow>(controlsObj);
             }
 
-            if (lobbyPresenter != null && settingWindow != null)
+            if (uiDoc != null)
             {
-                SerializedObject presenterSo = new(lobbyPresenter);
-                SerializedProperty popUpArray = presenterSo.FindProperty("_popUpWindows");
-                bool alreadyAdded = false;
-                for (int i = 0; i < popUpArray.arraySize; i++)
-                {
-                    if (popUpArray.GetArrayElementAtIndex(i).objectReferenceValue == settingWindow)
-                    {
-                        alreadyAdded = true;
-                        break;
-                    }
-                }
+                WireUidPopUpContainer(settingWindow, uiDoc, "setting-window");
+                WireUidPopUpContainer(controlsWindow, uiDoc, "controls-window");
+            }
 
-                if (!alreadyAdded)
+            if (lobbyPresenter != null)
+            {
+                EnsurePopUpWindowRegistered(lobbyPresenter, settingWindow);
+                EnsurePopUpWindowRegistered(lobbyPresenter, controlsWindow);
+            }
+
+            LobbyViewInfo lobbyViewInfo = AssetDatabase.LoadAssetAtPath<LobbyViewInfo>(LobbyViewInfoAssetPath);
+            if (lobbyViewInfo != null)
+            {
+                SerializedObject viewInfoSo = new(lobbyViewInfo);
+                SerializedProperty controlsBtnProp = viewInfoSo.FindProperty("_controlsOpenBtnName");
+                if (controlsBtnProp != null && controlsBtnProp.stringValue != "controlsOpenBtn")
                 {
-                    int idx = popUpArray.arraySize;
-                    popUpArray.InsertArrayElementAtIndex(idx);
-                    popUpArray.GetArrayElementAtIndex(idx).objectReferenceValue = settingWindow;
-                    presenterSo.ApplyModifiedPropertiesWithoutUndo();
-                    EditorUtility.SetDirty(lobbyPresenter);
+                    controlsBtnProp.stringValue = "controlsOpenBtn";
+                    viewInfoSo.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(lobbyViewInfo);
+                    AssetDatabase.SaveAssets();
                 }
             }
 
             EditorSceneManager.MarkSceneDirty(scene);
+        }
+
+        private static void WireUidPopUpContainer(PopUpWindow_UID popUpWindow, UIDocument uiDoc, string windowName)
+        {
+            SerializedObject so = new(popUpWindow);
+            SerializedProperty containerProp = so.FindProperty("_popUpWindowContainer");
+            if (containerProp != null)
+            {
+                containerProp.FindPropertyRelative("_parent").objectReferenceValue = uiDoc;
+                containerProp.FindPropertyRelative("_window").stringValue = windowName;
+                containerProp.FindPropertyRelative("_renderType").enumValueIndex = (int)PopUpRenderType.UIDocument;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(popUpWindow);
+        }
+
+        private static void EnsurePopUpWindowRegistered(LobbyPresenter lobbyPresenter, PopUpWindow window)
+        {
+            if (window == null)
+            {
+                return;
+            }
+
+            SerializedObject presenterSo = new(lobbyPresenter);
+            SerializedProperty popUpArray = presenterSo.FindProperty("_popUpWindows");
+            for (int i = 0; i < popUpArray.arraySize; i++)
+            {
+                if (popUpArray.GetArrayElementAtIndex(i).objectReferenceValue == window)
+                {
+                    return;
+                }
+            }
+
+            int idx = popUpArray.arraySize;
+            popUpArray.InsertArrayElementAtIndex(idx);
+            popUpArray.GetArrayElementAtIndex(idx).objectReferenceValue = window;
+            presenterSo.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(lobbyPresenter);
         }
 
         private static void SetupInGameScene(Scene scene)
@@ -402,11 +579,19 @@ namespace KoiAI.Editor
                 Undo.DestroyObjectImmediate(existingSetting.gameObject);
             }
 
+            InGameControlsWindow existingControls = UnityEngine.Object.FindAnyObjectByType<InGameControlsWindow>(FindObjectsInactive.Include);
+            if (existingControls != null)
+            {
+                Undo.DestroyObjectImmediate(existingControls.gameObject);
+            }
+
             InGameSettingWindow settingWindow = CreateInGameSettingWindow(baseCanvas.transform, font);
-            PauseWindow pauseWindow = CreatePauseWindow(baseCanvas.transform, font, settingWindow);
+            InGameControlsWindow controlsWindow = CreateInGameControlsWindow(baseCanvas.transform, font);
+            PauseWindow pauseWindow = CreatePauseWindow(baseCanvas.transform, font, settingWindow, controlsWindow);
 
             pauseWindow.transform.SetAsLastSibling();
             settingWindow.transform.SetAsLastSibling();
+            controlsWindow.transform.SetAsLastSibling();
 
             EditorSceneManager.MarkSceneDirty(scene);
         }
@@ -489,7 +674,7 @@ namespace KoiAI.Editor
             }
         }
 
-        private static PauseWindow CreatePauseWindow(Transform canvasTransform, TMP_FontAsset font, InGameSettingWindow settingWindow)
+        private static PauseWindow CreatePauseWindow(Transform canvasTransform, TMP_FontAsset font, InGameSettingWindow settingWindow, InGameControlsWindow controlsWindow)
         {
             GameObject rootObj = new("PauseWindow", typeof(RectTransform), typeof(PauseWindow));
             rootObj.transform.SetParent(canvasTransform, false);
@@ -505,7 +690,7 @@ namespace KoiAI.Editor
             RectTransform panelRect = panelObj.GetComponent<RectTransform>();
             panelRect.anchorMin = new Vector2(0.5f, 0.5f);
             panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-            panelRect.sizeDelta = new Vector2(440f, 420f);
+            panelRect.sizeDelta = new Vector2(440f, 500f);
             panelObj.GetComponent<Image>().color = PanelBackgroundColor;
 
             TMP_Text title = CreateText("TitleText", panelObj.transform, "일시정지", 36, font, DarkTextColor);
@@ -516,9 +701,10 @@ namespace KoiAI.Editor
             titleRect.anchoredPosition = new Vector2(0f, -32f);
             titleRect.sizeDelta = new Vector2(0f, 56f);
 
-            Button settingBtn = CreateButton("SettingButton", panelObj.transform, "설정", font, new Vector2(320f, 64f), new Vector2(0f, 45f));
-            Button returnMenuBtn = CreateButton("ReturnMenuButton", panelObj.transform, "게임 메뉴로 돌아가기", font, new Vector2(320f, 64f), new Vector2(0f, -38f));
-            Button closeBtn = CreateButton("CloseButton", panelObj.transform, "닫기", font, new Vector2(320f, 64f), new Vector2(0f, -121f));
+            Button controlsBtn = CreateButton("ControlsButton", panelObj.transform, "조작방법", font, new Vector2(320f, 64f), new Vector2(0f, 85f));
+            Button settingBtn = CreateButton("SettingButton", panelObj.transform, "설정", font, new Vector2(320f, 64f), new Vector2(0f, 2f));
+            Button returnMenuBtn = CreateButton("ReturnMenuButton", panelObj.transform, "게임 메뉴로 돌아가기", font, new Vector2(320f, 64f), new Vector2(0f, -81f));
+            Button closeBtn = CreateButton("CloseButton", panelObj.transform, "닫기", font, new Vector2(320f, 64f), new Vector2(0f, -164f));
 
             PauseWindow pauseWindow = rootObj.GetComponent<PauseWindow>();
             SerializedObject so = new(pauseWindow);
@@ -528,9 +714,11 @@ namespace KoiAI.Editor
             containerProp.FindPropertyRelative("_renderType").enumValueIndex = (int)PopUpRenderType.Canvas;
 
             so.FindProperty("_canvasGroup").objectReferenceValue = contentObj.GetComponent<CanvasGroup>();
+            so.FindProperty("_controlsButton").objectReferenceValue = controlsBtn;
             so.FindProperty("_settingButton").objectReferenceValue = settingBtn;
             so.FindProperty("_returnMenuButton").objectReferenceValue = returnMenuBtn;
             so.FindProperty("_closeButton").objectReferenceValue = closeBtn;
+            so.FindProperty("_controlsWindow").objectReferenceValue = controlsWindow;
             so.FindProperty("_settingWindow").objectReferenceValue = settingWindow;
             so.FindProperty("_loadingSceneReference").FindPropertyRelative("_scenePathRecord").stringValue = LoadingScenePath;
             so.FindProperty("_lobbySceneReference").FindPropertyRelative("_scenePathRecord").stringValue = LobbyScenePath;
@@ -539,6 +727,135 @@ namespace KoiAI.Editor
             contentObj.SetActive(false);
             EditorUtility.SetDirty(pauseWindow);
             return pauseWindow;
+        }
+
+        private static InGameControlsWindow CreateInGameControlsWindow(Transform canvasTransform, TMP_FontAsset font)
+        {
+            GameObject rootObj = new("InGameControlsWindow", typeof(RectTransform), typeof(InGameControlsWindow));
+            rootObj.transform.SetParent(canvasTransform, false);
+            StretchFull(rootObj.GetComponent<RectTransform>());
+
+            GameObject contentObj = new("Content", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+            contentObj.transform.SetParent(rootObj.transform, false);
+            StretchFull(contentObj.GetComponent<RectTransform>());
+            contentObj.GetComponent<Image>().color = DimColor;
+
+            GameObject panelObj = new("Panel", typeof(RectTransform), typeof(Image));
+            panelObj.transform.SetParent(contentObj.transform, false);
+            RectTransform panelRect = panelObj.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0.5f, 0.5f);
+            panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+            panelRect.sizeDelta = new Vector2(860f, 560f);
+            panelObj.GetComponent<Image>().color = PanelBackgroundColor;
+
+            TMP_Text headerTitle = CreateText("TitleText", panelObj.transform, "조작방법", 34, font, DarkTextColor);
+            headerTitle.alignment = TextAlignmentOptions.Left;
+            RectTransform headerRect = headerTitle.rectTransform;
+            headerRect.anchorMin = new Vector2(0f, 1f);
+            headerRect.anchorMax = new Vector2(0f, 1f);
+            headerRect.pivot = new Vector2(0f, 1f);
+            headerRect.anchoredPosition = new Vector2(28f, -20f);
+            headerRect.sizeDelta = new Vector2(300f, 48f);
+
+            Button closeBtn = CreateButton("CloseButton", panelObj.transform, "닫기", font, new Vector2(110f, 44f), Vector2.zero);
+            RectTransform closeRect = closeBtn.GetComponent<RectTransform>();
+            closeRect.anchorMin = new Vector2(1f, 1f);
+            closeRect.anchorMax = new Vector2(1f, 1f);
+            closeRect.pivot = new Vector2(1f, 1f);
+            closeRect.anchoredPosition = new Vector2(-24f, -22f);
+
+            GameObject scrollViewObj = new("ScrollView", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+            scrollViewObj.transform.SetParent(panelObj.transform, false);
+            RectTransform scrollViewRect = scrollViewObj.GetComponent<RectTransform>();
+            scrollViewRect.anchorMin = new Vector2(0f, 0f);
+            scrollViewRect.anchorMax = new Vector2(1f, 1f);
+            scrollViewRect.offsetMin = new Vector2(24f, 24f);
+            scrollViewRect.offsetMax = new Vector2(-24f, -84f);
+            scrollViewObj.GetComponent<Image>().color = InnerPanelColor;
+
+            GameObject viewportObj = new("Viewport", typeof(RectTransform), typeof(RectMask2D), typeof(Image));
+            viewportObj.transform.SetParent(scrollViewObj.transform, false);
+            RectTransform viewportRect = viewportObj.GetComponent<RectTransform>();
+            viewportRect.anchorMin = new Vector2(0f, 0f);
+            viewportRect.anchorMax = new Vector2(1f, 1f);
+            viewportRect.offsetMin = new Vector2(0f, 0f);
+            viewportRect.offsetMax = new Vector2(-18f, 0f);
+            viewportObj.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0f);
+
+            GameObject listContentObj = new("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            listContentObj.transform.SetParent(viewportObj.transform, false);
+            RectTransform listContentRect = listContentObj.GetComponent<RectTransform>();
+            listContentRect.anchorMin = new Vector2(0f, 1f);
+            listContentRect.anchorMax = new Vector2(1f, 1f);
+            listContentRect.pivot = new Vector2(0.5f, 1f);
+            listContentRect.anchoredPosition = Vector2.zero;
+            listContentRect.sizeDelta = Vector2.zero;
+
+            VerticalLayoutGroup vLayout = listContentObj.GetComponent<VerticalLayoutGroup>();
+            vLayout.padding = new RectOffset(18, 18, 16, 16);
+            vLayout.spacing = 8f;
+            vLayout.childControlWidth = true;
+            vLayout.childControlHeight = true;
+            vLayout.childForceExpandWidth = true;
+            vLayout.childForceExpandHeight = false;
+
+            ContentSizeFitter fitter = listContentObj.GetComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            GameObject scrollbarObj = new("VerticalScrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+            scrollbarObj.transform.SetParent(scrollViewObj.transform, false);
+            RectTransform scrollbarRect = scrollbarObj.GetComponent<RectTransform>();
+            scrollbarRect.anchorMin = new Vector2(1f, 0f);
+            scrollbarRect.anchorMax = new Vector2(1f, 1f);
+            scrollbarRect.pivot = new Vector2(1f, 0.5f);
+            scrollbarRect.offsetMin = new Vector2(-14f, 4f);
+            scrollbarRect.offsetMax = new Vector2(-4f, -4f);
+            scrollbarObj.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.12f);
+
+            GameObject slidingArea = new("Sliding Area", typeof(RectTransform));
+            slidingArea.transform.SetParent(scrollbarObj.transform, false);
+            StretchFull(slidingArea.GetComponent<RectTransform>());
+
+            GameObject handleObj = new("Handle", typeof(RectTransform), typeof(Image));
+            handleObj.transform.SetParent(slidingArea.transform, false);
+            StretchFull(handleObj.GetComponent<RectTransform>());
+            Image handleImg = handleObj.GetComponent<Image>();
+            handleImg.color = AccentColor;
+
+            Scrollbar scrollbar = scrollbarObj.GetComponent<Scrollbar>();
+            scrollbar.handleRect = handleObj.GetComponent<RectTransform>();
+            scrollbar.targetGraphic = handleImg;
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+
+            ScrollRect scrollRect = scrollViewObj.GetComponent<ScrollRect>();
+            scrollRect.content = listContentRect;
+            scrollRect.viewport = viewportRect;
+            scrollRect.horizontal = false;
+            scrollRect.vertical = true;
+            scrollRect.movementType = ScrollRect.MovementType.Clamped;
+            scrollRect.scrollSensitivity = 35f;
+            scrollRect.verticalScrollbar = scrollbar;
+            scrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
+
+            InGameControlsWindow controlsWindow = rootObj.GetComponent<InGameControlsWindow>();
+            SerializedObject so = new(controlsWindow);
+            SerializedProperty containerProp = so.FindProperty("_popUpWindowContainer");
+            containerProp.FindPropertyRelative("_parent").objectReferenceValue = rootObj.transform;
+            containerProp.FindPropertyRelative("_window").objectReferenceValue = contentObj;
+            containerProp.FindPropertyRelative("_renderType").enumValueIndex = (int)PopUpRenderType.Canvas;
+
+            so.FindProperty("_canvasGroup").objectReferenceValue = contentObj.GetComponent<CanvasGroup>();
+            so.FindProperty("_closeButton").objectReferenceValue = closeBtn;
+            so.FindProperty("_scrollRect").objectReferenceValue = scrollRect;
+            so.FindProperty("_contentRoot").objectReferenceValue = listContentRect;
+            so.FindProperty("_fontAsset").objectReferenceValue = font;
+            so.FindProperty("_fontMaterial").objectReferenceValue = _cleanFontMaterial;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            contentObj.SetActive(false);
+            EditorUtility.SetDirty(controlsWindow);
+            return controlsWindow;
         }
 
         private static void WirePauseWindowSceneRefs(PauseWindow pauseWindow, InGameSettingWindow settingWindow)
@@ -756,6 +1073,7 @@ namespace KoiAI.Editor
             TextMeshProUGUI tmp = obj.GetComponent<TextMeshProUGUI>();
             tmp.text = text;
             tmp.fontSize = fontSize;
+            tmp.fontStyle = FontStyles.Bold;
             tmp.color = color;
             tmp.alignment = TextAlignmentOptions.Center;
             if (font != null)

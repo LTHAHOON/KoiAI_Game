@@ -6,6 +6,7 @@ namespace KoiAI.Core
     public readonly struct ObjectiveProgressEventData
     {
         public EntityIdentity TargetIdentity { get; }
+        public Guid TargetEntityID { get; }
         public EntityIdentity InstigatorIdentity { get; }
         public int CountDelta { get; }
 
@@ -13,6 +14,15 @@ namespace KoiAI.Core
         {
             InstigatorIdentity = instigatorIdentity;
             TargetIdentity = targetIdentity;
+            TargetEntityID = targetIdentity != null ? targetIdentity.EntityID : Guid.Empty;
+            CountDelta = countDelta;
+        }
+
+        public ObjectiveProgressEventData(EntityIdentity instigatorIdentity, EntityData targetEntityData, int countDelta = 1)
+        {
+            InstigatorIdentity = instigatorIdentity;
+            TargetIdentity = null;
+            TargetEntityID = targetEntityData != null ? targetEntityData.GetEntityID() : Guid.Empty;
             CountDelta = countDelta;
         }
     }

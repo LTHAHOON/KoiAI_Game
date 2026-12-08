@@ -27,7 +27,7 @@ namespace KoiAI.Item
 
         public virtual void SetItemCountInSlot() { }
 
-        private void SetItemOwner(PlayerController itemOwner)
+        public void SetItemOwner(PlayerController itemOwner)
         {
             _itemOwner = itemOwner;
         }

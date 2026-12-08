@@ -1,0 +1,10 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Style src="project://database/Assets/_KoiAI_Project/Assets/UXML/Global.uss?fileID=7433441132597879392&amp;guid=6ab1825469abf394097e891374d6718e&amp;type=3#Global"/>
+    <ui:VisualElement name="root" class="gray-background" style="flex-grow: 1; height: 100%; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px;">
+        <ui:VisualElement name="header" style="flex-grow: 0; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom-width: 2px; border-bottom-color: rgba(255, 255, 255, 0.5);">
+            <ui:Label text="조작방법" name="title-label" class="terrarum-text" style="font-size: 38px; color: rgb(25, 25, 25);"/>
+            <ui:Button text="닫기" name="close-button" class="menu-button terrarum-text" style="width: 110px; height: 44px; font-size: 24px;"/>
+        </ui:VisualElement>
+        <ui:ScrollView name="controls-scroll-view" mode="Vertical" vertical-scroller-visibility="Auto" horizontal-scroller-visibility="Hidden" style="flex-grow: 1; padding-right: 8px;"/>
+    </ui:VisualElement>
+</ui:UXML>

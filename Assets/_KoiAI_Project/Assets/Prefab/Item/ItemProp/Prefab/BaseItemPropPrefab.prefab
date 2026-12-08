@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 3988807312918332942}
   - component: {fileID: 894515748576843556}
   - component: {fileID: 3438937148223015464}
+  - component: {fileID: 3579167516160235476}
+  - component: {fileID: 9054543280718549175}
   m_Layer: 0
   m_Name: BaseItemPropPrefab
   m_TagString: Untagged
@@ -110,7 +112,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 1.5, y: 1.5, z: 1.5}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &3438937148223015464
 MonoBehaviour:
@@ -127,4 +129,57 @@ MonoBehaviour:
   _itemPickUpEvent:
     _itemData: {fileID: 11400000, guid: dff2d08bfa5dcf94db37f26aa54413e5, type: 2}
     _itemAudioData: {fileID: 11400000, guid: 5850e09bb44ed4943b75b2233e3d0037, type: 2}
+    _itemPickUpCondition:
+      itemSizeCompareCondition:
+        _isDataOnly: 0
+        _compareValue: 0
+        _comparisonType: 0
+      hpCompareCondition:
+        _isDataOnly: 0
+        _compareValue: 0
+        _comparisonType: 0
+      slotCountCompareCondition:
+        _isDataOnly: 0
+        _compareValue: 0
+        _comparisonType: 0
   _itemOwnerTag: 0
+--- !u!114 &3579167516160235476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3969219031054774848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7b020116a9671449b5daab33950b339, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Core.EntityIdentity
+  _entityData: {fileID: 0}
+--- !u!54 &9054543280718549175
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3969219031054774848}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0

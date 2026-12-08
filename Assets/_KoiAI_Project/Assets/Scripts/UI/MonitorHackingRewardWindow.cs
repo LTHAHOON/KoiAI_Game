@@ -4,6 +4,7 @@ using UnityEngine.UI;
 namespace KoiAI.UI
 {
     using DG.Tweening;
+    using KoiAI.Core;
     using KoiAI.Player;
     using KoiAI.Utilities;
     using UnityEngine.Video;
@@ -24,9 +25,12 @@ namespace KoiAI.UI
         private Button _howToUseRewardButton;
         [SerializeField]
         private Button _howToUseRewardCloseButton;
+        [SerializeField]
+        private EntityIdentity _rewardEntityIdentity;
 
         private ChipController _chipController;
         private MonitorScreenWindow _parentMonitorScreenWindow;
+        private bool _hasSentQuestEvent;
 
         public override void InitializePopUp(PopUpWindow_Canvas parentWindow = null)
         {
@@ -36,6 +40,10 @@ namespace KoiAI.UI
             }
             _parentMonitorScreenWindow = monitorScreenView;
             _chipController = FindAnyObjectByType<ChipController>();
+            if (_rewardEntityIdentity == null)
+            {
+                _rewardEntityIdentity = GetComponent<EntityIdentity>();
+            }
             _getRewardButton.onClick.AddListener(OnGetRewardClicked);
             _howToUseRewardButton.onClick.AddListener(OnHowToUseRewardClicked);
             _howToUseRewardCloseButton.onClick.AddListener(OnCloseHowToUseReaward);
@@ -64,6 +72,16 @@ namespace KoiAI.UI
         {
             _parentMonitorScreenWindow.SetVisibleUI(true);
             _chipController.UnlockChip();
+
+            if (!_hasSentQuestEvent && _rewardEntityIdentity != null && _rewardEntityIdentity.EntityData != null)
+            {
+                _hasSentQuestEvent = true;
+                EntityIdentity playerIdentity = _chipController != null
+                    ? _chipController.GetComponentInParent<EntityIdentity>()
+                    : null;
+                GameplayEvents.OnInteracted?.Invoke(new ObjectiveProgressEventData(playerIdentity, _rewardEntityIdentity));
+            }
+
             _getRewardButton.onClick.RemoveAllListeners();
         }
 

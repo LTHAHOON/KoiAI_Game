@@ -48,14 +48,43 @@ namespace KoiAI.Quest
         [SerializeField]
         private EntityData _targetEntityData;
         [SerializeField]
+        private List<EntityData> _additionalTargetEntityData = new();
+        [SerializeField]
         private int _requirementCount;
         [SerializeField]
         private float _timeLimit;
 
         public QuestObjectiveType ObjectiveType => _objectiveType;
         public float TimeLimit => _timeLimit;
-        public Guid TargetID => _targetEntityData.GetEntityID();
+        public Guid TargetID => _targetEntityData != null ? _targetEntityData.GetEntityID() : Guid.Empty;
         public string Description => _description;
         public int RequirementCount => _requirementCount;
+
+        public bool IsMatchingTargetID(Guid targetID)
+        {
+            if (targetID == Guid.Empty)
+            {
+                return false;
+            }
+
+            if (_targetEntityData != null && _targetEntityData.GetEntityID() == targetID)
+            {
+                return true;
+            }
+
+            if (_additionalTargetEntityData != null)
+            {
+                for (int i = 0; i < _additionalTargetEntityData.Count; i++)
+                {
+                    EntityData extraTarget = _additionalTargetEntityData[i];
+                    if (extraTarget != null && extraTarget.GetEntityID() == targetID)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
     }
 }

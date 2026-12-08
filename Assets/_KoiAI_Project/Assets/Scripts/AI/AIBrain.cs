@@ -89,6 +89,7 @@ namespace KoiAI.AI
         private readonly Dictionary<AIFeatureProperty, bool> _featureRequests = new();
         private readonly Dictionary<AIFeatureProperty, CancellationTokenSource> _featureTransitionCts = new();
         private Vector3 _originPosition;
+        private KoiAI.Player.PlayerMovement _companionFollowMovement;
         private Animator _aiAnimator;
         private Health _health;
         private Transform _lockedTarget;
@@ -1032,6 +1033,16 @@ namespace KoiAI.AI
         public AnimatorData AIAnimatorData => _aiStatData.AnimatorData;
         public Animator AIAnimator => _aiAnimator;
         public Vector3 OriginPosition => _isCompanion && _followTarget ? _followTarget.position : _originPosition;
+
+        public void SetCompanionFollowMovement(KoiAI.Player.PlayerMovement movement)
+        {
+            _companionFollowMovement = movement;
+        }
+
+        public float GetCompanionFollowSpeed(float defaultSpeed)
+        {
+            return _companionFollowMovement ? _companionFollowMovement.MoveSpeed : defaultSpeed;
+        }
 
         public void SetCompanionMode(bool isCompanion, Transform followTarget = null)
         {

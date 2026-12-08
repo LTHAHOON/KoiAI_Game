@@ -27,6 +27,9 @@ MonoBehaviour:
     m_path: Assets/_KoiAI_Project/Scenes/LoadingScreenScene.unity
     m_guid: 40f32e14dd2ae3d44a3da2ee5eaf2599
   - m_enabled: 1
+    m_path: Assets/_KoiAI_Project/Scenes/StoryScene.unity
+    m_guid: 535d8eb67ecd76d48b1bb134f01d72bb
+  - m_enabled: 1
     m_path: Assets/_KoiAI_Project/Scenes/InGameScene.unity
     m_guid: 99c9720ab356a0642a771bea13969a05
   m_HasScriptingDefines: 0

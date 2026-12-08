@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace KoiAI.Item
 {
+    using KoiAI.Player;
+
     [Serializable]
     public enum ItemSlotType
     {
@@ -19,8 +21,14 @@ namespace KoiAI.Item
         private TextMeshProUGUI _itemCountText;
         [SerializeField]
         private RectTransform _itemDataParent;
+        [SerializeField]
+        private TextMeshProUGUI _companionWeaponText;
+        [SerializeField]
+        private TextMeshProUGUI _externalWeaponText;
 
         private ItemBase _item;
+        private WeaponControllerBase _externalWeapon;
+        private PlayerController _externalWeaponOwner;
         private int _slotIndex;
         private RectTransform _rectTransform;
         private bool _isSelected = false;
@@ -55,6 +63,37 @@ namespace KoiAI.Item
             SetItemInSlotActive(false);
         }
 
+        public void DeSelectKeepingItemActive()
+        {
+            _isSelected = false;
+        }
+
+        public void SetExternalWeapon(PlayerController owner, WeaponControllerBase weapon)
+        {
+            _externalWeaponOwner = owner;
+            _externalWeapon = weapon;
+            if (!_externalWeaponText || !_companionWeaponText)
+            {
+                Debug.LogError("동료 무기 슬롯의 무기 이름 또는 사용 중 표시가 연결되지 않았습니다.", this);
+                return;
+            }
+            _externalWeaponText.text = weapon && weapon.GetWeaponData() ? weapon.GetWeaponData().ItemName : "";
+        }
+
+        public void RefreshCompanionWeaponText(PlayerController companionPlayer, Slot companionUsedSlot)
+        {
+            if (!_companionWeaponText)
+            {
+                return;
+            }
+
+            bool isInUse = companionPlayer != null && companionUsedSlot == this;
+            string ownerName = companionPlayer && companionPlayer.PlayerData ? companionPlayer.PlayerData.CharacterBaseName : "";
+            _companionWeaponText.text = isInUse
+                ? (string.IsNullOrEmpty(ownerName) ? "동료 사용중" : $"{ownerName} 사용중")
+                : "";
+        }
+
         public void PushItem(ItemBase item)
         {
             item.SetItemCountInSlot();
@@ -70,6 +109,10 @@ namespace KoiAI.Item
             if (_item)
             {
                 _item.SetItemActive(active);
+            }
+            if (_externalWeapon)
+            {
+                _externalWeapon.gameObject.SetActive(active);
             }
         }
 
@@ -98,8 +141,6 @@ namespace KoiAI.Item
 
         public ItemBase GetItem()
         {
-            if(IsEmpty())
-                return null;
             return _item;
         }
     
@@ -111,8 +152,10 @@ namespace KoiAI.Item
         ///<summary>
         ///슬롯에 아이템이 없을 경우 True 아닐 경우 False
         ///</summary>
-        public bool IsEmpty() => _item == null;
+        public bool IsEmpty() => _item == null && _externalWeapon == null;
         public bool IsSelected() => _isSelected;
         public int SlotIndex => _slotIndex;
+        public PlayerController WeaponOwner => _externalWeapon ? _externalWeaponOwner : _item ? _item.ItemOwner : null;
+        public WeaponControllerBase ExternalWeapon => _externalWeapon;
     }
 }

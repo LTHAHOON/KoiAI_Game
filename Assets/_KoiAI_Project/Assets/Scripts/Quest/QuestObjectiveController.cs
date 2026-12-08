@@ -30,7 +30,8 @@ namespace KoiAI.Quest
         }
         public virtual void HandleEvent(ObjectiveProgressEventData eventData)
         {
-            if(eventData.TargetIdentity == null || !IsValidTargetID(eventData.TargetIdentity.EntityID))
+            Guid targetID = eventData.TargetEntityID;
+            if (targetID == Guid.Empty || !IsValidTargetID(targetID))
             {
                 return;
             }
@@ -46,8 +47,7 @@ namespace KoiAI.Quest
 
         public bool IsValidTargetID(Guid targetID)
         {
-            bool isValid = targetID == _objectiveModel.Data.TargetID;
-            return isValid;
+            return _objectiveModel.Data.IsMatchingTargetID(targetID);
         }
 
         public void EvaluateObjectiveState()

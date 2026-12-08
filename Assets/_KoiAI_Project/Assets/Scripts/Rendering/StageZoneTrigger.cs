@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace KoiAI.Rendering
 {
+    using KoiAI.Quest;
     using KoiAI.Utilities;
 
     [RequireComponent(typeof(Collider))]
@@ -12,6 +13,10 @@ namespace KoiAI.Rendering
         private int _stageIndex = 1;
         [SerializeField]
         private bool _setOnStart;
+        [SerializeField]
+        private QuestData _stageQuest;
+
+        private bool _hasTriggeredQuest;
 
         public event Action<int> PlayerEntered;
         public int StageIndex => _stageIndex;
@@ -44,6 +49,12 @@ namespace KoiAI.Rendering
             if (DetectMaskRendererFeature.ActiveStageIndex != _stageIndex)
             {
                 DetectMaskRendererFeature.SetActiveStageIndex(_stageIndex);
+            }
+
+            if (!_hasTriggeredQuest && _stageQuest != null && QuestSystem.Instance != null)
+            {
+                _hasTriggeredQuest = true;
+                QuestSystem.Instance.EnsureQuestAccepted(_stageQuest);
             }
 
             PlayerEntered?.Invoke(_stageIndex);

@@ -61,6 +61,10 @@ namespace KoiAI.Item
             }
             _aim = Vector2.zero;
             DisConnectPlayerIA();
+            if (ItemOwner && _cannonControl && ItemOwner.CurrentWeaponController == _cannonControl)
+            {
+                ItemOwner.UnregisterWeaponController(_cannonControl);
+            }
             if (wasAiming && _rotationFeature)
             {
                 _rotationFeature.ConnectPlayerIA();
@@ -90,7 +94,10 @@ namespace KoiAI.Item
                 _cannonControl = GetComponent<CannonController>();
             }
             _cannonData = _cannonControl.CannonData;
-            _equipmentFeature = (PlayerEquipment)ItemOwner.GetPlayerFeatureWithProperty(PlayerFeature.PlayerFeatureProperty.Equipment);
+            if (!_equipmentFeature && ItemOwner)
+            {
+                _equipmentFeature = (PlayerEquipment)ItemOwner.GetPlayerFeatureWithProperty(PlayerFeature.PlayerFeatureProperty.Equipment);
+            }
             _cannonControl.OnReloadStateChanged -= OnReloadAmmoChanged;
             _cannonControl.OnReloadStateChanged += OnReloadAmmoChanged;
             if (curSlotType == ItemSlotType.Equipped)
@@ -106,10 +113,14 @@ namespace KoiAI.Item
                 _cannonControl.Init(this);
                 _isControllerInitialized = true;
             }
-            _rotationFeature = ItemOwner.GetComponent<PlayerRotation>();
-            ItemOwner.RegisterWeaponController(_cannonControl);
-            if (IsEquipped)
+            else
             {
+                _cannonControl.UpdateOwnerIdentity(this);
+            }
+            _rotationFeature = ItemOwner ? ItemOwner.GetComponent<PlayerRotation>() : null;
+            if (IsEquipped && ItemOwner)
+            {
+                ItemOwner.RegisterWeaponController(_cannonControl);
                 ConnectPlayerIA();
                 RefreshWeaponInfoUI();
             }
@@ -123,7 +134,6 @@ namespace KoiAI.Item
             }
             if (!CanOwnerUseWeapon)
             {
-                _equipmentFeature.SetOtherCharacterWeaponInfo(OwnerDisplayName);
                 return;
             }
             _equipmentFeature.SetWeaponInfo(_cannonControl.CurBallCount, _cannonControl.RemainingBallCount);

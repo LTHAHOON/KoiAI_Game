@@ -88,6 +88,16 @@ namespace KoiAI.Item
                 slot.DeSelect();
             }
 
+            public Slot AddExternalWeaponSlot(PlayerController owner, WeaponControllerBase weapon)
+            {
+                Slot slot = Instantiate(_slotData.SlotPrefab, _slotParent);
+                StringBuilder sb = new();
+                slot.Init(_slotList.Count, _slotData.ItemSlotType, sb);
+                slot.SetExternalWeapon(owner, weapon);
+                _slotList.Add(slot);
+                return slot;
+            }
+
             public Slot GetEmptySlotFirst()
             {
                 #region 비어있는 슬롯들에서 제일 첫번째 슬롯 가져오기
@@ -339,7 +349,7 @@ namespace KoiAI.Item
             newItem = Instantiate(itemData.ItemPrefab, itemParent);
 
             //형태가 보여져야 할 아이템이 아닐 경우
-            if (!itemData.IsCreatableObj)
+            if (!itemData.IsCreatableObj || (itemSlotType == ItemSlotType.Equipped && newItem is WeaponBase))
             {
                 newItem.gameObject.SetActive(false);
             }
@@ -364,7 +374,7 @@ namespace KoiAI.Item
             else
             {
                 //넣을 위치의 Slot에 아이템이 있을 경우
-                if (_pushedSlotSet.Contains(slotToPush))
+                if (!slotToPush.IsEmpty())
                     return;
             }
         

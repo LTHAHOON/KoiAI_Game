@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.AI;
@@ -43,6 +44,9 @@ namespace KoiAI.Player
             public readonly bool IsValid => _root != null;
             public readonly Transform Transform => _root ? _root.transform : null;
             public readonly bool IsDead => _health != null && _health.IsDead;
+            public readonly bool IsGrounded => !_gravityControl || _gravityControl.IsGrounded;
+            public readonly PlayerController PlayerController => _playerController;
+            public readonly KoiAI.Item.WeaponControllerBase AIWeapon => _aiWeaponAim ? _aiWeaponAim.Weapon : null;
 
             public void CacheComponents()
             {
@@ -62,6 +66,10 @@ namespace KoiAI.Player
                 _root.TryGetComponent(out _rigidbody);
                 _root.TryGetComponent(out _navMeshObstacle);
                 _root.TryGetComponent(out _audioListener);
+                if (!_audioListener)
+                {
+                    _audioListener = _root.AddComponent<AudioListener>();
+                }
                 _root.TryGetComponent(out _aiBrain);
                 _root.TryGetComponent(out _navMeshAgent);
                 _root.TryGetComponent(out _navigationController);
@@ -93,6 +101,8 @@ namespace KoiAI.Player
                 }
             }
 
+            public readonly Transform AIWeaponAttachPoint => _aiWeaponAim && _aiWeaponAim.Weapon ? _aiWeaponAim.Weapon.transform.parent : null;
+
             public readonly void RefreshWeaponInfo()
             {
                 if (_playerEquipment)
@@ -101,7 +111,48 @@ namespace KoiAI.Player
                 }
             }
 
-            public readonly void SetPlayerControlEnabled(bool isEnabled)
+            public readonly bool RegisterCompanionWeapon(PlayerController companion, KoiAI.Item.WeaponControllerBase weapon, Transform attachPoint = null)
+            {
+                if (!_playerEquipment)
+                {
+                    Debug.LogError("캐릭터 전환에 필요한 PlayerEquipment가 없습니다.", _root);
+                    return false;
+                }
+                return _playerEquipment.RegisterCompanionWeapon(companion, weapon, attachPoint);
+            }
+
+            public readonly void SetActiveCharacter(PlayerController activePlayer)
+            {
+                if (_playerEquipment)
+                    _playerEquipment.SetActiveCharacter(activePlayer);
+            }
+
+            public readonly void ConfigureRunningJump()
+            {
+                if (_playerMovement)
+                {
+                    _playerMovement.ConfigureRunningJump("UpperBody Layer", "Jump_Upper");
+                    _playerMovement.SetImmediateStopOnRelease(true);
+                }
+            }
+
+            public readonly void MatchCompanionFollowSpeedToPlayer()
+            {
+                if (_aiBrain && _playerMovement)
+                {
+                    _aiBrain.SetCompanionFollowMovement(_playerMovement);
+                }
+            }
+
+            public readonly void SetAudioListenerEnabled(bool isEnabled)
+            {
+                if (_audioListener)
+                {
+                    _audioListener.enabled = isEnabled;
+                }
+            }
+
+            public readonly void SetPlayerControlEnabled(bool isEnabled, bool keepGravity = false)
             {
                 if (isEnabled)
                 {
@@ -112,8 +163,12 @@ namespace KoiAI.Player
 
                     if (_gravityControl)
                     {
+                        bool wasEnabled = _gravityControl.enabled;
                         _gravityControl.enabled = true;
-                        _gravityControl.Init();
+                        if (!wasEnabled)
+                        {
+                            _gravityControl.Init();
+                        }
                     }
 
                     SetPlayerFeatureEnabled(true);
@@ -121,6 +176,11 @@ namespace KoiAI.Player
                 }
 
                 SetPlayerFeatureEnabled(false);
+
+                if (keepGravity)
+                {
+                    return;
+                }
 
                 if (_gravityControl)
                 {
@@ -135,6 +195,30 @@ namespace KoiAI.Player
                     }
                     _rigidbody.isKinematic = true;
                 }
+            }
+
+            public readonly bool PrepareCompanionNavigation()
+            {
+                if (!_navMeshAgent || !_navigationController)
+                {
+                    Debug.LogError("전환 캐릭터에 NavMeshAgent 또는 NavigationController가 없습니다.", _root);
+                    return false;
+                }
+
+                _navigationController.EnsureInitialized();
+                NavMeshQueryFilter filter = new()
+                {
+                    agentTypeID = _navMeshAgent.agentTypeID,
+                    areaMask = _navMeshAgent.areaMask
+                };
+                if (!NavMesh.SamplePosition(_root.transform.position, out NavMeshHit hit, 5f, filter))
+                {
+                    Debug.LogError("전환 캐릭터 근처에서 NavMesh를 찾을 수 없습니다.", _root);
+                    return false;
+                }
+
+                _navMeshAgent.baseOffset = _root.transform.position.y - hit.position.y;
+                return true;
             }
 
             public readonly void SetAIControlEnabled(bool isEnabled, Transform followTarget = null, AISystem aiSystem = null)
@@ -205,11 +289,6 @@ namespace KoiAI.Player
                     _navMeshObstacle.enabled = isEnabled;
                 }
 
-                if (_audioListener)
-                {
-                    _audioListener.enabled = isEnabled;
-                }
-
                 if (_playerController)
                 {
                     _playerController.enabled = isEnabled;
@@ -257,9 +336,14 @@ namespace KoiAI.Player
         private AimCameraPivot _aimCameraPivot;
         [SerializeField]
         private AISystem _aiSystem;
+        [SerializeField, Min(0f)]
+        private float _cameraSwitchDuration = 0.5f;
 
         private bool _isInputSubscribed;
         private bool _isControllingRoi;
+        private Coroutine _pendingCompanionActivation;
+        private Coroutine _cameraSwitchCoroutine;
+        private Transform _cameraSwitchTarget;
 
         public event Action<Transform> OnCharacterSwitched;
         public Transform CurrentPlayerTransform => _isControllingRoi ? _roi.Transform : _koi.Transform;
@@ -268,6 +352,8 @@ namespace KoiAI.Player
         {
             _koi.CacheComponents();
             _roi.CacheComponents();
+            _koi.SetAudioListenerEnabled(true);
+            _roi.SetAudioListenerEnabled(false);
 
             if (!_koi.IsValid || !_roi.IsValid)
             {
@@ -290,11 +376,29 @@ namespace KoiAI.Player
         private void OnEnable()
         {
             SubscribeInput();
+            if (_roiRescueInteractable)
+                _roiRescueInteractable.OnRoiRescued += OnRoiRescued;
         }
 
         private void OnDisable()
         {
             UnsubscribeInput();
+            if (_roiRescueInteractable)
+                _roiRescueInteractable.OnRoiRescued -= OnRoiRescued;
+            if (_cameraSwitchCoroutine != null)
+            {
+                StopCoroutine(_cameraSwitchCoroutine);
+                _cameraSwitchCoroutine = null;
+                SetGameplayCameraTarget(CurrentPlayerTransform);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_cameraSwitchTarget)
+            {
+                Destroy(_cameraSwitchTarget.gameObject);
+            }
         }
 
         #region Input
@@ -335,12 +439,21 @@ namespace KoiAI.Player
             _isControllingRoi = false;
             _koi.EnsureInitialized();
             _roi.EnsureInitialized();
+            _koi.MatchCompanionFollowSpeedToPlayer();
+            _roi.ConfigureRunningJump();
             _koi.SetAIControlEnabled(false);
             _koi.SetPlayerControlEnabled(true);
             _roi.SetPlayerControlEnabled(false);
             _koi.RefreshWeaponInfo();
-            _roi.RefreshWeaponInfo();
+            if (!_roiRescueInteractable || _roiRescueInteractable.IsRescued)
+                OnRoiRescued();
             UpdateCameraTargets(_koi);
+        }
+
+        private void OnRoiRescued()
+        {
+            if (_koi.RegisterCompanionWeapon(_roi.PlayerController, null, _roi.AIWeaponAttachPoint) && _isControllingRoi)
+                _koi.SetActiveCharacter(_roi.PlayerController);
         }
 
         public bool TrySwitchCharacter()
@@ -355,6 +468,9 @@ namespace KoiAI.Player
                 return false;
             }
 
+            if (!_koi.RegisterCompanionWeapon(_roi.PlayerController, null, _roi.AIWeaponAttachPoint))
+                return false;
+
             bool nextIsRoi = !_isControllingRoi;
             SwitchableCharacterRefs nextPlayer = nextIsRoi ? _roi : _koi;
             SwitchableCharacterRefs nextCompanion = nextIsRoi ? _koi : _roi;
@@ -364,26 +480,66 @@ namespace KoiAI.Player
                 return false;
             }
 
+            if (_pendingCompanionActivation != null)
+            {
+                StopCoroutine(_pendingCompanionActivation);
+                _pendingCompanionActivation = null;
+            }
+
             nextCompanion.ResetCameraState();
-            nextCompanion.SetPlayerControlEnabled(false);
+            bool waitForLanding = !nextCompanion.IsGrounded;
+            nextCompanion.SetPlayerControlEnabled(false, waitForLanding);
             nextPlayer.SetAIControlEnabled(false);
 
+            nextPlayer.SetAudioListenerEnabled(true);
+            nextCompanion.SetAudioListenerEnabled(false);
             nextPlayer.SetPlayerControlEnabled(true);
-            nextCompanion.SetAIControlEnabled(true, nextPlayer.Transform, _aiSystem);
+            if (waitForLanding)
+            {
+                _pendingCompanionActivation = StartCoroutine(ActivateCompanionAfterLanding(nextCompanion, nextPlayer.Transform));
+            }
+            else
+            {
+                ActivateCompanion(nextCompanion, nextPlayer.Transform);
+            }
 
             _isControllingRoi = nextIsRoi;
-            _koi.RefreshWeaponInfo();
-            _roi.RefreshWeaponInfo();
-            UpdateCameraTargets(nextPlayer);
+            _koi.SetActiveCharacter(nextPlayer.PlayerController);
+            UpdateCameraTargets(nextPlayer, true);
             OnCharacterSwitched?.Invoke(nextPlayer.Transform);
             return true;
+        }
+
+        private IEnumerator ActivateCompanionAfterLanding(SwitchableCharacterRefs companion, Transform followTarget)
+        {
+            while (companion.IsValid && !companion.IsGrounded)
+            {
+                yield return new WaitForFixedUpdate();
+            }
+
+            _pendingCompanionActivation = null;
+            if (companion.IsValid)
+            {
+                ActivateCompanion(companion, followTarget);
+            }
+        }
+
+        private void ActivateCompanion(SwitchableCharacterRefs companion, Transform followTarget)
+        {
+            if (!companion.PrepareCompanionNavigation())
+            {
+                return;
+            }
+
+            companion.SetPlayerControlEnabled(false);
+            companion.SetAIControlEnabled(true, followTarget, _aiSystem);
         }
 
         #endregion
 
         #region Camera
 
-        private void UpdateCameraTargets(SwitchableCharacterRefs nextPlayer)
+        private void UpdateCameraTargets(SwitchableCharacterRefs nextPlayer, bool smoothTransition = false)
         {
             Transform target = nextPlayer.Transform;
             if (!target)
@@ -395,17 +551,75 @@ namespace KoiAI.Player
 
             if (_gameplayCamera)
             {
-                CameraTarget camTarget = _gameplayCamera.Target;
-                camTarget.TrackingTarget = target;
-                _gameplayCamera.Target = camTarget;
-                _gameplayCamera.Follow = target;
-                _gameplayCamera.LookAt = target;
-                _gameplayCamera.PreviousStateIsValid = false;
+                if (_cameraSwitchCoroutine != null)
+                {
+                    StopCoroutine(_cameraSwitchCoroutine);
+                    _cameraSwitchCoroutine = null;
+                }
+
+                Transform previousTarget = _gameplayCamera.Follow;
+                if (smoothTransition && previousTarget && _cameraSwitchDuration > 0f)
+                {
+                    if (!_cameraSwitchTarget)
+                    {
+                        GameObject transitionTarget = new("CharacterSwitchCameraTarget");
+                        transitionTarget.hideFlags = HideFlags.DontSave;
+                        _cameraSwitchTarget = transitionTarget.transform;
+                    }
+
+                    _cameraSwitchTarget.SetPositionAndRotation(previousTarget.position, previousTarget.rotation);
+                    SetGameplayCameraTarget(_cameraSwitchTarget);
+                    _cameraSwitchCoroutine = StartCoroutine(BlendCameraTarget(target));
+                }
+                else
+                {
+                    SetGameplayCameraTarget(target);
+                }
             }
 
             if (_aimCameraPivot)
             {
                 _aimCameraPivot.SetPlayerTarget(target);
+            }
+        }
+
+        private void SetGameplayCameraTarget(Transform target)
+        {
+            if (!_gameplayCamera || !target)
+            {
+                return;
+            }
+
+            CameraTarget camTarget = _gameplayCamera.Target;
+            camTarget.TrackingTarget = target;
+            _gameplayCamera.Target = camTarget;
+            _gameplayCamera.Follow = target;
+            _gameplayCamera.LookAt = target;
+        }
+
+        private IEnumerator BlendCameraTarget(Transform target)
+        {
+            Vector3 startPosition = _cameraSwitchTarget.position;
+            Quaternion startRotation = _cameraSwitchTarget.rotation;
+            float elapsed = 0f;
+            while (target && elapsed < _cameraSwitchDuration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / _cameraSwitchDuration));
+                _cameraSwitchTarget.SetPositionAndRotation(
+                    Vector3.Lerp(startPosition, target.position, t),
+                    Quaternion.Slerp(startRotation, target.rotation, t));
+                yield return null;
+            }
+
+            _cameraSwitchCoroutine = null;
+            if (target)
+            {
+                SetGameplayCameraTarget(target);
+            }
+            else
+            {
+                Debug.LogError("카메라 전환 중 대상 캐릭터가 사라졌습니다.", this);
             }
         }
 

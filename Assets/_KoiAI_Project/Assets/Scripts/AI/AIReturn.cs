@@ -71,6 +71,10 @@ namespace KoiAI.AI
             }
 
             float maxMoveSpeed = _valueData.MoveSpeed + _extensionData.MoveSpeedMod;
+            if (Brain.IsCompanion)
+            {
+                maxMoveSpeed = Brain.GetCompanionFollowSpeed(maxMoveSpeed);
+            }
 
             Brain.AgentController.MoveToDest(Brain.OriginPosition, maxMoveSpeed, Brain.IsCompanion);
 

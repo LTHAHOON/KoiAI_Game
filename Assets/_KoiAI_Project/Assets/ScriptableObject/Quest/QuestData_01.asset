@@ -16,7 +16,25 @@ MonoBehaviour:
   _questTitle: "1 \uC2A4\uD14C\uC774\uC9C0 - \uBAB0\uB798 \uAC15\uD574\uC9C0\uAE30"
   _questObjectiveData:
   - _objectiveType: 1
-    _description: "1. \uCE90\uB17C\uBCFC \uC544\uC774\uD15C\uC744 1\uAC1C \uD76D\uB4DD\uD558\uC138\uC694"
-    _targetEntityData: {fileID: 11400000, guid: dff2d08bfa5dcf94db37f26aa54413e5, type: 2}
+    _description: "\uCEF4\uD4E8\uD130\uB97C \uD574\uD0B9\uD558\uAE30 \uC704\uD574
+      \uBE44\uBC00\uBC88\uD638\uB97C \uCC3E\uC73C\uC138\uC694."
+    _targetEntityData: {fileID: 11400000, guid: 16eb54e4c5adc2d4794b1a6302c4ab1b, type: 2}
+    _additionalTargetEntityData: []
     _requirementCount: 1
-    _timeLimit: 100
+    _timeLimit: 80
+  - _objectiveType: 3
+    _description: "\uCEF4\uD4E8\uD130\uB97C \uD574\uD0B9\uD558\uC5EC \uD544\uC218
+      \uC544\uC774\uD15C\uC744 \uC5BB\uC73C\uC138\uC694."
+    _targetEntityData: {fileID: 11400000, guid: ee5912b986d3cd242b6cffb59e08160f, type: 2}
+    _additionalTargetEntityData: []
+    _requirementCount: 1
+    _timeLimit: 120
+  - _objectiveType: 0
+    _description: "\uD574\uB2F9 \uC2A4\uD14C\uC774\uC9C0\uC5D0 \uC788\uB294 \uBAA8\uB4E0
+      \uC801\uC744 \uCC98\uCE58\uD558\uC138\uC694."
+    _targetEntityData: {fileID: 11400000, guid: 5bda9bd72430676438c531188f16643b, type: 2}
+    _additionalTargetEntityData:
+    - {fileID: 11400000, guid: 42593aeeee666a84886eed2855e33f37, type: 2}
+    - {fileID: 11400000, guid: 32b727103b970fb499dc6b34724d1b2a, type: 2}
+    _requirementCount: 11
+    _timeLimit: 250

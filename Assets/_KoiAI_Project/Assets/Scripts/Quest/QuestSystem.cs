@@ -23,6 +23,7 @@ namespace KoiAI.Quest
         private List<QuestObjectiveController> _completedObjectives = new();
 
         private int _curQuestIndex;
+        private readonly HashSet<long> _acceptedQuestIDs = new();
         private readonly HashSet<long> _clearedQuestIDs = new();
 
         public static QuestSystem Instance { get; private set; }
@@ -80,9 +81,12 @@ namespace KoiAI.Quest
 
         private void Update()
         {
-            for(int i = 0; i < _inProgressObjectives.Count; ++i)
+            for (int i = _inProgressObjectives.Count - 1; i >= 0; --i)
             {
-                _inProgressObjectives[i].Tick(Time.deltaTime);
+                if (i < _inProgressObjectives.Count)
+                {
+                    _inProgressObjectives[i].Tick(Time.deltaTime);
+                }
             }
         }
 
@@ -99,6 +103,18 @@ namespace KoiAI.Quest
         public void AcceptQuest(long questID)
         {
             QuestData questData = GetQuestData(questID);
+            if (questData == null)
+            {
+                return;
+            }
+
+            int foundIndex = _questDataList.IndexOf(questData);
+            if (foundIndex >= 0)
+            {
+                _curQuestIndex = foundIndex;
+            }
+
+            _acceptedQuestIDs.Add(questID);
             questData.SetQuestIndex(_curQuestIndex);
             foreach(QuestObjectiveData objectiveData in questData.QuestObjectiveData)
             {
@@ -126,11 +142,14 @@ namespace KoiAI.Quest
             }
 
             QuestData questData = GetQuestData(questID);
-            foreach (QuestObjectiveController controller in _completedObjectives)
+            for (int i = _completedObjectives.Count - 1; i >= 0; --i)
             {
-                _questObjectivePool.Return(controller.ObjectiveView);
+                if (_completedObjectives[i].QuestID == questID)
+                {
+                    _questObjectivePool.Return(_completedObjectives[i].ObjectiveView);
+                    _completedObjectives.RemoveAt(i);
+                }
             }
-            _completedObjectives.RemoveAll(objective => objective.QuestID == questID);
             _clearedQuestIDs.Add(questID);
             Debug.Log($"Clear: {questData.QuestTitle}");
             if (_questView != null)
@@ -146,7 +165,10 @@ namespace KoiAI.Quest
 
         public void EnsureQuestAccepted(QuestData questData)
         {
-            if (questData == null || IsQuestCleared(questData.QuestID) || IsQuestInProgress(questData.QuestID))
+            if (questData == null ||
+                _acceptedQuestIDs.Contains(questData.QuestID) ||
+                IsQuestCleared(questData.QuestID) ||
+                IsQuestInProgress(questData.QuestID))
             {
                 return;
             }

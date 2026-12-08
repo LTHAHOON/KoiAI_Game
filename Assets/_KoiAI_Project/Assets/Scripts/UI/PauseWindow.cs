@@ -22,11 +22,15 @@ namespace KoiAI.UI
 
         [Header("버튼 및 연결 창")]
         [SerializeField]
+        private Button _controlsButton;
+        [SerializeField]
         private Button _settingButton;
         [SerializeField]
         private Button _returnMenuButton;
         [SerializeField]
         private Button _closeButton;
+        [SerializeField]
+        private InGameControlsWindow _controlsWindow;
         [SerializeField]
         private InGameSettingWindow _settingWindow;
 
@@ -126,6 +130,12 @@ namespace KoiAI.UI
             if (_settingWindow != null && topWindow == _settingWindow)
             {
                 popUpManager.ChangePopUpState(PopUpState.Close, _settingWindow);
+                return;
+            }
+
+            if (_controlsWindow != null && topWindow == _controlsWindow)
+            {
+                popUpManager.ChangePopUpState(PopUpState.Close, _controlsWindow);
             }
         }
 
@@ -156,6 +166,12 @@ namespace KoiAI.UI
                 _settingWindow.GetIPopUpWindowContainer().CurrentPopUpState == PopUpState.Open)
             {
                 PopUpManager.Instance.ChangePopUpState(PopUpState.Close, _settingWindow);
+            }
+
+            if (_controlsWindow != null &&
+                _controlsWindow.GetIPopUpWindowContainer().CurrentPopUpState == PopUpState.Open)
+            {
+                PopUpManager.Instance.ChangePopUpState(PopUpState.Close, _controlsWindow);
             }
 
             UnbindButtons();
@@ -200,6 +216,11 @@ namespace KoiAI.UI
                 return;
             }
 
+            if (_controlsButton != null)
+            {
+                _controlsButton.onClick.AddListener(OnClickControlsButton);
+            }
+
             if (_settingButton != null)
             {
                 _settingButton.onClick.AddListener(OnClickSettingButton);
@@ -225,6 +246,11 @@ namespace KoiAI.UI
                 return;
             }
 
+            if (_controlsButton != null)
+            {
+                _controlsButton.onClick.RemoveListener(OnClickControlsButton);
+            }
+
             if (_settingButton != null)
             {
                 _settingButton.onClick.RemoveListener(OnClickSettingButton);
@@ -241,6 +267,16 @@ namespace KoiAI.UI
             }
 
             _isButtonsBound = false;
+        }
+
+        private void OnClickControlsButton()
+        {
+            if (_isReturningToMenu || _controlsWindow == null)
+            {
+                return;
+            }
+
+            PopUpManager.Instance.ChangePopUpState(PopUpState.Open, _controlsWindow);
         }
 
         private void OnClickSettingButton()
@@ -276,6 +312,12 @@ namespace KoiAI.UI
                 PopUpManager.Instance.ChangePopUpState(PopUpState.Close, _settingWindow);
             }
 
+            if (_controlsWindow != null &&
+                _controlsWindow.GetIPopUpWindowContainer().CurrentPopUpState == PopUpState.Open)
+            {
+                PopUpManager.Instance.ChangePopUpState(PopUpState.Close, _controlsWindow);
+            }
+
             PopUpManager.Instance.ChangePopUpState(PopUpState.Close, this);
 
             Time.timeScale = 1f;
@@ -303,6 +345,7 @@ namespace KoiAI.UI
 
         private void SetButtonsInteractable(bool interactable)
         {
+            if (_controlsButton != null) _controlsButton.interactable = interactable;
             if (_settingButton != null) _settingButton.interactable = interactable;
             if (_returnMenuButton != null) _returnMenuButton.interactable = interactable;
             if (_closeButton != null) _closeButton.interactable = interactable;

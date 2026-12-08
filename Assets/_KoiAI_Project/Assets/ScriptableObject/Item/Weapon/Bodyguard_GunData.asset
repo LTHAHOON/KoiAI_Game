@@ -32,7 +32,7 @@ MonoBehaviour:
   _itemTex: {fileID: 0}
   _itemMesh: {fileID: 0}
   _itemMaterials: []
-  _itemName: Spiro Gun
+  _itemName: Bodyguard Gun
   _itemDescription: 
   _isCreatableObj: 0
   _weaponType: 1

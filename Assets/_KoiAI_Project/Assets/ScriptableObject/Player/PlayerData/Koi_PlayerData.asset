@@ -38,7 +38,7 @@ MonoBehaviour:
       _groundLayerMask:
         serializedVersion: 2
         m_Bits: 64
-      _groundCheckDistance: 2
+      _groundCheckDistance: 1.5
       _gravity: -30
       _gravityMod: 5
       _speedToFeetPos: 15

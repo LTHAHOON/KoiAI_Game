@@ -25,6 +25,10 @@ namespace KoiAI.UI
             
             visualView.PlayButton.clicked += OnClickPlayButton;
             visualView.CharacterSettingButton.clicked += OnClickCharacterSettingButton;
+            if (visualView.ControlsOpenButton != null)
+            {
+                visualView.ControlsOpenButton.clicked += OnClickControlsButton;
+            }
             if (visualView.SettingOpenButtons != null)
             {
                 for (int i = 0; i < visualView.SettingOpenButtons.Count; i++)
@@ -55,6 +59,13 @@ namespace KoiAI.UI
             PopUpManager.Instance.ChangePopUpState(PopUpState.Open, settingWindow);
         }
 
+        private void OnClickControlsButton()
+        {
+            PopUpWindow[] popUpWindows = GetPopUpWindows();
+            LobbyControlsWindow controlsWindow = PopUpManager.Instance.FindPopUpWindow<LobbyControlsWindow>(popUpWindows);
+            PopUpManager.Instance.ChangePopUpState(PopUpState.Open, controlsWindow);
+        }
+
         private void OnDestroy()
         {
             LobbyView visualView = GetVisualView();
@@ -65,6 +76,7 @@ namespace KoiAI.UI
 
             if (visualView.PlayButton != null) visualView.PlayButton.clicked -= OnClickPlayButton;
             if (visualView.CharacterSettingButton != null) visualView.CharacterSettingButton.clicked -= OnClickCharacterSettingButton;
+            if (visualView.ControlsOpenButton != null) visualView.ControlsOpenButton.clicked -= OnClickControlsButton;
             if (visualView.SettingOpenButtons != null)
             {
                 for (int i = 0; i < visualView.SettingOpenButtons.Count; i++)

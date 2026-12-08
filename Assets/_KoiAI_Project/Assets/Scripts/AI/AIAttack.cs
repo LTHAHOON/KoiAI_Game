@@ -5,6 +5,7 @@ namespace KoiAI.AI
 {
     using KoiAI.AnimatorSystem;
     using KoiAI.Item;
+    using KoiAI.Player;
     using KoiAI.Utilities;
 
     [Serializable]
@@ -24,6 +25,7 @@ namespace KoiAI.AI
         private AIAttackExtensionData _extensionData;
         private WeaponActivateGroup _weaponRandomGroup;
         private WeaponControllerBase _weaponController;
+        private PlayerController _playerController;
         private AIWeaponAim _weaponAim;
         private WeaponControllerBase _pendingShot;
         private int _pendingShotFrame = -1;
@@ -52,11 +54,21 @@ namespace KoiAI.AI
                 });
             }
 
+            if (Brain.IsCompanion)
+            {
+                Brain.TryGetComponent(out _playerController);
+            }
+
             if(!Brain.TryGetComponent<WeaponActivateGroup>(out _weaponRandomGroup))
             {
                 _weaponRandomGroup = Brain.GetComponentInChildren<WeaponActivateGroup>(true);
                 if (_weaponRandomGroup == null)
                 {
+                    if (_playerController != null)
+                    {
+                        return;
+                    }
+
                     Debug.LogError("This Object needs WeaponActivateRandomGroup Component");
                     return;
                 }
@@ -92,7 +104,7 @@ namespace KoiAI.AI
                 return;
             }
 
-            _weaponController = ActivateRandom.GetRandomActivateTarget(_weaponRandomGroup);
+            _weaponController = GetAttackWeapon();
             if (_weaponController)
             {
                 _weaponController.StartAiming();
@@ -101,6 +113,23 @@ namespace KoiAI.AI
 
         public override void UpdateFeature()
         {
+            if (_playerController)
+            {
+                WeaponControllerBase equippedWeapon = _playerController.CurrentWeaponController;
+                if (_weaponController != equippedWeapon)
+                {
+                    if (_weaponController)
+                    {
+                        _weaponController.EndAiming();
+                    }
+                    _weaponController = equippedWeapon;
+                    if (_weaponController)
+                    {
+                        _weaponController.StartAiming();
+                    }
+                }
+            }
+
             if (Brain.IsDead || !_weaponController)
             {
                 return;
@@ -112,7 +141,7 @@ namespace KoiAI.AI
             }
 
             _pendingShot = null;
-            _weaponController = ActivateRandom.GetRandomActivateTarget(_weaponRandomGroup);
+            _weaponController = GetAttackWeapon();
             if (_weaponController)
             {
                 if (_weaponAim && _weaponAim.isActiveAndEnabled && _weaponAim.Weapon == _weaponController)
@@ -127,6 +156,16 @@ namespace KoiAI.AI
                         _extensionData.ShotSpreadAngle);
                 }
             }
+        }
+
+        private WeaponControllerBase GetAttackWeapon()
+        {
+            if (_playerController && _playerController.CurrentWeaponController != null)
+            {
+                return _playerController.CurrentWeaponController;
+            }
+
+            return _weaponRandomGroup ? ActivateRandom.GetRandomActivateTarget(_weaponRandomGroup) : null;
         }
 
         private Vector3 GetOwnerForwardAimDirection(WeaponControllerBase weapon)

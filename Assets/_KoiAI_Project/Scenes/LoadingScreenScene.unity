@@ -439,7 +439,7 @@ MonoBehaviour:
     _loops: -1
     _loopType: 1
   _loadSceneReference:
-    _scenePathRecord: Assets/_KoiAI_Project/Scenes/InGameScene.unity
+    _scenePathRecord: Assets/_KoiAI_Project/Scenes/StoryScene.unity
 --- !u!4 &305742670
 Transform:
   m_ObjectHideFlags: 0

@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/_KoiAI_Project/Scenes/LoadingScreenScene.unity
     guid: 40f32e14dd2ae3d44a3da2ee5eaf2599
   - enabled: 1
+    path: Assets/_KoiAI_Project/Scenes/StoryScene.unity
+    guid: 535d8eb67ecd76d48b1bb134f01d72bb
+  - enabled: 1
     path: Assets/_KoiAI_Project/Scenes/InGameScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
