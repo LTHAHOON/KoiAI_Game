@@ -29,6 +29,14 @@ namespace KoiAI.UI
             {
                 visualView.ControlsOpenButton.clicked += OnClickControlsButton;
             }
+            if (visualView.ExitGameButton != null)
+            {
+                visualView.ExitGameButton.clicked += OnClickExitGameButton;
+            }
+            else
+            {
+                Debug.LogWarning("[LobbyPresenter] ExitGameButton을 찾지 못했습니다. Lobby.uxml 및 LobbyViewInfo.ExitGameBtn 설정을 확인하세요.");
+            }
             if (visualView.SettingOpenButtons != null)
             {
                 for (int i = 0; i < visualView.SettingOpenButtons.Count; i++)
@@ -66,6 +74,15 @@ namespace KoiAI.UI
             PopUpManager.Instance.ChangePopUpState(PopUpState.Open, controlsWindow);
         }
 
+        private void OnClickExitGameButton()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
         private void OnDestroy()
         {
             LobbyView visualView = GetVisualView();
@@ -77,6 +94,7 @@ namespace KoiAI.UI
             if (visualView.PlayButton != null) visualView.PlayButton.clicked -= OnClickPlayButton;
             if (visualView.CharacterSettingButton != null) visualView.CharacterSettingButton.clicked -= OnClickCharacterSettingButton;
             if (visualView.ControlsOpenButton != null) visualView.ControlsOpenButton.clicked -= OnClickControlsButton;
+            if (visualView.ExitGameButton != null) visualView.ExitGameButton.clicked -= OnClickExitGameButton;
             if (visualView.SettingOpenButtons != null)
             {
                 for (int i = 0; i < visualView.SettingOpenButtons.Count; i++)
