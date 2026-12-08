@@ -147,7 +147,7 @@ namespace KoiAI.Rendering
             _autoDetectables.Clear();
 
             HashSet<GameObject> visited = new();
-            Renderer[] allRenderers = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Renderer[] allRenderers = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include);
             for (int i = 0; i < allRenderers.Length; i++)
             {
                 Renderer r = allRenderers[i];

@@ -19,11 +19,18 @@ namespace KoiAI.Nav
         private bool _hasDestination;
         private Vector3 _currentDestination;
 
+        private bool _isInitialized;
+
         private bool IsAgentReady => _navMeshAgent && _navMeshAgent.isActiveAndEnabled && _navMeshAgent.isOnNavMesh;
+
+        private void Awake()
+        {
+            EnsureInitialized();
+        }
 
         private void Start()
         {
-            Initialize();
+            EnsureInitialized();
         }
 
         private void FixedUpdate()
@@ -33,7 +40,7 @@ namespace KoiAI.Nav
                 return;
             }
 
-            if(_navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate)
+            if (_navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate && _rigidBody)
             {
                 Vector3 targetVelocity = Vector3.ClampMagnitude(_navMeshAgent.desiredVelocity, _maxMoveSpeed);
                 targetVelocity.y = _rigidBody.linearVelocity.y;
@@ -42,8 +49,24 @@ namespace KoiAI.Nav
             }
         }
 
+        private void EnsureInitialized()
+        {
+            if (_isInitialized)
+            {
+                return;
+            }
+
+            _isInitialized = true;
+            Initialize();
+        }
+
         private void Initialize()
         {
+            if (!_navMeshAgent || !_navigationData)
+            {
+                return;
+            }
+
             _navMeshPath = new();
             _navMeshAgent.agentTypeID = _navigationData.GetAgentTypeID();
             _navMeshAgent.avoidancePriority = _navigationData.AvoidancePriority;
@@ -112,7 +135,7 @@ namespace KoiAI.Nav
                 _navMeshAgent.ResetPath();
             }
 
-            if (_navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate)
+            if (_navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate && _rigidBody)
             {
                 _rigidBody.linearVelocity = new Vector3(0f, _rigidBody.linearVelocity.y, 0f);
             }

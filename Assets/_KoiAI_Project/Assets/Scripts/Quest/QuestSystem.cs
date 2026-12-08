@@ -23,8 +23,13 @@ namespace KoiAI.Quest
         private List<QuestObjectiveController> _completedObjectives = new();
 
         private int _curQuestIndex;
+        private readonly HashSet<long> _clearedQuestIDs = new();
+
+        public static QuestSystem Instance { get; private set; }
+
         private void Awake()
         {
+            Instance = this;
             ulong questControlPrefabID = _questObjectivePrefab.GetEntityULongID();
             PoolManager.Instance.AddPool(questControlPrefabID, _questObjectivePrefab, _questControlPoolSize, PoolName.Quest);
             PoolManager.Instance.TryGetPool(questControlPrefabID, out _questObjectivePool);
@@ -126,9 +131,32 @@ namespace KoiAI.Quest
                 _questObjectivePool.Return(controller.ObjectiveView);
             }
             _completedObjectives.RemoveAll(objective => objective.QuestID == questID);
+            _clearedQuestIDs.Add(questID);
             Debug.Log($"Clear: {questData.QuestTitle}");
-            _questView.ClearView(_questDataList[_curQuestIndex]);
-            QuestEvents.OnQuestCleared?.Invoke(_questDataList[_curQuestIndex]);
+            if (_questView != null)
+            {
+                _questView.ClearView(questData);
+            }
+            QuestEvents.OnQuestCleared?.Invoke(questData);
+        }
+
+        public bool IsQuestCleared(long questID) => _clearedQuestIDs.Contains(questID);
+
+        public bool IsQuestInProgress(long questID) => _inProgressObjectives.Any(controller => controller.QuestID == questID);
+
+        public void EnsureQuestAccepted(QuestData questData)
+        {
+            if (questData == null || IsQuestCleared(questData.QuestID) || IsQuestInProgress(questData.QuestID))
+            {
+                return;
+            }
+
+            if (!_questDataList.Contains(questData))
+            {
+                _questDataList.Add(questData);
+            }
+
+            AcceptQuest(questData.QuestID);
         }
 
         public void FailOuestObjective()

@@ -60,6 +60,12 @@ namespace KoiAI.Utilities
             transform.localScale = scaleVector + _scaleOffset;
         }
 
+        public Vector3 ViewPortOffset
+        {
+            get => _viewPortOffset;
+            set => _viewPortOffset = value;
+        }
+
         public void SetTargetObject(GameObject targetObj)
         {
             _targetObject = targetObj;

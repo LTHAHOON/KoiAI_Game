@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace KoiAI.Rendering
@@ -12,6 +13,7 @@ namespace KoiAI.Rendering
         [SerializeField]
         private bool _setOnStart;
 
+        public event Action<int> PlayerEntered;
         public int StageIndex => _stageIndex;
 
         private void OnEnable()
@@ -43,6 +45,8 @@ namespace KoiAI.Rendering
             {
                 DetectMaskRendererFeature.SetActiveStageIndex(_stageIndex);
             }
+
+            PlayerEntered?.Invoke(_stageIndex);
         }
     }
 }

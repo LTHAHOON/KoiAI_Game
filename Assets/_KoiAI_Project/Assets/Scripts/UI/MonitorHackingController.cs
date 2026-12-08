@@ -29,18 +29,26 @@ namespace KoiAI.UI
         private float _curHoldHackingBarAxis = 0f;
         private float _curHoldDelayTime = 0f;
         private bool _isHolding;
+        private bool _isInputBound;
 
         private void Awake()
         {
-            _monitorHackingView.OnReachHackingTextWithBar += OnReachHackingTextWithBar;
-
-            InputService.PlayerIA.Monitor.Hacking_Move.started += OnStartedHackingMoveBar;
-            InputService.PlayerIA.Monitor.Hacking_Move.performed += OnHoldHackingMoveBar;
-            InputService.PlayerIA.Monitor.Hacking_Move.canceled += OnCancelHackingMoveBar;
+            if (_monitorHackingView)
+            {
+                _monitorHackingView.OnReachHackingTextWithBar += OnReachHackingTextWithBar;
+            }
         }
 
         private void Start()
         {
+            if (InputService.PlayerIA != null)
+            {
+                InputService.PlayerIA.Monitor.Hacking_Move.started += OnStartedHackingMoveBar;
+                InputService.PlayerIA.Monitor.Hacking_Move.performed += OnHoldHackingMoveBar;
+                InputService.PlayerIA.Monitor.Hacking_Move.canceled += OnCancelHackingMoveBar;
+                _isInputBound = true;
+            }
+
             ulong poolID = _hackingFailedParticle.GetEntityULongID();
             PoolManager.Instance.AddPool(poolID, _hackingFailedParticle, _hackingParticlePoolSize, PoolName.MonitorHacking);
             PoolManager.Instance.TryGetPool(poolID, out _hackingFailedParticlePool);
@@ -118,10 +126,18 @@ namespace KoiAI.UI
 
         private void OnDestroy()
         {
-            _monitorHackingView.OnReachHackingTextWithBar -= OnReachHackingTextWithBar;
-            InputService.PlayerIA.Monitor.Hacking_Move.started -= OnStartedHackingMoveBar;
-            InputService.PlayerIA.Monitor.Hacking_Move.performed -= OnHoldHackingMoveBar;
-            InputService.PlayerIA.Monitor.Hacking_Move.canceled -= OnCancelHackingMoveBar;
+            if (_monitorHackingView)
+            {
+                _monitorHackingView.OnReachHackingTextWithBar -= OnReachHackingTextWithBar;
+            }
+
+            if (_isInputBound && InputService.PlayerIA != null)
+            {
+                InputService.PlayerIA.Monitor.Hacking_Move.started -= OnStartedHackingMoveBar;
+                InputService.PlayerIA.Monitor.Hacking_Move.performed -= OnHoldHackingMoveBar;
+                InputService.PlayerIA.Monitor.Hacking_Move.canceled -= OnCancelHackingMoveBar;
+                _isInputBound = false;
+            }
         }
     }
 }

@@ -51,7 +51,7 @@ namespace KoiAI.AI
         [SerializeField] 
         private List<AIBrain> _aiBrains;
         
-        internal void BakeAIBrains()
+        public void BakeAIBrains()
         {
             AIBrain[] aiBrains = FindObjectsByType<AIBrain>();
             if (aiBrains != null && aiBrains.Length > 0)
@@ -66,6 +66,19 @@ namespace KoiAI.AI
             _aiBrains.RemoveAll(x => x == null);
         }
         
+        public void RegisterBrain(AIBrain brain)
+        {
+            if (!brain || _aiBrains.Contains(brain))
+            {
+                return;
+            }
+
+            _aiBrains.Add(brain);
+            brain.destroyCancellationToken.Register(() => _aiBrains.Remove(brain));
+            brain.AwakeAIBrain();
+            brain.StartAIBrain();
+        }
+
         private void Awake()
         {
             for (int i = 0; i < _aiBrains.Count; i++)

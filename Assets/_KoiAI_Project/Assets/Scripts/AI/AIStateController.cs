@@ -139,7 +139,8 @@ namespace KoiAI.AI
             bool isReturning =
                 !_brain.TargetContext.HasTarget &&
                 (CurrentState == AIStateType.Return ||
-                 CurrentState == AIStateType.Chase) &&
+                 CurrentState == AIStateType.Chase ||
+                 _brain.IsCompanion) &&
                 originDistance > returnThreshold;
 
             if (isReturning)

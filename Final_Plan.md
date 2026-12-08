@@ -97,7 +97,9 @@
 ### Roi 구출 및 Tab 키 길게 눌러 캐릭터 전환·동료 AI
 
 - **입력**: `PlayerControls.inputactions`의 `Player` Action Map에 `Tab` 키 Hold 액션(예: `SwitchCharacter`)을 추가한다. 1번(Z 키 버리기)과 동일한 Hold 패턴을 사용해 짧게 누름은 무시하고 Hold 완료 시 1회 전환한다.
-- **해금 조건**: 3스테이지에서 `Enemy_Human_02`/`03` 처치 또는 구출 상호작용 완료 시 `Roi`가 기상해 합류하며 캐릭터 전환이 해금된다. 해금 전에는 `Tab` 입력이 동작하지 않는다.
+- **해금 조건 및 구출 흐름**:
+  - **근처 적 처치(퀘스트 연동)**: 별도 반경 탐색 대신 기존 퀘스트 시스템(`QuestData`의 ID 기반 처치 목표, 예: "Roi 근처 적 모두 죽이기" — `Enemy_Human_02` 1명 + `Enemy_Human_03` 1명)을 사용해 두 적의 처치 완료 여부를 판별한다. 해당 퀘스트(또는 처치 목표)가 완료되기 전에는 `Roi`를 구출할 수 없다.
+  - **상호작용 구출(`B` 키)**: 퀘스트 처치 조건이 완료된 뒤, 모니터·산소 차단기와 동일한 `PlayerInteractor` / `BaseInteractable` 상호작용(`B` 키)으로 `Roi`를 구출한다. 구출 시 `Roi`가 기상(`Rescue` 트리거)해 아군 동료 AI로 합류하며 캐릭터 전환이 해금된다. 해금 전에는 `Tab` 입력이 동작하지 않는다.
 - **플레이어 ↔ 동료 AI NPC 역할 스왑(Koi / Roi 공존)**:
   - 단순히 외형만 바꾸는 것이 아니라 **Koi와 Roi 두 캐릭터가 모두 필드에 존재**하며, 플레이어가 직접 조종하지 않는 나머지 한 캐릭터는 **동료 AI NPC**로 동작해 플레이어를 따라다니고 적과 함께 교전한다.
   - 기존 `AIBrain`, `NavigationController`, `AIWeaponAim`, `NavMeshAgent`, `Health`, `EntityIdentity` 구조를 재사용해 각 캐릭터가 **플레이어 제어 모드**와 **동료 AI 모드**를 전환할 수 있도록 구성한다.
@@ -112,7 +114,7 @@
 
 1. **1단계 — 에셋·프리팹·Animator 기반 세팅**: `Roi`에 `Animator`와 `Roi_T-PoseAvatar`·`AC_Roi`를 연결하고, `Enemy_Human_02`에 `Skin_GunPistol`·`FirePoint`·`AIWeaponAim` 참조를 채워 초기화 에러를 없앤다. `AC_Enemy_Human_02`/`03`에 연출 파라미터(`PlayReaction`, `EndCutscene`)와 공용 전투 상태(`Idle`, `Patrol`, `Chase`)를 구성하고, `AC_Roi`의 `PlaySeizure` 및 이동 클립 Loop 설정을 점검한다. (검증: Play Mode 시작 시 콘솔 에러 없음, Animator 상태 전이 확인)
 2. **2단계 — 고문 연출, 자동 말풍선, 적 전투 전환**: `CutsceneSpeechBubbleUI`와 `Stage3TortureCutsceneController`를 구현해 스플라인 카메라(`CM_DollySpline_Storyboard`), `Human_02`/`03` `Reaction`, `Roi` `Seizure`, 자동 말풍선 Fade-In/Out을 동기화한다. 연출 종료 시 `Skin_GunPistol`·`AIBrain`·`AIWeaponAim`을 켜고 전투 상태로 전이시킨다. (검증: 연출 시작 → 말풍선 → 전투 전환까지 Play Mode 확인)
-3. **3단계 — Roi 구출 합류 및 동료 AI NPC**: 적 처치 또는 구출 상호작용으로 `Roi`가 기상해 아군 동료 AI로 합류하게 한다. 적 전용 타겟 필터와 플레이어 추종(`CompanionFollow`)을 붙여 `Roi`가 Koi를 따라다니며 적을 공격하는지 먼저 단독 검증한다. (검증: `Tab` 전환 없이 Roi 동료 AI 추종·교전 확인)
+3. **3단계 — Roi 구출 합류 및 동료 AI NPC**: ID 기반 처치 퀘스트("Roi 근처 적 모두 죽이기": `Enemy_Human_02` 1명, `Enemy_Human_03` 1명) 완료 후에만 `BaseInteractable` 상호작용(`B` 키)으로 `Roi`를 구출할 수 있게 한다. 구출 시 `Roi`가 기상해 아군 동료 AI로 합류하며, 적 전용 타겟 필터와 플레이어 추종(`CompanionFollow`)을 붙여 `Roi`가 Koi를 따라다니며 적을 공격하는지 단독 검증한다. (검증: 처치 전 구출 불가, 처치 퀘스트 완료 후 `B` 키 구출 → `Tab` 전환 없이 Roi 동료 AI 추종·교전 확인)
 4. **4단계 — Tab Hold 캐릭터 전환 (Koi ↔ Roi 역할 스왑)**: `PlayerControls.inputactions`에 `Tab` Hold 액션을 추가하고, 두 캐릭터 간의 조종권(`PlayerController`/입력/카메라/HUD)과 동료 AI(`AIBrain`/`NavMeshAgent`/`AIWeaponAim`) 역할을 맞바꾸는 스왑 로직을 연결한다. (검증: 구출 전 `Tab` 차단, 구출 후 Koi ↔ Roi 반복 전환 및 남은 캐릭터 동료 AI 동작 확인)
 
 ## 구현 및 검증 순서

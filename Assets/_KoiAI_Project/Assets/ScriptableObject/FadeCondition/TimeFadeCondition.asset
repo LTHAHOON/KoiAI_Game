@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a713ef97b5f6814fb39e8718fe6b474, type: 3}
   m_Name: TimeFadeCondition
   m_EditorClassIdentifier: Assembly-CSharp::TimeFadeCondition
-  _duration: 4
-  _fadeInStartTime: 3
-  _fadeInEndTime: 4
+  _duration: 13.5
+  _fadeInStartTime: 12.5
+  _fadeInEndTime: 13.5
   _fadeOutStartTime: 0
-  _fadeOutEndTime: 3
+  _fadeOutEndTime: 12.5

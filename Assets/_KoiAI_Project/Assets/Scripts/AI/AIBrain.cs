@@ -42,6 +42,14 @@ namespace KoiAI.AI
         [SerializeField, Min(0f)]
         private float _sharedAggroCooldownAfterLost = 3f;
 
+        [Header("Companion")]
+        [SerializeField]
+        private bool _isCompanion;
+        [SerializeField]
+        private Transform _followTarget;
+        [SerializeField, Min(1f)]
+        private float _followTeleportDistance = 25f;
+
         [SerializeField]
         private bool _useDebugState = true;
         [SerializeField]
@@ -88,7 +96,9 @@ namespace KoiAI.AI
         private float _sightLostTimer;
         private float _sharedAggroIgnoreUntil;
         private CancellationTokenSource _movementAnimationStopCts;
+        private Coroutine _decisionCoroutine;
         private bool _isInitialized;
+        private bool _hasSystemStarted;
         private bool _isStarted;
         private bool _hasPatrolWaitingDirection;
         private Vector3 _patrolWaitingDirection;
@@ -184,9 +194,32 @@ namespace KoiAI.AI
             _isInitialized = true;
         }
         
+        private void OnEnable()
+        {
+            if (_hasSystemStarted && _isInitialized && !_isStarted)
+            {
+                StartAIBrain();
+            }
+            else if (_isStarted && _decisionCoroutine == null)
+            {
+                _decisionCoroutine = StartCoroutine(AIDecisionLogic());
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_decisionCoroutine != null)
+            {
+                StopCoroutine(_decisionCoroutine);
+                _decisionCoroutine = null;
+            }
+            CancelMovementAnimationStop();
+        }
+
         public void StartAIBrain()
         {
-            if (!_isInitialized || _isStarted)
+            _hasSystemStarted = true;
+            if (!_isInitialized || _isStarted || !isActiveAndEnabled)
             {
                 return;
             }
@@ -202,12 +235,12 @@ namespace KoiAI.AI
                 ReconcileStateFeatures();
             }
             _isStarted = true;
-            StartCoroutine(AIDecisionLogic());
+            _decisionCoroutine = StartCoroutine(AIDecisionLogic());
         }
 
         public void UpdateAIBrain()
         {
-            if (!_isStarted)
+            if (!_isStarted || !isActiveAndEnabled)
             {
                 return;
             }
@@ -255,7 +288,7 @@ namespace KoiAI.AI
 
         private void OnHealthDamaged(float damage, CameraImpulseData impulseData)
         {
-            if (!_isStarted || IsDead)
+            if (!_isStarted || !isActiveAndEnabled || IsDead)
             {
                 return;
             }
@@ -281,9 +314,17 @@ namespace KoiAI.AI
         {
             if (instigator && instigator.transform.root != transform.root)
             {
-                if (instigator.EntityData != null && instigator.EntityType == EntityType.EnemyCharacter)
+                if (instigator.EntityData != null)
                 {
-                    return null;
+                    if (_isCompanion && instigator.EntityType == EntityType.PlayerCharacter)
+                    {
+                        return null;
+                    }
+
+                    if (!_isCompanion && instigator.EntityType == EntityType.EnemyCharacter)
+                    {
+                        return null;
+                    }
                 }
 
                 return instigator.transform;
@@ -299,7 +340,7 @@ namespace KoiAI.AI
 
         public void ReceiveSharedAggro(Transform target)
         {
-            if (!_isStarted || IsDead || !target || !target.gameObject.activeInHierarchy)
+            if (!_isStarted || !isActiveAndEnabled || IsDead || !target || !target.gameObject.activeInHierarchy)
             {
                 return;
             }
@@ -438,7 +479,7 @@ namespace KoiAI.AI
             for (int i = 0; i < _activeBrains.Count; i++)
             {
                 AIBrain other = _activeBrains[i];
-                if (!other || other == this || other.IsDead || !other._isStarted)
+                if (!other || other == this || other.IsDead || !other._isStarted || other._isCompanion != _isCompanion)
                 {
                     continue;
                 }
@@ -955,6 +996,9 @@ namespace KoiAI.AI
             Gizmos.DrawWireSphere(eye.position, _sightConditionData.LoseDistance);
         }
 
+        public bool IsCompanion => _isCompanion;
+        public Transform FollowTarget => _followTarget;
+        public float FollowTeleportDistance => _followTeleportDistance;
         public bool IsDead => _health && _health.IsDead;
         public AITargetContext TargetContext => _targetContext;
         public AIStateType CurrentAIState => _aiStateController?.CurrentState ?? AIStateType.None;
@@ -962,6 +1006,17 @@ namespace KoiAI.AI
         public AIPatrolRoute PatrolRoute => _patrolRoute;
         public AnimatorData AIAnimatorData => _aiStatData.AnimatorData;
         public Animator AIAnimator => _aiAnimator;
-        public Vector3 OriginPosition => _originPosition;
+        public Vector3 OriginPosition => _isCompanion && _followTarget ? _followTarget.position : _originPosition;
+
+        public void SetCompanionMode(bool isCompanion, Transform followTarget = null)
+        {
+            _isCompanion = isCompanion;
+            if (followTarget)
+            {
+                _followTarget = followTarget;
+            }
+            ClearLockedTarget();
+            _targetContext.Clear();
+        }
     }
 }
