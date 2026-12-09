@@ -10698,6 +10698,19 @@ Light:
   m_CorrespondingSourceObject: {fileID: 1127822084533459164, guid: b519efd0bfa34344dbdea83767dca176, type: 3}
   m_PrefabInstance: {fileID: 1154891187}
   m_PrefabAsset: {fileID: 0}
+--- !u!134 &569725816
+PhysicsMaterial:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 2
+  m_DynamicFriction: 0.6
+  m_StaticFriction: 0.6
+  m_Bounciness: 0
+  m_FrictionCombine: 0
+  m_BounceCombine: 0
 --- !u!108 &571067021 stripped
 Light:
   m_CorrespondingSourceObject: {fileID: 5965437437411194311, guid: b519efd0bfa34344dbdea83767dca176, type: 3}
@@ -15529,8 +15542,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 50
-  m_fontSizeBase: 50
+  m_fontSize: 45
+  m_fontSizeBase: 45
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -17757,7 +17770,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: -5, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 150, y: -70}
+  m_AnchoredPosition: {x: 120, y: -70}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &928577643
@@ -21826,6 +21839,19 @@ Light:
   m_CorrespondingSourceObject: {fileID: 6136779704247424993, guid: b519efd0bfa34344dbdea83767dca176, type: 3}
   m_PrefabInstance: {fileID: 1154891187}
   m_PrefabAsset: {fileID: 0}
+--- !u!134 &1167531065
+PhysicsMaterial:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 2
+  m_DynamicFriction: 0.6
+  m_StaticFriction: 0.6
+  m_Bounciness: 0
+  m_FrictionCombine: 0
+  m_BounceCombine: 0
 --- !u!1 &1167998372
 GameObject:
   m_ObjectHideFlags: 0
@@ -23847,6 +23873,10 @@ PrefabInstance:
       propertyPath: _tracerSystem
       value: 
       objectReference: {fileID: 1279480900}
+    - target: {fileID: 6401343430184447343, guid: 972b56602fb0ba042bd157fb6c72267c, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 569725816}
     - target: {fileID: 6574965480787422252, guid: 972b56602fb0ba042bd157fb6c72267c, type: 3}
       propertyPath: m_Name
       value: Enemy_Human_01 (1)
@@ -43527,6 +43557,10 @@ PrefabInstance:
       propertyPath: _tracerSystem
       value: 
       objectReference: {fileID: 1279480900}
+    - target: {fileID: 6401343430184447343, guid: 972b56602fb0ba042bd157fb6c72267c, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 1167531065}
     - target: {fileID: 6574965480787422252, guid: 972b56602fb0ba042bd157fb6c72267c, type: 3}
       propertyPath: m_Name
       value: Enemy_Human_01

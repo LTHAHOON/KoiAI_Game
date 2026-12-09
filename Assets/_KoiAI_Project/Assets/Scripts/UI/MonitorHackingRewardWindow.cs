@@ -47,14 +47,30 @@ namespace KoiAI.UI
             _getRewardButton.onClick.AddListener(OnGetRewardClicked);
             _howToUseRewardButton.onClick.AddListener(OnHowToUseRewardClicked);
             _howToUseRewardCloseButton.onClick.AddListener(OnCloseHowToUseReaward);
-            _howToUseRewardCanvasGroup.alpha = 0f;
+            ResetHowToUseRewardUI();
             _canvasGroup.alpha = 0f;
             gameObject.SetActive(false);
+        }
+
+        private void ResetHowToUseRewardUI()
+        {
+            if (_howToUseRewardCanvasGroup != null)
+            {
+                _howToUseRewardCanvasGroup.DOKill();
+                _howToUseRewardCanvasGroup.alpha = 0f;
+                _howToUseRewardCanvasGroup.interactable = false;
+                _howToUseRewardCanvasGroup.blocksRaycasts = false;
+            }
+            if (_guideVideoPlayer != null && _guideVideoPlayer.isPlaying)
+            {
+                _guideVideoPlayer.Stop();
+            }
         }
     
         private void OnHowToUseRewardClicked()
         {
-            _howToUseRewardCanvasGroup.DOFade(1f, 0.3f).SetEase(Ease.Linear);
+            _howToUseRewardCanvasGroup.DOKill();
+            _howToUseRewardCanvasGroup.DOFade(1f, 0.3f).SetEase(Ease.Linear).SetLink(gameObject, LinkBehaviour.KillOnDestroy);
             _howToUseRewardCanvasGroup.interactable = true;
             _howToUseRewardCanvasGroup.blocksRaycasts = true;
             _guideVideoPlayer.Play();
@@ -62,7 +78,8 @@ namespace KoiAI.UI
 
         private void OnCloseHowToUseReaward()
         {
-            _howToUseRewardCanvasGroup.DOFade(0f, 0.3f).SetEase(Ease.Linear);
+            _howToUseRewardCanvasGroup.DOKill();
+            _howToUseRewardCanvasGroup.DOFade(0f, 0.3f).SetEase(Ease.Linear).SetLink(gameObject, LinkBehaviour.KillOnDestroy);
             _howToUseRewardCanvasGroup.interactable = false;
             _howToUseRewardCanvasGroup.blocksRaycasts = false;
             _guideVideoPlayer.Stop();
@@ -92,9 +109,30 @@ namespace KoiAI.UI
             return true;
         }
 
+        public override void OnBeginOpen()
+        {
+            ResetHowToUseRewardUI();
+        }
+
         public override void OnCompleteOpen()
         {
             _parentMonitorScreenWindow.SetVisibleUI(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (_getRewardButton != null)
+            {
+                _getRewardButton.onClick.RemoveListener(OnGetRewardClicked);
+            }
+            if (_howToUseRewardButton != null)
+            {
+                _howToUseRewardButton.onClick.RemoveListener(OnHowToUseRewardClicked);
+            }
+            if (_howToUseRewardCloseButton != null)
+            {
+                _howToUseRewardCloseButton.onClick.RemoveListener(OnCloseHowToUseReaward);
+            }
         }
     }
 }

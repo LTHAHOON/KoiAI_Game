@@ -258,7 +258,10 @@ namespace KoiAI.Rendering
                 renderer.EnqueuePass(_compositePass);
             }
 
-            if (_interactableRenderers.Count > 0 && _interactMaskMaterial != null && _interactCompositeMaterial != null)
+            if (_interactableRenderers.Count > 0
+                && _currentOutlineAlpha > 0f
+                && _interactMaskMaterial != null
+                && _interactCompositeMaterial != null)
             {
                 _interactCompositeMaterial.SetFloat(InteractOutlineAlphaId, _currentOutlineAlpha);
                 _interactMaskPass.Setup(_interactableRenderers, _interactMaskMaterial);
@@ -453,11 +456,19 @@ namespace KoiAI.Rendering
                 MaskTexture = TextureHandle.nullHandle;
 
                 UniversalResourceData resources = frameData.Get<UniversalResourceData>();
+                if (!resources.activeDepthTexture.IsValid())
+                {
+                    return;
+                }
+
+                TextureDesc depthDesc = renderGraph.GetTextureDesc(resources.activeDepthTexture);
                 TextureDesc textureDesc = renderGraph.GetTextureDesc(resources.activeColorTexture);
                 textureDesc.name = "_InteractMaskTexture";
+                textureDesc.width = depthDesc.width;
+                textureDesc.height = depthDesc.height;
                 textureDesc.colorFormat = GraphicsFormat.R8_UNorm;
                 textureDesc.depthBufferBits = DepthBits.None;
-                textureDesc.msaaSamples = MSAASamples.None;
+                textureDesc.msaaSamples = depthDesc.msaaSamples;
                 textureDesc.bindTextureMS = false;
                 textureDesc.clearBuffer = true;
                 textureDesc.clearColor = Color.clear;

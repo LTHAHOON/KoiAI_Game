@@ -82,6 +82,16 @@ namespace KoiAI.Nav
                 case AgentPhysicsType.AgentPhysicsUpdate:
                     _navMeshAgent.updatePosition = true;
                     _navMeshAgent.updateRotation = true;
+                    if (TryGetComponent(out _rigidBody))
+                    {
+                        if (!_rigidBody.isKinematic)
+                        {
+                            _rigidBody.linearVelocity = Vector3.zero;
+                            _rigidBody.angularVelocity = Vector3.zero;
+                        }
+                        _rigidBody.useGravity = false;
+                        _rigidBody.isKinematic = true;
+                    }
                     break;
 
                 case AgentPhysicsType.RigidPhysicsUpdate:
