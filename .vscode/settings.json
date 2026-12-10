@@ -80,5 +80,17 @@
         "editor.parameterHints.enabled": true,
         "editor.inlineSuggest.enabled": true
     },
-    "editor.formatOnSave": false
+    "editor.formatOnSave": false,
+    "dotrush.roslyn.projectOrSolutionFiles": [
+        "c:\\Users\\KCH\\Desktop\\KoiAI_Game\\KoiAI_Game.slnx",
+        "c:\\Users\\KCH\\Desktop\\KoiAI_Game\\Library\\PackageCache\\com.unity.ai.inference@e760aa121ec7\\Runtime\\Core\\SourceGenerator\\SourceGeneratorsProject~\\SourceGenerators.sln",
+        "c:\\Users\\KCH\\Desktop\\KoiAI_Game\\Assembly-CSharp-Editor.csproj",
+        "c:\\Users\\KCH\\Desktop\\KoiAI_Game\\Assembly-CSharp-firstpass.csproj",
+        "c:\\Users\\KCH\\Desktop\\KoiAI_Game\\Assembly-CSharp.csproj",
+        "c:\\Users\\KCH\\Desktop\\KoiAI_Game\\Library\\PackageCache\\com.unity.ai.inference@e760aa121ec7\\Runtime\\Core\\SourceGenerator\\SourceGeneratorsProject~\\SourceGenerators\\SourceGenerators\\SourceGenerators.csproj",
+        "c:\\Users\\KCH\\Desktop\\KoiAI_Game\\Story.GraphToolkit.Editor.Assembly.csproj",
+        "c:\\Users\\KCH\\Desktop\\KoiAI_Game\\Story.GraphToolkit.RuntimeAssembly.csproj",
+        "c:\\Users\\KCH\\Desktop\\KoiAI_Game\\Unity.RenderPipelines.Core.Samples.Editor.csproj",
+        "c:\\Users\\KCH\\Desktop\\KoiAI_Game\\Unity.RenderPipelines.Core.Samples.Runtime.csproj"
+    ]
 }
