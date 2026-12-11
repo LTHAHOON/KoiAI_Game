@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b00045f12942b46c698459096c89274e, type: 3}
   m_Name: FullScreenPassRendererFeature
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.FullScreenPassRendererFeature
-  m_Active: 1
+  m_Active: 0
   injectionPoint: 600
   fetchColorBuffer: 1
   requirements: 0
@@ -71,7 +71,7 @@ MonoBehaviour:
     zFailOperation: 0
   m_ShadowTransparentReceive: 1
   m_RenderingMode: 2
-  m_DepthPrimingMode: 1
+  m_DepthPrimingMode: 0
   m_CopyDepthMode: 0
   m_DepthAttachmentFormat: 0
   m_DepthTextureFormat: 0
@@ -103,6 +103,7 @@ MonoBehaviour:
   _compositeMaterial: {fileID: 2100000, guid: 2f8021a9b07d9f64ba66d3da01c75181, type: 2}
   _interactMaskMaterial: {fileID: 2100000, guid: 16fd7bc9f4944a66bb39cdb6df49661b, type: 2}
   _interactCompositeMaterial: {fileID: 2100000, guid: bc2e2220613f4898b877295aa549c3e9, type: 2}
+  _detectScreenPassFeature: {fileID: -314836172444135774}
 --- !u!114 &7833122117494664109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118,13 +119,13 @@ MonoBehaviour:
   m_Active: 1
   m_Settings:
     AOMethod: 1
-    Downsample: 0
+    Downsample: 1
     AfterOpaque: 1
     Source: 1
     NormalSamples: 1
-    Intensity: 2
+    Intensity: 1.5
     DirectLightingStrength: 1
-    Radius: 1.5
+    Radius: 0.7
     Samples: 1
     BlurQuality: 0
     Falloff: 100

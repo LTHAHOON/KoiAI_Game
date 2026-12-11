@@ -1,5 +1,6 @@
 using System.Text;
 using DG.Tweening;
+using KoiAI.Core;
 using TMPro;
 using UnityEngine;
 
@@ -55,6 +56,12 @@ namespace KoiAI.Quest
         {
             if (_rectTransform == null)
             {
+                return;
+            }
+
+            if (GameManager.Instance != null && GameManager.Instance.IsCutScenePlaying)
+            {
+                HideImmediate();
                 return;
             }
 

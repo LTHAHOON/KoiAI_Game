@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using KoiAI.Core;
 using KoiAI.Pool;
+using KoiAI.Rendering;
 using KoiAI.Utilities;
 using UnityEngine;
 
@@ -25,6 +26,7 @@ namespace KoiAI.Quest
         private int _curQuestIndex;
         private readonly HashSet<long> _acceptedQuestIDs = new();
         private readonly HashSet<long> _clearedQuestIDs = new();
+        private readonly HashSet<int> _clearedStageIndices = new();
 
         public static QuestSystem Instance { get; private set; }
 
@@ -72,9 +74,29 @@ namespace KoiAI.Quest
 
         private void StartInitialQuest()
         {
+            StageZoneTrigger[] stageTriggers = FindObjectsByType<StageZoneTrigger>(FindObjectsInactive.Exclude);
+            if (stageTriggers != null && stageTriggers.Length > 0)
+            {
+                StageZoneTrigger initialTrigger = null;
+                for (int i = 0; i < stageTriggers.Length; i++)
+                {
+                    if (stageTriggers[i].StageIndex == 0)
+                    {
+                        initialTrigger = stageTriggers[i];
+                        break;
+                    }
+                }
+
+                if (initialTrigger != null)
+                {
+                    initialTrigger.TriggerStageQuestIfReady();
+                    return;
+                }
+            }
+
             if (_questDataList != null && _questDataList.Count > 0)
             {
-                //첫 퀘스트 받기
+                //첫 퀘스트 받기 (StageZoneTrigger가 없는 씬용 폴백)
                 AcceptQuest(questIndex: 0);
             }
         }
@@ -151,17 +173,47 @@ namespace KoiAI.Quest
                 }
             }
             _clearedQuestIDs.Add(questID);
-            Debug.Log($"Clear: {questData.QuestTitle}");
-            if (_questView != null)
+            if (questData != null)
             {
-                _questView.ClearView(questData);
+                _clearedStageIndices.Add(questData.QuestIndex);
+                Debug.Log($"Clear: {questData.QuestTitle}");
+                if (_questView != null)
+                {
+                    _questView.ClearView(questData);
+                }
+                QuestEvents.OnQuestCleared?.Invoke(questData);
+                QuestEvents.OnStageCleared?.Invoke(questData.QuestIndex);
             }
-            QuestEvents.OnQuestCleared?.Invoke(questData);
         }
 
         public bool IsQuestCleared(long questID) => _clearedQuestIDs.Contains(questID);
 
+        public bool IsStageCleared(int stageIndex) => _clearedStageIndices.Contains(stageIndex);
+
         public bool IsQuestInProgress(long questID) => _inProgressObjectives.Any(controller => controller.QuestID == questID);
+
+        public void CompleteStageWithoutQuest(int stageIndex)
+        {
+            if (!_clearedStageIndices.Add(stageIndex))
+            {
+                return;
+            }
+
+            QuestData mappedQuestData = null;
+            if (_questDataList != null && stageIndex >= 0 && stageIndex < _questDataList.Count)
+            {
+                mappedQuestData = _questDataList[stageIndex];
+            }
+
+            if (mappedQuestData != null)
+            {
+                mappedQuestData.SetQuestIndex(stageIndex);
+                _clearedQuestIDs.Add(mappedQuestData.QuestID);
+                QuestEvents.OnQuestCleared?.Invoke(mappedQuestData);
+            }
+
+            QuestEvents.OnStageCleared?.Invoke(stageIndex);
+        }
 
         public void EnsureQuestAccepted(QuestData questData)
         {

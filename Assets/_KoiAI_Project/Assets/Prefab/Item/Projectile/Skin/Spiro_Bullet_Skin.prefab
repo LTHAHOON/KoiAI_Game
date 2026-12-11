@@ -172,4 +172,8 @@ MonoBehaviour:
   _damageTargetLayerMask:
     serializedVersion: 2
     m_Bits: 8
-  _explosionPrefab: {fileID: 162584487599433031, guid: 39f852c28f9c3fd45a427c24f3564ba7, type: 3}
+  _hitEffectPrefab: {fileID: 0}
+  _hitEffectPoolSize:
+    _initPoolSize: 5
+    _maxPoolSize: 20
+  _hitEffectLifetime: 2

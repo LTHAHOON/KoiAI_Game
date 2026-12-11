@@ -14,8 +14,18 @@ namespace KoiAI.Quest
         [SerializeField]
         private TMP_Text _clearText;
 
+        private int _lastCurCount = int.MinValue;
+        private int _lastRequirementCount = int.MinValue;
+        private int _lastCurSec = int.MinValue;
+        private int _lastTimeLimitSec = int.MinValue;
+
         public void InitView(QuestObjectiveData questObjectiveData)
         {
+            _lastCurCount = int.MinValue;
+            _lastRequirementCount = int.MinValue;
+            _lastCurSec = int.MinValue;
+            _lastTimeLimitSec = int.MinValue;
+
             _description.text = questObjectiveData.Description;
 
             if (_clearText)
@@ -46,7 +56,6 @@ namespace KoiAI.Quest
 
         public void RefreshView(QuestObjectiveData questObjectiveData, int curCount, float curTime)
         {
-
             SetRequirementCount(curCount, questObjectiveData.RequirementCount);
             SetTime(curTime, questObjectiveData.TimeLimit);
         }
@@ -57,6 +66,12 @@ namespace KoiAI.Quest
             {
                 return;
             }
+            if (_lastCurCount == curCount && _lastRequirementCount == requirementCount)
+            {
+                return;
+            }
+            _lastCurCount = curCount;
+            _lastRequirementCount = requirementCount;
             _requireAmount.SetText("({0}/{1})", curCount, requirementCount);
         }
 
@@ -66,7 +81,15 @@ namespace KoiAI.Quest
             {
                 return;
             }
-            _questTimer.SetText("남은 시간: {0:0}/{1:0}", (int)curTime, (int)timeLimit);
+            int curSec = (int)curTime;
+            int limitSec = (int)timeLimit;
+            if (_lastCurSec == curSec && _lastTimeLimitSec == limitSec)
+            {
+                return;
+            }
+            _lastCurSec = curSec;
+            _lastTimeLimitSec = limitSec;
+            _questTimer.SetText("남은 시간: {0:0}/{1:0}", curSec, limitSec);
         }
     }
 }

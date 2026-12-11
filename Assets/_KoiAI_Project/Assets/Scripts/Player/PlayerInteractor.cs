@@ -35,11 +35,15 @@ namespace KoiAI.Player
         [Min(1)]
         private int _maxHitCount = 16;
         [SerializeField]
+        [Min(0f)]
+        private float _scanInterval = 0.05f;
+        [SerializeField]
         private string _playerInteractableTag = "PlayerInteractable";
         private RaycastHit[] _sphereCastHits;
         private Transform _cachedRayOrigin;
         private bool _isInputSubscribed;
         private RaycastHit _currentHit;
+        private float _scanTimer;
 
         private void Awake()
         {
@@ -55,6 +59,16 @@ namespace KoiAI.Player
 
         private void Update()
         {
+            if (_scanInterval > 0f)
+            {
+                _scanTimer -= Time.deltaTime;
+                if (_scanTimer > 0f)
+                {
+                    return;
+                }
+                _scanTimer = _scanInterval;
+            }
+
             if (!TryGetNearestHit(out RaycastHit hit))
             {
                 if(_currentHit.collider != null)

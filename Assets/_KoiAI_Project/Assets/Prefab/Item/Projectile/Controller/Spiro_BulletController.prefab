@@ -60,3 +60,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KoiAI.BulletController
   _hitEffectPrefab: {fileID: 7275548786892498063, guid: 5bc9a0bf98f67d240a936bf476ba2082, type: 3}
+  _hitEffectPoolSize:
+    _initPoolSize: 5
+    _maxPoolSize: 20
+  _hitEffectLifetime: 2

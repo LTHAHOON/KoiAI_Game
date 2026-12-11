@@ -6,7 +6,6 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.RenderGraphModule.Util;
 using UnityEngine.Rendering.Universal;
-using KoiAI.Utilities;
 
 namespace KoiAI.Rendering
 {
@@ -50,6 +49,10 @@ namespace KoiAI.Rendering
         private Material _interactMaskMaterial;
         [SerializeField]
         private Material _interactCompositeMaterial;
+        [SerializeField]
+        private ScriptableRendererFeature _detectScreenPassFeature;
+
+        private static readonly HashSet<ScriptableRendererFeature> _registeredScreenPassFeatures = new();
 
         private static float _targetOutlineAlpha;
         private static int _activeStageIndex;
@@ -79,6 +82,7 @@ namespace KoiAI.Rendering
             _autoDetectables.Clear();
             _detectableLayer = -1;
             _sceneDetectablesCached = false;
+            _registeredScreenPassFeatures.Clear();
         }
 
         public static void SetActiveStageIndex(int stageIndex)
@@ -147,6 +151,37 @@ namespace KoiAI.Rendering
             _autoDetectables.Clear();
 
             HashSet<GameObject> visited = new();
+            bool hasAnyPrebaked = false;
+            foreach (StageZoneTrigger zone in _stageZones)
+            {
+                if (zone == null || zone.PrebakedDetectables == null || zone.PrebakedDetectables.Count == 0)
+                {
+                    continue;
+                }
+
+                hasAnyPrebaked = true;
+                IReadOnlyList<GameObject> list = zone.PrebakedDetectables;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    GameObject go = list[i];
+                    if (go == null || !visited.Add(go))
+                    {
+                        continue;
+                    }
+
+                    _autoDetectables.Add(new AutoDetectableEntry
+                    {
+                        TargetObject = go,
+                        StageIndex = zone.StageIndex,
+                    });
+                }
+            }
+
+            if (hasAnyPrebaked)
+            {
+                return;
+            }
+
             Renderer[] allRenderers = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include);
             for (int i = 0; i < allRenderers.Length; i++)
             {
@@ -193,7 +228,11 @@ namespace KoiAI.Rendering
 
         public static void SetInteractableRenderers(IEnumerable<Renderer> renderers)
         {
-            _interactableRenderers = renderers.ToList();
+            _interactableRenderers.Clear();
+            if (renderers != null)
+            {
+                _interactableRenderers.AddRange(renderers);
+            }
         }
 
         public static void ClearInteractableRenderers()
@@ -209,6 +248,20 @@ namespace KoiAI.Rendering
         public static void SetDetectionProgress(float progress)
         {
             _detectionProgress = Mathf.Clamp01(progress);
+            bool shouldEnableScreenPass = _detectionProgress > 0f;
+            foreach (ScriptableRendererFeature feature in _registeredScreenPassFeatures)
+            {
+                if (feature != null && feature.isActive != shouldEnableScreenPass)
+                {
+                    feature.SetActive(shouldEnableScreenPass);
+                }
+            }
+
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset currentUrp &&
+                currentUrp.supportsCameraOpaqueTexture != shouldEnableScreenPass)
+            {
+                currentUrp.supportsCameraOpaqueTexture = shouldEnableScreenPass;
+            }
         }
 
         public static void SetScreenDissolve(float dissolve, float alpha)
@@ -228,6 +281,12 @@ namespace KoiAI.Rendering
             _compositePass = new DetectCompositePass();
             _interactMaskPass = new InteractMaskPass();
             _interactCompositePass = new InteractCompositePass();
+
+            if (_detectScreenPassFeature != null)
+            {
+                _registeredScreenPassFeatures.Add(_detectScreenPassFeature);
+                _detectScreenPassFeature.SetActive(_detectionProgress > 0f);
+            }
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)

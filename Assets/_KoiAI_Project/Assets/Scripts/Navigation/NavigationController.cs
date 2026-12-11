@@ -15,6 +15,7 @@ namespace KoiAI.Nav
 
         private float _maxMoveSpeed = 0f;
         private NavMeshPath _navMeshPath;
+        private readonly Vector3[] _pathCornersBuffer = new Vector3[64];
         private Rigidbody _rigidBody;
         private bool _hasDestination;
         private Vector3 _currentDestination;
@@ -209,11 +210,11 @@ namespace KoiAI.Nav
                 return false;
             }
 
-            Vector3[] corners = path.corners;
+            int cornerCount = path.GetCornersNonAlloc(_pathCornersBuffer);
 
-            for (int i = 1; i < corners.Length; i++)
+            for (int i = 1; i < cornerCount; i++)
             {
-                distance += Vector3.Distance(corners[i - 1], corners[i]);
+                distance += Vector3.Distance(_pathCornersBuffer[i - 1], _pathCornersBuffer[i]);
             }
 
             return true;

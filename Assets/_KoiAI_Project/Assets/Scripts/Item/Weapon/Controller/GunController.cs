@@ -14,6 +14,7 @@ namespace KoiAI.Item
     public class GunController : WeaponControllerBase
     {
         public float AimSensitivity => _gunData ? _gunData.AimSensitity : 15f;
+        public event Action TargetHit;
 
         [SerializeField]
         private LayerMask _targetLayerMask;
@@ -239,7 +240,11 @@ namespace KoiAI.Item
             if(Physics.Raycast(shotOrigin.position, shotDirection, out RaycastHit hit, 500f, _targetLayerMask))
             {
                 end = hit.point;
-                bulletItem.BulletController.OnHit(hit);
+                bool didHitTarget = bulletItem.BulletController.OnHit(hit);
+                if (_isPlayerGun && didHitTarget)
+                {
+                    TargetHit?.Invoke();
+                }
             }
 
             // 기존 Raycast 결과로 시각적 Tracer 생성

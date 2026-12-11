@@ -48,11 +48,11 @@ namespace KoiAI
             _instigator = instigator;
         }
 
-        public void OnHit(RaycastHit hit)
+        public bool OnHit(RaycastHit hit)
         {
             if (!_bulletData || hit.collider == null)
             {
-                return;
+                return false;
             }
 
             if (_hitEffectPrefab)
@@ -73,11 +73,18 @@ namespace KoiAI
             {
                 _bulletData.ImpactImpulseData.PlayImpulse(hit.point, hit.normal);
             }
+
+            bool didHitTarget = false;
             if (hit.collider.TryGetComponent(out Health.Health health))
             {
-                
+                bool isValidTarget = !health.IsDead &&
+                                     !hit.collider.CompareTag(GameTags.Player) &&
+                                     (_instigator == null || health.gameObject != _instigator.gameObject);
                 health.ChangeHealth(-_bulletData.Damage, _instigator, hitImpulseData: _bulletData.PlayerHitImpulseData);
+                didHitTarget = isValidTarget;
             }
+
+            return didHitTarget;
         }
 
         public BulletSkin GetBulletSkin() => _bulletSkin;

@@ -19,9 +19,8 @@ namespace KoiAI.Core
         [SerializeField]
         private PlayerInput _playerInput;
         
-        private IDisposable _curSceneDisposable;
-        private Subject<PlayableDirector> _cutSceneSubject = new();
         private bool _isCutScenePlaying;
+        private bool _isApplicationFocused = true;
 
         public static GameManager Instance { get; private set; }
         public bool IsCutScenePlaying => _isCutScenePlaying;
@@ -30,17 +29,15 @@ namespace KoiAI.Core
         private void Awake()
         {
             Instance = this;
-            _cutSceneSubject
-                .Subscribe(playableDirector =>
-                {
-                    _curSceneDisposable?.Dispose();
-                    _curSceneDisposable = Observable.EveryUpdate()
-                        .Where(_ => playableDirector && playableDirector.state == PlayState.Paused)
-                        .Take(1)
-                        .Subscribe(_ => EndCutScene())
-                        .AddTo(this);
-                })
-                .AddTo(this);
+            _isApplicationFocused = Application.isFocused;
+
+            // CinemachineBrain의 IMGUI 디버그 레이아웃으로 인한 매 프레임 GC 할당(368B) 방지
+            if (UnityEngine.Camera.main != null &&
+                UnityEngine.Camera.main.TryGetComponent(out Unity.Cinemachine.CinemachineBrain brain))
+            {
+                brain.useGUILayout = false;
+            }
+
             InputService.ReconnectInputAction();
             if (_playableDirector && _startCutSceneTimeline)
             {
@@ -57,9 +54,27 @@ namespace KoiAI.Core
             GameStart();
         }
 
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            _isApplicationFocused = hasFocus;
+
+            if (hasFocus &&
+                _isCutScenePlaying &&
+                _playableDirector != null &&
+                _playableDirector.playableAsset == _startCutSceneTimeline &&
+                _playableDirector.state == PlayState.Paused &&
+                _playableDirector.time < _playableDirector.duration)
+            {
+                _playableDirector.Resume();
+            }
+        }
+
         private void OnDestroy()
         {
-            _curSceneDisposable?.Dispose();
+            if (_playableDirector != null)
+            {
+                _playableDirector.stopped -= OnPlayableDirectorStopped;
+            }
             OnCutSceneEnded = null;
             if (Instance == this)
             {
@@ -87,19 +102,43 @@ namespace KoiAI.Core
                 _playerInput.enabled = false;
             }
             InputService.DisableAllInput();
+            _playableDirector.stopped -= OnPlayableDirectorStopped;
+            _playableDirector.stopped += OnPlayableDirectorStopped;
             _playableDirector.Play(timelineAsset);
-            _cutSceneSubject.OnNext(_playableDirector);
+        }
+
+        private void OnPlayableDirectorStopped(PlayableDirector director)
+        {
+            if (!_isCutScenePlaying || director != _playableDirector)
+            {
+                return;
+            }
+
+            if (!_isApplicationFocused && director.duration > 0d && director.time < director.duration - 0.05d)
+            {
+                return;
+            }
+
+            EndCutScene();
         }
     
         private void EndCutScene()
         {
+            if (!_isCutScenePlaying)
+            {
+                return;
+            }
+
             _isCutScenePlaying = false;
+            if (_playableDirector != null)
+            {
+                _playableDirector.stopped -= OnPlayableDirectorStopped;
+            }
             if (_playerInput)
             {
                 _playerInput.enabled = true;
             }
             InputService.SetEnableActionMap(InputActionMapContext.Player);
-            _curSceneDisposable?.Dispose();
             OnCutSceneEnded?.Invoke();
         }
     

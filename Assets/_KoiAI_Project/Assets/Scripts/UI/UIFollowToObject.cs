@@ -27,10 +27,19 @@ namespace KoiAI.Utilities
     
         private RectTransform _rectTransform;
         private Camera _camera;
+        private Vector2 _lastAnchoredPos;
+        private Vector3 _lastScale;
+        private bool _hasLastTransform;
+
         private void Awake()
         {
             _camera = Camera.main;
             _rectTransform = GetComponent<RectTransform>();
+        }
+
+        private void OnEnable()
+        {
+            _hasLastTransform = false;
         }
 
         private void LateUpdate()
@@ -50,14 +59,28 @@ namespace KoiAI.Utilities
             {
                 return;
             }
-            _rectTransform.anchoredPosition = UIManager.Instance.ViewPortToAnchoredPoint(targetViewPortPos, _parentCanvasType);
+
+            Vector2 nextAnchoredPos = UIManager.Instance.ViewPortToAnchoredPoint(targetViewPortPos, _parentCanvasType);
 
             Vector3 dir = _camera.transform.position - _targetObject.transform.position;
             float distance = dir.sqrMagnitude;
             float scale = distance / _maxDistance;
             scale = Mathf.Clamp(scale, _scaleMin, _scaleMax);
-            Vector3 scaleVector = new Vector3(scale, scale, scale);
-            transform.localScale = scaleVector + _scaleOffset;
+            Vector3 nextScale = new Vector3(scale, scale, scale) + _scaleOffset;
+
+            if (!_hasLastTransform || (nextAnchoredPos - _lastAnchoredPos).sqrMagnitude > 0.0001f)
+            {
+                _rectTransform.anchoredPosition = nextAnchoredPos;
+                _lastAnchoredPos = nextAnchoredPos;
+            }
+
+            if (!_hasLastTransform || (nextScale - _lastScale).sqrMagnitude > 0.00001f)
+            {
+                transform.localScale = nextScale;
+                _lastScale = nextScale;
+            }
+
+            _hasLastTransform = true;
         }
 
         public Vector3 ViewPortOffset

@@ -132,20 +132,23 @@ namespace KoiAI.AI
                 return AIStateType.Dead;
             }
 
-            float originDistance = GetOriginDistance();
-            float returnThreshold = CurrentState == AIStateType.Return
-                ? _profile.ReturnArrivalDistance
-                : _profile.ReturnStartDistance;
-            bool isReturning =
+            bool canReturn =
                 !_brain.TargetContext.HasTarget &&
                 (CurrentState == AIStateType.Return ||
                  CurrentState == AIStateType.Chase ||
-                 _brain.IsCompanion) &&
-                originDistance > returnThreshold;
+                 _brain.IsCompanion);
 
-            if (isReturning)
+            if (canReturn)
             {
-                return AIStateType.Return;
+                float originDistance = GetOriginDistance();
+                float returnThreshold = CurrentState == AIStateType.Return
+                    ? _profile.ReturnArrivalDistance
+                    : _profile.ReturnStartDistance;
+
+                if (originDistance > returnThreshold)
+                {
+                    return AIStateType.Return;
+                }
             }
 
             if (_brain.TargetContext.HasTarget)

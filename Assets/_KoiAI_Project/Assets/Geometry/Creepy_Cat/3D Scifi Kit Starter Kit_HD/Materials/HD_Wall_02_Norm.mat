@@ -117,7 +117,7 @@ Material:
     - _Glossiness: 0.5
     - _GlossyReflections: 1
     - _Metallic: 0
-    - _MetallicGlossMap: 0.7
+    - _MetallicGlossMap: 0.8
     - _Mode: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.0125
@@ -127,7 +127,7 @@ Material:
     - _Shininess: 0.071379885
     - _Smoothness: 1
     - _SmoothnessTextureChannel: 0
-    - _Smothness: 0.8
+    - _Smothness: 0.9
     - _SpecGlossMap: 0.5
     - _SpecularHighlights: 1
     - _SrcBlend: 1
@@ -145,7 +145,7 @@ Material:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 32, g: 32, b: 32, a: 1}
     - _EmissionColorUI: {r: 1, g: 1, b: 1, a: 1}
-    - _EmssionColor: {r: 5.9921575, g: 5.9921575, b: 5.9921575, a: 1}
+    - _EmssionColor: {r: 47.93726, g: 47.93726, b: 47.93726, a: 1}
     - _Spe: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     - _SpecularColor: {r: 2.9960787, g: 2.9960787, b: 2.9960787, a: 1}

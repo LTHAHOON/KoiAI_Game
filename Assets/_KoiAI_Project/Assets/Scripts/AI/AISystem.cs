@@ -108,14 +108,18 @@ namespace KoiAI.AI
 
         private void Update()
         {
-            for (int i = 0; i < _aiBrains.Count; i++)
+            for (int i = _aiBrains.Count - 1; i >= 0; i--)
             {
-                if (_aiBrains[i])
+                AIBrain aiBrain = _aiBrains[i];
+                if (aiBrain)
                 {
-                    _aiBrains[i].UpdateAIBrain();
+                    aiBrain.UpdateAIBrain();
+                }
+                else
+                {
+                    _aiBrains.RemoveAt(i);
                 }
             }
-            ClearNullAIBrains();
         }
     }
 }
