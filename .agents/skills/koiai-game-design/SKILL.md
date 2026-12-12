@@ -2,7 +2,7 @@
 name: koiai-game-design
 description: >-
   Koi AI 프로젝트의 확정 기획서(세계관, 1~3스테이지 및 보스전 루프, 사망/재도전 규칙,
-  전투·상성·강화 공식, 아이템 테이블)와 최종 결과보고서(아키텍처, 구현 현황, 최적화,
+  전투·강화 규칙, 아이템 테이블)와 최종 결과보고서(아키텍처, 구현 현황, 최적화,
   추후 확장 과제) 레퍼런스. 게임 기획, 밸런스, 스테이지 흐름, 사망/리스폰, 보스전,
   문서 작성 작업 시 참조한다.
 ---
@@ -18,6 +18,7 @@ description: >-
 
 ## 2. 스테이지 루프 및 사망/재도전 규칙 (최신 확정)
 
+- **도입부 스토리 (`StoryScene`)**: `Story_Chapter_01` 연결 및 `StoryGraph` 도입부 흐름 정리 완료 (`Story_Chapter_01 → 02 → 03` 순차 재생).
 - **1스테이지 (몰래 강해지기)**: 상자에서 보안 가이드 문서(비밀번호) 탐색 → 모니터 해킹 미니게임으로 탐지 칩(V) 해금 → 1층 적 11기 처치 → 2층 계단 개방.
 - **2스테이지 (산소 따위 내겐 중요하지않아)**: 2층 상자에서 산소 발생기 접근 코드 탐색 → 전원 차단 및 배관 핸드휠(Space 홀드) 잠금 → 2층 적 9기 처치 → 3층 계단 개방.
 - **3스테이지 (로봇도 감정이 있어!)**: 스플라인 카메라·자동 말풍선 컷신 → `Enemy_Human_02`/`03` 처치 → Roi 구출(B) → `Tab` 전환 및 동료 AI 합류.
@@ -27,22 +28,16 @@ description: >-
   - **최종 보스전 사망**: **보스 HP는 초기화**하되, 1스테이지로 돌아가지 않고 **보스전에서 바로 재시작**한다.
 - **아이템 획득 구조**: 맵 내 상자는 랜덤 배치가 아닌 **고정 배치**이며, **적이 사망할 때 드랍하는 아이템이 랜덤**이다.
 
-## 3. 전투·성장 공식 및 데이터 테이블
+## 3. 전투·강화 규칙 및 데이터 테이블
 
-- **무기 데미지**: `기본 데미지 * (1 + 무기 레벨 / 20)`
-- **기본 피해**: `탄 데미지(0~15) + 무기 데미지(0~15) + 능력 데미지`
-- **최종 피해**: `기본 피해 * 상성 배율 * 부위 배율 * ((100 + 공격력) / (100 + 방어력))`
-- **속성 상성** (플레이어 공격 시에만 적용):
-  - 화염: 빙결 `1.2`, 번개 `1.1`, 없음 `1.1`, 화염/독 `1.0`
-  - 빙결: 번개 `1.2`, 없음 `1.2`, 독 `1.1`, 빙결 `1.0`, 화염 `0.8`
-  - 번개: 없음 `1.2`, 번개/독 `1.1`, 화염 `1.0`, 빙결 `0.9`
-  - 독: 화염/빙결/없음 `1.1`, 번개 `1.0`, 독 `0.9`
-- **강화/속성 비용**:
+- **전투 피해 규칙**: 무기 데미지·최종 피해 공식 및 4속성 상성(화염/빙결/번개/독)은 기획에서 제외하며, 기존 `WeaponData`/`ProjectileData` 직접 데미지 체계를 유지한다.
+- **강화 비용**:
   - 1회 강화: `무기 레벨 * (강화석 2 + 링크 코어 5)`
-  - 속성 부여: `속성 결정체 1 + 링크 코어 7`
 - **데이터 테이블** (`기획/KoiAI_아이템 시스템 테이블.xlsx`):
   - 무기 아이템 테이블: 28행 (`Item_ID` `10000`~, `Sword` 등)
-  - 자원 아이템 테이블: 26행 (`Item_ID` `20000`~; 상자 키, 생명수, 탄약, 슬롯 확장팩, 강화석, 속성 결정체, 링크 코어)
+  - 자원 아이템 테이블: 26행 (`Item_ID` `20000`~; 상자 키, 생명수, 탄약, 슬롯 확장팩, 강화석, 링크 코어 등)
+    - `생명수` (`Item_ID` `20003~20005`, 회복량 15, 수량 3/5/7): 현재 코드 미구현 상태이며 `v1.0`에서 구현 예정이다.
+    - `속성 결정체` (`Item_ID` `20013~20016`): 엑셀 테이블에 행이 존재하나 4속성 시스템 제외에 따라 게임플레이 범위에서 제외되었다.
 
 ## 4. 구현 현황 및 아키텍처 요약 (`Report/KoiAI_결과보고서.pdf` 기준)
 
@@ -51,11 +46,11 @@ description: >-
   - AI: `AISystem` 중앙 루프 + `AIBrain` Feature 조합 + 어그로 공유 + `SetCompanionMode` 동료 AI 전환 (`CharacterSwitchController` 연동).
   - 엔티티/퀘스트: `EntityData`(GUID 영속화) + `EntityIdentity` + `GameplayEvents` + `QuestSystem`.
   - UI: UI Toolkit MVP(`VisualModel`/`VisualView`/`VisualViewInfo`/`VisualPresenter`) + `PopUpManager` 하이브리드 스택(`PopUpWindow_UID`/`PopUpWindow_Canvas`).
-  - 스토리: Unity GraphToolkit (`Story.GraphToolkit.Editor.Assembly` / `Story.GraphToolkit.RuntimeAssembly` 분리).
+  - 스토리: Unity GraphToolkit (`Story.GraphToolkit.Editor.Assembly` / `Story.GraphToolkit.RuntimeAssembly` 분리), `Story_Chapter_01` 연결 및 `StoryGraph` 도입부 흐름 정리 완료 (`Story_Chapter_01 → 02 → 03`).
   - 씬 전환: `CinemachineStoryboard` + Unity Timeline + Signal + `AsyncSceneChanger`.
   - 최적화: URP GRD(Forward+) + `LightCullingSystem` + Fog 보완 → Draw Calls `3,420 → 910`(-73.4%), FPS `109.7 → 180.9`(+64.9%), GPU Frametime `3.2ms → 1.6ms`(-50%).
 - **미해결 및 추후 과제**:
   - 외부/서브에셋 기인 Missing Script 경고 1건 (런타임 영향 없음).
-  - `Story_Chapter_01` 의도적 미연결 상태 (`Chapter_02` → `Chapter_03` 재생).
+  - **체력 회복 아이템(`생명수`) 미구현 — `v1.0` 구현 예정**: `Health.cs` `MaxHealth` 상한 클램프·피해 시에만 `_lastInstigator` 갱신·사망 가드 보완, `HealPotionData`/`HealPotionItem` 및 `ActivePlayer` 기준 회복·스택 차감, 상자 및 적 `ItemPropDropper` 랜덤 드랍 연동.
   - Windows 스탠드얼론 최종 패키징 및 저사양/타 플랫폼 테스트 미수행.
   - **최종 보스전 및 엔딩 크레딧 씬** 구현 예정 (위 확정 사망/재도전 규칙 적용).
