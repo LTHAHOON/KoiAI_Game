@@ -32,7 +32,10 @@ namespace KoiAI.Interact
                 return;
             }
 
-            AudioManager.Instance.PlaySFX(_mainSFXTarget, dataEvent.ItemAudioData, transform.position);
+            if (AudioManager.Instance != null && _mainSFXTarget != null && dataEvent.ItemAudioData != null)
+            {
+                AudioManager.Instance.PlaySFX(_mainSFXTarget, dataEvent.ItemAudioData, transform.position);
+            }
             GameplayEvents.OnCollected?.Invoke(new(_myIdentity, dataEvent.ItemIdentity, 1));
         }
 
@@ -50,9 +53,24 @@ namespace KoiAI.Interact
         private void Awake()
         {
             _myIdentity = GetComponent<EntityIdentity>();
+            _itemPickUpConditionData ??= new ItemPickUpCondition();
         }
-        
-        public ItemPickUpCondition GetItemPickUpConditionData() => _itemPickUpConditionData;
+
+        public void ConfigureRuntime(ItemPickUpConditionBinder binder, AudioSFXTarget sfxTarget)
+        {
+            if (binder != null)
+            {
+                _itemPickUpConditionBinder = binder;
+            }
+            if (sfxTarget != null)
+            {
+                _mainSFXTarget = sfxTarget;
+            }
+            _itemPickUpConditionData ??= new ItemPickUpCondition();
+        }
+
+        public AudioSFXTarget MainSFXTarget => _mainSFXTarget;
+        public ItemPickUpCondition GetItemPickUpConditionData() => _itemPickUpConditionData ??= new ItemPickUpCondition();
         public ItemPickUpConditionBinder GetItemPickUpConditionBinder() => _itemPickUpConditionBinder;
     }
 }

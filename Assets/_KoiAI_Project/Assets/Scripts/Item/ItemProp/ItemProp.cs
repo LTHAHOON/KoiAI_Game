@@ -82,12 +82,15 @@ namespace KoiAI.Item
         [Header("비교 방향: CurXX (==) CompareXX")]
         private ItemPickUpCondition _itemPickUpCondition;
         private bool _suppressDefaultAmmoCreation;
+        private int _runtimeItemCount;
     
         public ItemData ItemData => _itemData;
         public AudioData ItemAudioData => _itemAudioData;
         public ItemPickUpCondition ItemPickUpCondition => _itemPickUpCondition;
         public EntityIdentity ItemIdentity { get; private set; }
         public bool SuppressDefaultAmmoCreation => _suppressDefaultAmmoCreation;
+        public int RuntimeItemCount => _runtimeItemCount;
+        public int EffectiveItemCount => _runtimeItemCount > 0 ? _runtimeItemCount : (_itemData != null ? _itemData.ItemCount : 0);
 
         public static ItemPickUpEvent Create(ItemData itemData)
         {
@@ -120,6 +123,11 @@ namespace KoiAI.Item
         {
             _suppressDefaultAmmoCreation = suppress;
         }
+
+        public void SetRuntimeItemCount(int count)
+        {
+            _runtimeItemCount = Mathf.Max(0, count);
+        }
     }
 
     [RequireComponent(typeof(MeshRenderer), typeof(MeshFilter), typeof(EntityIdentity))]
@@ -139,6 +147,7 @@ namespace KoiAI.Item
         private float _pickupBlockedUntil;
 
         public ItemData ItemData => _itemPickUpEvent.ItemData;
+        public int EffectiveItemCount => _itemPickUpEvent.EffectiveItemCount;
         private void Awake()
         {
             _meshRenderer = GetComponent<MeshRenderer>();
@@ -194,6 +203,15 @@ namespace KoiAI.Item
             ItemPickUpSize ownerSize,
             bool suppressDefaultAmmoCreation)
         {
+            InitializeRuntime(itemData, ownerSize, suppressDefaultAmmoCreation, 0);
+        }
+
+        public void InitializeRuntime(
+            ItemData itemData,
+            ItemPickUpSize ownerSize,
+            bool suppressDefaultAmmoCreation,
+            int runtimeItemCount)
+        {
             if (itemData == null)
             {
                 return;
@@ -243,6 +261,7 @@ namespace KoiAI.Item
                     runtimeCondition);
             }
             _itemPickUpEvent.SetSuppressDefaultAmmoCreation(suppressDefaultAmmoCreation);
+            _itemPickUpEvent.SetRuntimeItemCount(runtimeItemCount);
             _itemIdentity.SetEntityData(itemData);
             SetItemProp();
         }

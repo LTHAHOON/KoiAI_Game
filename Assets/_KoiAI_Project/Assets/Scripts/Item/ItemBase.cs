@@ -52,7 +52,8 @@ namespace KoiAI.Item
             item = null;
             return false;
         }
-        public abstract void UseItem();
+        public void UseItem() => TryUseItem();
+        public abstract bool TryUseItem();
         public abstract ItemData GetItemData();
 
         protected ItemData InitializedItemData => _itemData;

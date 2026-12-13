@@ -36,7 +36,9 @@ description: >-
 - **데이터 테이블** (`기획/KoiAI_아이템 시스템 테이블.xlsx`):
   - 무기 아이템 테이블: 28행 (`Item_ID` `10000`~, `Sword` 등)
   - 자원 아이템 테이블: 26행 (`Item_ID` `20000`~; 상자 키, 생명수, 탄약, 슬롯 확장팩, 강화석, 링크 코어 등)
-    - `생명수` (`Item_ID` `20003~20005`, 회복량 15, 수량 3/5/7): 현재 코드 미구현 상태이며 `v1.0`에서 구현 예정이다.
+    - `생명수` (`Item_ID` `20003~20005`, 회복량 15, 수량 3/5/7, 최대 스택 30): RM #6/#9에서 `HealPotionData`/`HealPotionItem`, `Health` 회복 상한·사망 가드·`_lastInstigator` 보호, `ActivePlayer` 기준 `F` 키 사용 및 스택 처리, 1스테이지 `Crate_01` 고정 드랍, `ItemPropDropper` Fisher-Yates 랜덤 드랍 개편 및 적 프리팹 5종 연동, 회복 VFX/HUD 연출을 구현 완료했다.
+    - RM #6 후속 연출은 캐릭터 주위에 작게 올라오는 녹색 안개를 사용한다. 인벤토리에서 아이템 사용이 거절되면 해당 슬롯이 좌우로 흔들리며 수량을 유지한다.
+    - 중복 무기 사용으로 탄약을 받는 경우 탄약이 인벤토리에 추가된 뒤 중복 무기를 소모한다. 빈 슬롯이 없거나 Z-drop 후 재습득해 기본 탄약 생성이 억제된 중복 무기이면 사용을 거절하고 공통 슬롯 좌우 흔들림과 함께 무기와 탄약 수량을 유지한다.
     - `속성 결정체` (`Item_ID` `20013~20016`): 엑셀 테이블에 행이 존재하나 4속성 시스템 제외에 따라 게임플레이 범위에서 제외되었다.
 
 ## 4. 구현 현황 및 아키텍처 요약 (`Report/KoiAI_결과보고서.pdf` 기준)
@@ -49,8 +51,8 @@ description: >-
   - 스토리: Unity GraphToolkit (`Story.GraphToolkit.Editor.Assembly` / `Story.GraphToolkit.RuntimeAssembly` 분리), `Story_Chapter_01` 연결 및 `StoryGraph` 도입부 흐름 정리 완료 (`Story_Chapter_01 → 02 → 03`).
   - 씬 전환: `CinemachineStoryboard` + Unity Timeline + Signal + `AsyncSceneChanger`.
   - 최적화: URP GRD(Forward+) + `LightCullingSystem` + Fog 보완 → Draw Calls `3,420 → 910`(-73.4%), FPS `109.7 → 180.9`(+64.9%), GPU Frametime `3.2ms → 1.6ms`(-50%).
+  - 아이템: `HealPotionData`/`HealPotionItem`은 `Health`의 회복 상한과 사망 가드를 적용하고, `ActivePlayer` 기준으로 생명수 사용과 슬롯 수량을 처리한다. `Crate_01` 고정 드랍과 `ItemPropDropper`의 Fisher-Yates 랜덤 드랍을 적 프리팹 5종에 연동했다(RM #6/#9).
 - **미해결 및 추후 과제**:
   - 외부/서브에셋 기인 Missing Script 경고 1건 (런타임 영향 없음).
-  - **체력 회복 아이템(`생명수`) 미구현 — `v1.0` 구현 예정**: `Health.cs` `MaxHealth` 상한 클램프·피해 시에만 `_lastInstigator` 갱신·사망 가드 보완, `HealPotionData`/`HealPotionItem` 및 `ActivePlayer` 기준 회복·스택 차감, 상자 및 적 `ItemPropDropper` 랜덤 드랍 연동.
   - Windows 스탠드얼론 최종 패키징 및 저사양/타 플랫폼 테스트 미수행.
   - **최종 보스전 및 엔딩 크레딧 씬** 구현 예정 (위 확정 사망/재도전 규칙 적용).

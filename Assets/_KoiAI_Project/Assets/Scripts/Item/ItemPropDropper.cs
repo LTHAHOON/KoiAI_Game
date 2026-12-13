@@ -23,6 +23,11 @@ namespace KoiAI.Item
         [EnableIf(nameof(_useRandomItemProp))]
         [SerializeField, Min(1)]
         private int _minDropItemPropCount = 1;
+        [AllowNesting]
+        [EnableIf(nameof(_useRandomItemProp))]
+        [Tooltip("0이면 드랍 리스트 전체 개수를 최대치로 사용합니다.")]
+        [SerializeField, Min(0)]
+        private int _maxDropItemPropCount = 0;
         [SerializeField]
         private float _dropRadius = 5f;
         [SerializeField]
@@ -82,14 +87,15 @@ namespace KoiAI.Item
                 return;
             }
 
-            int maxTargetIndex = ResolveMaxTargetIndex(_dropItemPropList.Count);
-            if (maxTargetIndex < 0)
+            List<int> selectedIndices = ResolveDropIndices(_dropItemPropList.Count);
+            if (selectedIndices.Count == 0)
             {
                 return;
             }
 
-            for (int i = 0; i <= maxTargetIndex; ++i)
+            for (int idx = 0; idx < selectedIndices.Count; ++idx)
             {
+                int i = selectedIndices[idx];
                 ItemProp newDropItemProp = UnityEngine.Object.Instantiate(_dropItemPropList[i], origin, Quaternion.identity);
                 if (!newDropItemProp)
                 {
@@ -104,16 +110,17 @@ namespace KoiAI.Item
 
         private void DropFromItemDataList(Vector3 origin, float dropScale, ItemPickUpSize ownerSize)
         {
-            int maxTargetIndex = ResolveMaxTargetIndex(_dropItemDataList.Count);
-            if (maxTargetIndex < 0)
+            List<int> selectedIndices = ResolveDropIndices(_dropItemDataList.Count);
+            if (selectedIndices.Count == 0)
             {
                 return;
             }
 
             dropScale = Mathf.Max(0.1f, dropScale);
 
-            for (int i = 0; i <= maxTargetIndex; ++i)
+            for (int idx = 0; idx < selectedIndices.Count; ++idx)
             {
+                int i = selectedIndices[idx];
                 ItemData itemData = _dropItemDataList[i];
                 if (!itemData)
                 {
@@ -170,24 +177,42 @@ namespace KoiAI.Item
             return targetPos;
         }
 
-        private int ResolveMaxTargetIndex(int totalCount)
+        public List<int> ResolveDropIndices(int totalCount)
         {
+            List<int> indices = new(Mathf.Max(0, totalCount));
             if (totalCount <= 0)
             {
-                return -1;
+                return indices;
             }
 
-            if (_useRandomItemProp)
+            for (int i = 0; i < totalCount; i++)
             {
-                if (_minDropItemPropCount > totalCount)
-                {
-                    Debug.LogError("Error: _minDropItemPropCount은 드랍 리스트 개수보다 클 수 없습니다.");
-                    return -1;
-                }
-                return UnityEngine.Random.Range(_minDropItemPropCount - 1, totalCount);
+                indices.Add(i);
             }
 
-            return totalCount - 1;
+            if (!_useRandomItemProp)
+            {
+                return indices;
+            }
+
+            int minCount = Mathf.Clamp(_minDropItemPropCount, 1, totalCount);
+            int maxCount = _maxDropItemPropCount > 0
+                ? Mathf.Clamp(_maxDropItemPropCount, minCount, totalCount)
+                : totalCount;
+            int dropCount = UnityEngine.Random.Range(minCount, maxCount + 1);
+
+            // Fisher-Yates 부분 셔플로 리스트 전체에서 균등 비복원 무작위 추출
+            for (int i = 0; i < dropCount; i++)
+            {
+                int swapIndex = UnityEngine.Random.Range(i, totalCount);
+                (indices[i], indices[swapIndex]) = (indices[swapIndex], indices[i]);
+            }
+
+            if (dropCount < indices.Count)
+            {
+                indices.RemoveRange(dropCount, indices.Count - dropCount);
+            }
+            return indices;
         }
 
         public bool TryDropItemProp(ItemData itemData, Vector3 origin, Vector3 forward)
@@ -219,6 +244,25 @@ namespace KoiAI.Item
             ItemPickUpSize ownerSize,
             bool suppressDefaultAmmoCreation)
         {
+            return TryDropItemProp(
+                itemData,
+                origin,
+                forward,
+                dropScale,
+                ownerSize,
+                suppressDefaultAmmoCreation,
+                0);
+        }
+
+        public bool TryDropItemProp(
+            ItemData itemData,
+            Vector3 origin,
+            Vector3 forward,
+            float dropScale,
+            ItemPickUpSize ownerSize,
+            bool suppressDefaultAmmoCreation,
+            int runtimeItemCount)
+        {
             if (itemData == null || !_runtimeItemPropPrefab)
             {
                 return false;
@@ -242,7 +286,8 @@ namespace KoiAI.Item
             droppedItem.InitializeRuntime(
                 itemData,
                 ownerSize,
-                suppressDefaultAmmoCreation);
+                suppressDefaultAmmoCreation,
+                runtimeItemCount);
             droppedItem.transform.localScale = Vector3.one * dropScale;
             droppedItem.BeginPickupGrace(0.75f);
             float groundOffset = PrepareDropGroundOffset(droppedItem, 0.15f * dropScale);

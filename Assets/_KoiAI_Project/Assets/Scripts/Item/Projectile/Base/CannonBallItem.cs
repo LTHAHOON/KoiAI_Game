@@ -59,33 +59,28 @@ namespace KoiAI.Item
             return _isControllerInitialized;
         }
 
-        public override void UseItem()
+        public override bool TryUseItem()
         {
-            if (!_equipmentFeature)
+            if (!_equipmentFeature || !_cannonBallData)
             {
-                return;
+                return false;
             }
-            //장착된 슬롯(무기) 가져오기
             Slot weaponSlot = _equipmentFeature.GetSelectedSlot(ItemSlotType.Equipped);
-            //해당 슬롯에 있는 아이템(무기) 가져오기
-            ItemBase weaponItem = weaponSlot.GetItem();
-            if (weaponItem == null)
+            if (!weaponSlot || weaponSlot.GetItem() is not CannonItem cannonItem)
             {
-                return;
-            }
-            if (weaponItem.TryGetItemChildClass<CannonItem>(out CannonItem cannonItem))
-            {
-                CannonData cannonData = cannonItem.GetCannonData();
-                //같은 포탄 프리팹을 사용하는 데이터면 수량이 달라도 장전할 수 있습니다.
-                if(cannonData.CannonBallData.ProjectileType == _cannonBallData.ProjectileType
-                   && cannonData.CannonBallData.ItemPrefab == _cannonBallData.ItemPrefab)
-                {
-                    cannonItem.OnLoadCannonBall(_cannonBallData);
-                    ItemSlotType curSlotType = GetCurrentSlotType();
-                    _equipmentFeature.RemoveItemInSlot(this);
-                }
+                return false;
             }
 
+            CannonBallData compatibleAmmo = cannonItem.GetCannonData()?.CannonBallData;
+            if (!compatibleAmmo || compatibleAmmo.ProjectileType != _cannonBallData.ProjectileType ||
+                compatibleAmmo.ItemPrefab != _cannonBallData.ItemPrefab)
+            {
+                return false;
+            }
+
+            cannonItem.OnLoadCannonBall(_cannonBallData);
+            _equipmentFeature.RemoveItemInSlot(this);
+            return true;
         }
 
         public bool IsEmptyController() => !_isControllerInitialized;

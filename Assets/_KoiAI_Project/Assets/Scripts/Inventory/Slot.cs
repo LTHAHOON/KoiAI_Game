@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
@@ -31,10 +32,17 @@ namespace KoiAI.Item
         private PlayerController _externalWeaponOwner;
         private int _slotIndex;
         private RectTransform _rectTransform;
+        private Vector2 _defaultItemDataParentPos;
+        private bool _hasDefaultItemDataParentPos;
         private bool _isSelected = false;
         private void Awake()
         {
             _rectTransform = GetComponent<RectTransform>();
+            if (_itemDataParent)
+            {
+                _defaultItemDataParentPos = _itemDataParent.anchoredPosition;
+                _hasDefaultItemDataParentPos = true;
+            }
         }
 
         public void Init(int slotIndex, ItemSlotType itemSlotType, StringBuilder sb)
@@ -119,18 +127,47 @@ namespace KoiAI.Item
         public void ClearSlot(bool bDestroy)
         {
             _itemCountText.text = "";
+            ItemBase itemToClear = _item;
+            _item = null;
             if (bDestroy)
             {
-                if (_item != null && _item.gameObject.scene.IsValid() && _item.gameObject.scene.isLoaded)
+                if (itemToClear != null && itemToClear.gameObject.scene.IsValid() && itemToClear.gameObject.scene.isLoaded)
                 {
-                    Destroy(_item.GetItemUI());
-                    Destroy(_item.gameObject);
+                    Renderer itemUI = itemToClear.GetItemUI();
+                    if (itemUI != null)
+                    {
+                        Destroy(itemUI.gameObject);
+                    }
+                    Destroy(itemToClear.gameObject);
                 }
             }
-            else
+        }
+
+        public void PlayUseBlockedFeedback()
+        {
+            if (!_itemDataParent)
             {
-                _item = null;
+                return;
             }
+
+            if (!_hasDefaultItemDataParentPos)
+            {
+                _defaultItemDataParentPos = _itemDataParent.anchoredPosition;
+                _hasDefaultItemDataParentPos = true;
+            }
+
+            _itemDataParent.DOKill();
+            _itemDataParent.anchoredPosition = _defaultItemDataParentPos;
+            _itemDataParent.DOShakeAnchorPos(0.22f, new Vector2(8f, 0f), 20, 0f, false, true)
+                .SetUpdate(true)
+                .SetLink(gameObject)
+                .OnComplete(() =>
+                {
+                    if (_itemDataParent)
+                    {
+                        _itemDataParent.anchoredPosition = _defaultItemDataParentPos;
+                    }
+                });
         }
     
 
