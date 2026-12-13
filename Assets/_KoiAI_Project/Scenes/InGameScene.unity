@@ -2558,8 +2558,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 50, y: 17, z: 50}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 42, y: 17, z: 36}
+  m_BoxOffset: {x: 5, y: 0, z: -7.5}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -6242,8 +6242,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 72.2, y: 17, z: 50}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 44, y: 18.5, z: 36}
+  m_BoxOffset: {x: -11.5, y: -3.04, z: -5.5}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -6253,7 +6253,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 7
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
@@ -8752,6 +8752,71 @@ Transform:
   m_Children: []
   m_Father: {fileID: 271492366}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &465760389
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 465760390}
+  - component: {fileID: 465760391}
+  m_Layer: 0
+  m_Name: Reflection Probe Volume (29)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &465760390
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 465760389}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -147.24, y: -20.06, z: -109.08}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1519258407}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!215 &465760391
+ReflectionProbe:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 465760389}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Type: 0
+  m_Mode: 0
+  m_RefreshMode: 1
+  m_TimeSlicingMode: 0
+  m_Resolution: 256
+  m_UpdateFrequency: 0
+  m_BoxSize: {x: 45.745705, y: 17, z: 36}
+  m_BoxOffset: {x: 4.2, y: 0, z: 8}
+  m_NearClip: 0.01
+  m_FarClip: 500
+  m_ShadowDistance: 100
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 64
+  m_IntensityMultiplier: 0.9
+  m_BlendDistance: 15
+  m_HDR: 1
+  m_BoxProjection: 1
+  m_RenderDynamicObjects: 0
+  m_UseOcclusionCulling: 1
+  m_Importance: 1
+  m_CustomBakedTexture: {fileID: 0}
 --- !u!1 &469275622 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8327214499166023727, guid: 5834b2cc212511a47b14b88182df4a9e, type: 3}
@@ -8956,8 +9021,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 120.6, y: 17, z: 38.7}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 115.6, y: 17, z: 35.8}
+  m_BoxOffset: {x: 2.5, y: 0, z: 3.6}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -10118,8 +10183,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 30, y: 17, z: 45}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 26.5, y: 17, z: 45}
+  m_BoxOffset: {x: 1.75, y: 0, z: 0}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -11360,8 +11425,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 26.9, y: 17, z: 38}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 26.5, y: 17, z: 36}
+  m_BoxOffset: {x: -0.25, y: 0, z: 0}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -11371,7 +11436,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 4
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
@@ -13189,8 +13254,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 30, y: 17, z: 45}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 26.5, y: 17, z: 45}
+  m_BoxOffset: {x: 1.75, y: 0, z: 0}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -18505,8 +18570,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 30, y: 17, z: 30}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 23.5, y: 17, z: 23.5}
+  m_BoxOffset: {x: -1.77, y: 4, z: 2.41}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -18516,7 +18581,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 2
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
@@ -18877,7 +18942,7 @@ MonoBehaviour:
   RecenteringTarget: 2
   HorizontalAxis:
     Value: 0
-    Center: -180
+    Center: 180
     Range: {x: -180, y: 180}
     Wrap: 1
     Recentering:
@@ -21335,8 +21400,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 45, y: 17, z: 152.2}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 42, y: 18.5, z: 70}
+  m_BoxOffset: {x: -2, y: -2.62, z: -13}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -21346,7 +21411,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 7
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
@@ -21556,8 +21621,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 33.3, y: 17, z: 40}
-  m_BoxOffset: {x: 8.4, y: 0, z: 0}
+  m_BoxSize: {x: 29.8, y: 17, z: 40}
+  m_BoxOffset: {x: 10.1, y: 0, z: 0}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -21567,7 +21632,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 5
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
@@ -29793,8 +29858,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 33.3, y: 17, z: 40}
-  m_BoxOffset: {x: -8.4, y: 0, z: 0}
+  m_BoxSize: {x: 28.5, y: 17, z: 40}
+  m_BoxOffset: {x: -8.1, y: 0, z: 0}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -29804,7 +29869,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 5
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
@@ -30215,8 +30280,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 72.2, y: 17, z: 50}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 44, y: 17, z: 36}
+  m_BoxOffset: {x: -11.5, y: 0, z: 8}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -31364,8 +31429,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 19, y: 17, z: 23.1}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 27.6, y: 17, z: 30}
+  m_BoxOffset: {x: 2.63, y: 0, z: -1.4}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -34418,6 +34483,7 @@ Transform:
   - {fileID: 151452462}
   - {fileID: 353333247}
   - {fileID: 1246706629}
+  - {fileID: 465760390}
   - {fileID: 931059811}
   - {fileID: 476387277}
   - {fileID: 1087255667}
@@ -35993,8 +36059,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 26.9, y: 17, z: 38}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 23.5, y: 17, z: 36}
+  m_BoxOffset: {x: 1.7, y: 0, z: 0}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -36004,7 +36070,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 4
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
@@ -37749,8 +37815,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 30, y: 17, z: 45}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 31.3, y: 17, z: 45}
+  m_BoxOffset: {x: -0.65, y: 0, z: 0}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -38587,8 +38653,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 10, y: 17, z: 19.37}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 21, y: 17, z: 38.3}
+  m_BoxOffset: {x: 0, y: 0, z: 6.65}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -38598,7 +38664,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 5
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
@@ -43283,8 +43349,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 10, y: 17, z: 19.37}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 34, y: 17, z: 31.3}
+  m_BoxOffset: {x: 0, y: 0, z: -6.55}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -43294,7 +43360,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 5
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
@@ -44933,8 +44999,8 @@ ReflectionProbe:
   m_TimeSlicingMode: 0
   m_Resolution: 256
   m_UpdateFrequency: 0
-  m_BoxSize: {x: 10, y: 17, z: 19.37}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_BoxSize: {x: 18, y: 17, z: 27.3}
+  m_BoxOffset: {x: 0, y: 0, z: -4.54}
   m_NearClip: 0.01
   m_FarClip: 500
   m_ShadowDistance: 100
@@ -44944,7 +45010,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 5
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
