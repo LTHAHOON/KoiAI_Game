@@ -25,6 +25,8 @@ namespace KoiAI.Health
         private Vector3 _defaultScale = Vector3.one;
         private bool _hasDefaultScale;
         private Tween _healColorTween;
+
+        protected override bool ShouldDestroyOnZeroHealth => false;
     
         private void OnDisable()
         {

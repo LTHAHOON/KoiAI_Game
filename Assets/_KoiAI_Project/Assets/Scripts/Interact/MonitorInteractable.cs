@@ -94,9 +94,12 @@ namespace KoiAI.Interact
             _monitorScreenView.OnInteractToCheckPin -= Interact;
             _monitorScreenView.Hide();
             InputService.PlayerIA.Monitor.SetCallbacks(null);
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
-            InputService.SetEnableActionMap(InputActionMapContext.Player);
+            if (PopUpManager.CanRestoreGameplayInput)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                InputService.SetEnableActionMap(InputActionMapContext.Player);
+            }
         }
 
 

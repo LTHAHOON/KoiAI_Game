@@ -60,6 +60,24 @@ namespace KoiAI.Quest
             {
                 GameManager.Instance.OnCutSceneEnded -= OnStartCutSceneEnded;
             }
+
+            foreach (QuestObjectiveController controller in _inProgressObjectives)
+            {
+                controller?.UnsubscribeEvents();
+            }
+
+            foreach (QuestObjectiveController controller in _completedObjectives)
+            {
+                controller?.UnsubscribeEvents();
+            }
+
+            _inProgressObjectives.Clear();
+            _completedObjectives.Clear();
+
+            if (Instance == this)
+            {
+                Instance = null;
+            }
         }
 
         private void OnStartCutSceneEnded()
@@ -233,17 +251,55 @@ namespace KoiAI.Quest
             AcceptQuest(questData.QuestID);
         }
 
+        public void FailCurrentQuest()
+        {
+            FailOuestObjective();
+        }
+
         public void FailOuestObjective()
         {
-            Debug.Log("Fail");
-            //나중에 선택사항 추가해서 삭제 안되게 하기
             foreach (QuestObjectiveController controller in _inProgressObjectives)
             {
-                _questObjectivePool.Return(controller.ObjectiveView);
+                if (controller == null)
+                {
+                    continue;
+                }
+
+                controller.UnsubscribeEvents();
+                if (controller.ObjectiveView != null && _questObjectivePool != null)
+                {
+                    _questObjectivePool.Return(controller.ObjectiveView);
+                }
             }
+
+            foreach (QuestObjectiveController controller in _completedObjectives)
+            {
+                if (controller == null)
+                {
+                    continue;
+                }
+
+                controller.UnsubscribeEvents();
+                if (controller.ObjectiveView != null && _questObjectivePool != null)
+                {
+                    _questObjectivePool.Return(controller.ObjectiveView);
+                }
+            }
+
             _inProgressObjectives.Clear();
             _completedObjectives.Clear();
-            _questView.FailView(_questDataList[_curQuestIndex]);
+
+            if (_questView != null)
+            {
+                if (_questDataList != null && _curQuestIndex >= 0 && _curQuestIndex < _questDataList.Count)
+                {
+                    _questView.FailView(_questDataList[_curQuestIndex]);
+                }
+                else
+                {
+                    _questView.FailView();
+                }
+            }
         }
 
         private QuestObjectiveController CreateQuestObjectiveControl(long questID, QuestObjectiveData objectiveData, QuestObjectiveView objectiveView)

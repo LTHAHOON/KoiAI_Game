@@ -57,6 +57,7 @@ namespace KoiAI.Player
         private UnityEngine.Camera _camera;
         private Vector2 _input = Vector2.zero;
         private Vector3 _targetAngle = Vector3.zero;
+        private bool _isDestroyed;
     
         public override void Init(PlayerFeatureValueData playerFeatureValueData = null, 
             PlayerFeatureExtensionData playerFeatureExtensionData = null)
@@ -73,9 +74,19 @@ namespace KoiAI.Player
             _surfaceAngleFinder = new(_valueData.SurfaceCheckDistance + _extensionValueData.SurfaceCheckDistanceMod);
             TryGetComponent(out _playerMovement);
             TryGetComponent(out _gravityControl);
-            InputService.PlayerIA.Player.Move.started += OnRotation;
-            InputService.PlayerIA.Player.Move.performed += OnRotation;
-            InputService.PlayerIA.Player.Move.canceled += OnRotation;
+            if (InputService.PlayerIA != null)
+            {
+                DisConnectPlayerIA();
+                InputService.PlayerIA.Player.Move.started += OnRotation;
+                InputService.PlayerIA.Player.Move.performed += OnRotation;
+                InputService.PlayerIA.Player.Move.canceled += OnRotation;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            _isDestroyed = true;
+            DisConnectPlayerIA();
         }
     
         private void OnEnable()
@@ -173,7 +184,7 @@ namespace KoiAI.Player
 
         public void OnRotation(InputAction.CallbackContext context)
         {
-            if (!isActiveAndEnabled)
+            if (_isDestroyed || !this || !isActiveAndEnabled)
             {
                 return;
             }
@@ -196,6 +207,12 @@ namespace KoiAI.Player
 
         public void ConnectPlayerIA()
         {
+            if (_isDestroyed || !this || InputService.PlayerIA == null)
+            {
+                return;
+            }
+
+            DisConnectPlayerIA();
             InputService.ReconnectInputAction();
             InputService.PlayerIA.Player.Move.started += OnRotation;
             InputService.PlayerIA.Player.Move.performed += OnRotation;
@@ -204,6 +221,11 @@ namespace KoiAI.Player
 
         public void DisConnectPlayerIA()
         {
+            if (InputService.PlayerIA == null)
+            {
+                return;
+            }
+
             InputService.PlayerIA.Player.Move.started -= OnRotation;
             InputService.PlayerIA.Player.Move.performed -= OnRotation;
             InputService.PlayerIA.Player.Move.canceled -= OnRotation;

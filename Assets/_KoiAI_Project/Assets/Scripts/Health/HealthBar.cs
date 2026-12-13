@@ -13,16 +13,15 @@ namespace KoiAI.Health
         private IDisposable _healthSubscription;
         private bool _destroyOnDeath = true;
 
-        public bool DestroyOnDeath => _destroyOnDeath;
+        public bool DestroyOnDeath => _destroyOnDeath && ShouldDestroyOnZeroHealth;
+        protected virtual bool ShouldDestroyOnZeroHealth => true;
 
         public void Init(Health health, HealthBarData healthBarData, float curHealth, float maxHealth)
         {
             _destroyOnDeath = healthBarData == null || healthBarData.HealthBarType != HealthBarType.BaseUI;
             _maxHealth = maxHealth;
-            BindHealth(health);
-            float normHealth = maxHealth > 0f ? Mathf.Clamp01(curHealth / maxHealth) : 0f;
-            SetHealthBarValue(normHealth);
             Init(healthBarData);
+            BindHealth(health, curHealth, maxHealth);
         }
 
         public void Rebind(Health health)
@@ -32,13 +31,16 @@ namespace KoiAI.Health
                 return;
             }
 
-            _maxHealth = health.MaxHealth;
-            BindHealth(health);
+            if (health.HealthData != null && health.HealthData.HealthBarData != null)
+            {
+                Init(health.HealthData.HealthBarData);
+            }
+
             OnRebound();
-            ChangeHealthBar(health.CurrentHealth);
+            BindHealth(health, health.CurrentHealth, health.MaxHealth);
         }
 
-        private void BindHealth(Health health)
+        private void BindHealth(Health health, float curHealth, float maxHealth)
         {
             UnbindHealth();
 
@@ -48,16 +50,29 @@ namespace KoiAI.Health
                 return;
             }
 
-            _boundHealth.OnHealed += HandleHealed;
-            _healthSubscription = _boundHealth.CurrentHealthReactive.Subscribe(currentHealth =>
+            _maxHealth = maxHealth;
+            float normHealth = maxHealth > 0f ? Mathf.Clamp01(curHealth / maxHealth) : 0f;
+            SetHealthBarValue(normHealth);
+
+            if (curHealth <= 0f && DestroyOnDeath)
             {
-                ChangeHealthBar(currentHealth);
-                if (currentHealth <= 0f && _destroyOnDeath)
+                HealthBarManager.Instance?.RemoveHealthBar(health);
+                Destroy(gameObject);
+                return;
+            }
+
+            _boundHealth.OnHealed += HandleHealed;
+            _healthSubscription = _boundHealth.CurrentHealthReactive
+                .Skip(1)
+                .Subscribe(currentHealth =>
                 {
-                    HealthBarManager.Instance?.RemoveHealthBar(health);
-                    Destroy(gameObject);
-                }
-            });
+                    ChangeHealthBar(currentHealth);
+                    if (currentHealth <= 0f && DestroyOnDeath)
+                    {
+                        HealthBarManager.Instance?.RemoveHealthBar(health);
+                        Destroy(gameObject);
+                    }
+                });
         }
 
         private void UnbindHealth()
@@ -87,7 +102,6 @@ namespace KoiAI.Health
 
         protected virtual void OnHealed(float healedAmount) { }
         protected virtual void OnRebound() { }
-
 
         private void ChangeHealthBar(float currentHealth)
         {

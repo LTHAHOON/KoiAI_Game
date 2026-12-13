@@ -82,21 +82,10 @@ namespace KoiAI.Item
                 return;
             }
 
-            if (_dropItemPropList == null || _dropItemPropList.Count <= 0)
+            List<ItemProp> selectedProps = SelectDropItems(_dropItemPropList);
+            for (int i = 0; i < selectedProps.Count; ++i)
             {
-                return;
-            }
-
-            List<int> selectedIndices = ResolveDropIndices(_dropItemPropList.Count);
-            if (selectedIndices.Count == 0)
-            {
-                return;
-            }
-
-            for (int idx = 0; idx < selectedIndices.Count; ++idx)
-            {
-                int i = selectedIndices[idx];
-                ItemProp newDropItemProp = UnityEngine.Object.Instantiate(_dropItemPropList[i], origin, Quaternion.identity);
+                ItemProp newDropItemProp = UnityEngine.Object.Instantiate(selectedProps[i], origin, Quaternion.identity);
                 if (!newDropItemProp)
                 {
                     continue;
@@ -110,23 +99,17 @@ namespace KoiAI.Item
 
         private void DropFromItemDataList(Vector3 origin, float dropScale, ItemPickUpSize ownerSize)
         {
-            List<int> selectedIndices = ResolveDropIndices(_dropItemDataList.Count);
-            if (selectedIndices.Count == 0)
+            List<ItemData> selectedItems = SelectDropItems(_dropItemDataList);
+            if (selectedItems.Count == 0)
             {
                 return;
             }
 
             dropScale = Mathf.Max(0.1f, dropScale);
 
-            for (int idx = 0; idx < selectedIndices.Count; ++idx)
+            for (int i = 0; i < selectedItems.Count; ++i)
             {
-                int i = selectedIndices[idx];
-                ItemData itemData = _dropItemDataList[i];
-                if (!itemData)
-                {
-                    continue;
-                }
-
+                ItemData itemData = selectedItems[i];
                 ItemProp newDropItemProp = UnityEngine.Object.Instantiate(_runtimeItemPropPrefab, origin, Quaternion.identity);
                 if (!newDropItemProp)
                 {
@@ -175,6 +158,37 @@ namespace KoiAI.Item
             }
 
             return targetPos;
+        }
+
+        private List<T> SelectDropItems<T>(IReadOnlyList<T> sourceList) where T : UnityEngine.Object
+        {
+            List<T> candidates = new();
+            if (sourceList == null || sourceList.Count == 0)
+            {
+                return candidates;
+            }
+
+            for (int i = 0; i < sourceList.Count; i++)
+            {
+                if (sourceList[i] != null)
+                {
+                    candidates.Add(sourceList[i]);
+                }
+            }
+
+            if (candidates.Count == 0 || !_useRandomItemProp)
+            {
+                return candidates;
+            }
+
+            List<int> selectedIndices = ResolveDropIndices(candidates.Count);
+            List<T> selected = new(selectedIndices.Count);
+            for (int i = 0; i < selectedIndices.Count; i++)
+            {
+                selected.Add(candidates[selectedIndices[i]]);
+            }
+
+            return selected;
         }
 
         public List<int> ResolveDropIndices(int totalCount)

@@ -24,6 +24,12 @@ namespace KoiAI.UI
         private SceneReference _loadSceneReference;
          
         private UIScaleTransition _gameIconScaleTransition;
+        private bool _isLoadingTargetScene;
+        private bool _resumeOnEnable;
+        private int _transitionAttemptId;
+        private CancellationTokenSource _transitionCts;
+        private SceneReference _pendingTargetScene;
+        private bool _pendingSkipStartCutScene;
         
         protected override void Initalize(UIDocument uiDocument, ref LoadingScreenView visualView, LoadingScreenViewInfo visualViewInfo)
         {
@@ -40,29 +46,153 @@ namespace KoiAI.UI
             }, TrickleDown.TrickleDown);
         }
 
+        private void OnEnable()
+        {
+            if (_resumeOnEnable)
+            {
+                _resumeOnEnable = false;
+                OnEndLoadingScreenEnter_Signal();
+            }
+        }
+
+        private void OnDisable()
+        {
+            // 외부 Timeline의 진입 신호는 비활성화 중 지나가도 재전송되지 않는다.
+            _resumeOnEnable = true;
+            CancelTransitionLifecycle();
+        }
+
+        private void OnDestroy()
+        {
+            CancelTransitionLifecycle();
+        }
+
+        private void CancelTransitionLifecycle()
+        {
+            _transitionAttemptId++;
+            _isLoadingTargetScene = false;
+            if (_transitionCts != null)
+            {
+                _transitionCts.Cancel();
+                _transitionCts.Dispose();
+                _transitionCts = null;
+            }
+
+            AsyncSceneChanger.NotifyRunnerInvalidated(this);
+        }
+
         //TODO: FadeOut-End 타임라인 시그널로 인해 호출되어 목표 씬으로 전환합니다.
         public void OnEndLoadingScreenEnter_Signal()
         {
-            SceneReference targetScene = LoadingScreenNavigation.ConsumeNextScene() ?? _loadSceneReference;
-            if (targetScene == null || string.IsNullOrEmpty(targetScene.ScenePath))
+            if (!isActiveAndEnabled)
             {
-                Debug.LogError("Error: Target SceneReference is null or empty");
+                _resumeOnEnable = true;
                 return;
             }
 
-            LoadingScreenView visualView = GetVisualView();
-            CancellationToken cancellationToken = gameObject.GetCancellationTokenOnDestroy();
-            
-            //로딩 화면에서 인게임 화면으로 갈 때는 메모리를 줄이기 위해서 Unload를 해줍니다.(Single대신 Additive + Unload 사용)
-            IAsyncSceneChangeHandler sceneChangeHandler =  AsyncSceneChanger.CreateAsyncSceneLoadHandler();
-            sceneChangeHandler
-                .SetLoadSceneMode(LoadSceneMode.Additive)
-                .SetLoadDelayTime(0.7f)
-                .SetProgressSubscribe(pct =>
+            if (_isLoadingTargetScene)
+            {
+                return;
+            }
+
+            BeginTargetSceneTransitionAsync().Forget();
+        }
+
+        private async UniTaskVoid BeginTargetSceneTransitionAsync()
+        {
+            int attemptId = ++_transitionAttemptId;
+            _isLoadingTargetScene = true;
+
+            if (_transitionCts != null)
+            {
+                _transitionCts.Cancel();
+                _transitionCts.Dispose();
+            }
+
+            CancellationTokenSource attemptCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
+            _transitionCts = attemptCts;
+            CancellationToken cancellationToken = attemptCts.Token;
+            bool succeeded = false;
+
+            try
+            {
+                if (AsyncSceneChanger.IsTransitionInProgress)
                 {
-                    visualView.LoadingSlider.value = pct;
-                }, cancellationToken)
-                .StartChangeScene(this, targetScene, true);
+                    await UniTask.WaitWhile(
+                        () => AsyncSceneChanger.IsTransitionInProgress,
+                        cancellationToken: cancellationToken);
+                }
+
+                if (!this || !isActiveAndEnabled || cancellationToken.IsCancellationRequested || _transitionAttemptId != attemptId)
+                {
+                    return;
+                }
+
+                SceneReference consumedOverride = LoadingScreenNavigation.ConsumeNextScene();
+                if (consumedOverride != null)
+                {
+                    _pendingTargetScene = consumedOverride;
+                    _pendingSkipStartCutScene = LoadingScreenNavigation.PeekSkipStartCutScene();
+                }
+                else if (_pendingTargetScene != null && _pendingSkipStartCutScene)
+                {
+                    LoadingScreenNavigation.SetSkipStartCutScene(true);
+                }
+
+                SceneReference targetScene = _pendingTargetScene ?? _loadSceneReference;
+                if (targetScene == null || string.IsNullOrEmpty(targetScene.ScenePath))
+                {
+                    Debug.LogError("Error: Target SceneReference is null or empty");
+                    return;
+                }
+
+                if (SceneUtility.GetBuildIndexByScenePath(targetScene.ScenePath) < 0)
+                {
+                    Debug.LogError($"Error: Target scene is not registered in Build Settings: {targetScene.ScenePath}");
+                    return;
+                }
+
+                LoadingScreenView visualView = GetVisualView();
+
+                //로딩 화면에서 인게임 화면으로 갈 때는 메모리를 줄이기 위해서 Unload를 해줍니다.(Single대신 Additive + Unload 사용)
+                IAsyncSceneChangeHandler sceneChangeHandler = AsyncSceneChanger.CreateAsyncSceneLoadHandler();
+                succeeded = await sceneChangeHandler
+                    .SetLoadSceneMode(LoadSceneMode.Additive)
+                    .SetLoadDelayTime(0.7f)
+                    .SetProgressSubscribe(pct =>
+                    {
+                        if (visualView != null && visualView.LoadingSlider != null)
+                        {
+                            visualView.LoadingSlider.value = pct;
+                        }
+                    }, cancellationToken)
+                    .StartChangeSceneAsync(this, targetScene, true);
+            }
+            catch (OperationCanceledException)
+            {
+                succeeded = false;
+            }
+            finally
+            {
+                if (_transitionAttemptId == attemptId)
+                {
+                    if (!succeeded)
+                    {
+                        _isLoadingTargetScene = false;
+                        LoadingScreenView visualView = GetVisualView();
+                        if (visualView != null && visualView.LoadingSlider != null)
+                        {
+                            visualView.LoadingSlider.value = 0f;
+                        }
+                    }
+
+                    if (_transitionCts == attemptCts)
+                    {
+                        _transitionCts.Dispose();
+                        _transitionCts = null;
+                    }
+                }
+            }
         }
         
     }

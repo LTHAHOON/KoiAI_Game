@@ -28,7 +28,10 @@ namespace KoiAI.UI
         public static bool TryOpen(PaperData paperData)
         {
             PopUpManager manager = PopUpManager.Instance;
-            if (paperData == null || manager == null)
+            if (paperData == null ||
+                manager == null ||
+                GameOverWindow.IsGameOverFlowActive ||
+                AsyncSceneChanger.IsTransitionInProgress)
             {
                 return false;
             }
@@ -82,6 +85,11 @@ namespace KoiAI.UI
 
         public override void OnCompleteClose()
         {
+            if (!PopUpManager.CanRestoreGameplayInput)
+            {
+                return;
+            }
+
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
             InputService.SetEnableActionMap(InputActionMapContext.Player);

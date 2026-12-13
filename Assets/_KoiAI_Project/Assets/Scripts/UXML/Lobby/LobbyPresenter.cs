@@ -83,8 +83,14 @@ namespace KoiAI.UI
 #endif
         }
 
+        private void OnDisable()
+        {
+            AsyncSceneChanger.NotifyRunnerInvalidated(this);
+        }
+
         private void OnDestroy()
         {
+            AsyncSceneChanger.NotifyRunnerInvalidated(this);
             LobbyView visualView = GetVisualView();
             if (visualView == null)
             {
@@ -110,6 +116,11 @@ namespace KoiAI.UI
         //TODO: FadeIn-End 타임라인 시그널로 인해 호출되어 로딩화면 씬으로 전환합니다. 
         public void OnEndLobbyExit_Signal()
         {
+            if (!isActiveAndEnabled || AsyncSceneChanger.IsTransitionInProgress)
+            {
+                return;
+            }
+
             IAsyncSceneChangeHandler sceneChangeHandler =  AsyncSceneChanger.CreateAsyncSceneLoadHandler();
             sceneChangeHandler
                 .SetLoadSceneMode(LoadSceneMode.Additive)

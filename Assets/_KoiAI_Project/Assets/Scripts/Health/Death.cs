@@ -103,24 +103,41 @@ namespace KoiAI.Health
                     }
                 }
             }
-            await UniTask.WhenAll(DeathDelayTask(), WaitUntilStopDeathParticle(deathParticle));
+            try
+            {
+                await UniTask.WhenAll(
+                    DeathDelayTask(destroyCancellationToken),
+                    WaitUntilStopDeathParticle(deathParticle, destroyCancellationToken));
+            }
+            catch (OperationCanceledException)
+            {
+                if (deathParticle)
+                {
+                    Destroy(deathParticle.gameObject);
+                }
+                return;
+            }
+
             if (deathParticle)
             {
                 Destroy(deathParticle.gameObject);
             }
-            Destroy(_health.gameObject);
+            if (_health)
+            {
+                Destroy(_health.gameObject);
+            }
         }
 
-        private async UniTask DeathDelayTask()
+        private async UniTask DeathDelayTask(System.Threading.CancellationToken cancellationToken)
         {
-            await UniTask.Delay(TimeSpan.FromSeconds(_destroyDuration));
+            await UniTask.Delay(TimeSpan.FromSeconds(_destroyDuration), cancellationToken: cancellationToken);
         }
         
-        private async UniTask WaitUntilStopDeathParticle(ParticleSystem deathParticle)
+        private async UniTask WaitUntilStopDeathParticle(ParticleSystem deathParticle, System.Threading.CancellationToken cancellationToken)
         {
-            if(deathParticle)
+            if (deathParticle)
             {
-                await UniTask.WaitUntil(() => deathParticle.isStopped);
+                await UniTask.WaitUntil(() => !deathParticle || deathParticle.isStopped, cancellationToken: cancellationToken);
             }
         }
 

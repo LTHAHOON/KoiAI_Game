@@ -58,7 +58,7 @@ namespace KoiAI.Item
             {
                 ItemOwner.UnregisterWeaponController(_gunControl);
             }
-            if (wasAiming && _rotationFeature)
+            if (wasAiming && _rotationFeature && _rotationFeature.isActiveAndEnabled)
             {
                 _rotationFeature.ConnectPlayerIA();
             }
