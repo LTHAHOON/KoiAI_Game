@@ -131,7 +131,7 @@ namespace KoiAI.Health
     
         protected override void SetHealthBarValue(float normHealth)
         {
-            if (!_material || !_material.HasProperty(_healthColorProperty))
+            if (!_material || !_material.HasProperty(_healthAmountID))
             {
                 return;
             }

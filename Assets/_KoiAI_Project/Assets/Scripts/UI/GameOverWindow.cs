@@ -33,6 +33,12 @@ namespace KoiAI.UI
         [SerializeField]
         private Button _returnMenuButton;
 
+        [Header("실패 사유 문구")]
+        [SerializeField]
+        private string _allPlayersDeadSubtitle = "모든 캐릭터가 쓰러졌습니다";
+        [SerializeField]
+        private string _questFailedSubtitle = "퀘스트 목표 달성에 실패했습니다";
+
         [Header("연동 대상")]
         [SerializeField]
         private CharacterSwitchController _characterSwitchController;
@@ -45,6 +51,12 @@ namespace KoiAI.UI
         [SerializeField]
         private SceneReference _lobbySceneReference;
 
+        private enum GameOverReason
+        {
+            AllPlayersDead,
+            QuestFailed,
+        }
+
         private static GameOverWindow _activeInstance;
 
         private bool _initialized;
@@ -54,6 +66,7 @@ namespace KoiAI.UI
         private bool _isTransitioningScene;
         private bool _isCancelHandlerRegistered;
         private bool _needsReopenOnEnable;
+        private bool _hasStoppedCharacterControl;
         private Func<bool> _customDeathHandler;
 
         public static bool IsGameOverFlowActive =>
@@ -73,24 +86,40 @@ namespace KoiAI.UI
 
         private void Start()
         {
+            _activeInstance = this;
+            QuestEvents.OnQuestFailed += OnQuestFailed;
+
             if (_characterSwitchController == null)
             {
                 Debug.LogError("[GameOverWindow] CharacterSwitchController 참조가 연결되지 않았습니다.", this);
-                return;
+            }
+            else
+            {
+                _characterSwitchController.OnAllPlayersDead += OnAllPlayersDead;
             }
 
-            _activeInstance = this;
-            _characterSwitchController.OnAllPlayersDead += OnAllPlayersDead;
             RecheckAllPlayersDead(gameObject.scene);
         }
 
         internal static void RecheckAllPlayersDead(Scene source)
         {
             GameOverWindow window = _activeInstance;
-            if (window != null && window.gameObject.scene == source &&
-                window._characterSwitchController != null && window._characterSwitchController.IsAllPlayersDead)
+            if (window == null || window.gameObject.scene != source)
+            {
+                return;
+            }
+
+            if (window._characterSwitchController != null && window._characterSwitchController.IsAllPlayersDead)
             {
                 window.OnAllPlayersDead();
+                return;
+            }
+
+            if (QuestSystem.Instance != null &&
+                QuestSystem.Instance.gameObject.scene == source &&
+                QuestSystem.Instance.IsCurrentQuestFailed)
+            {
+                window.OnQuestFailed(null);
             }
         }
 
@@ -119,8 +148,11 @@ namespace KoiAI.UI
                 _characterSwitchController.OnAllPlayersDead -= OnAllPlayersDead;
             }
 
+            QuestEvents.OnQuestFailed -= OnQuestFailed;
+
             UnbindButtons();
             ClearCancelHandler();
+            PopUpManager.Instance?.RemovePopUpFromStack(this);
 
             if (_activeInstance == this)
             {
@@ -131,7 +163,9 @@ namespace KoiAI.UI
 
             if (_isGameOverTriggered && !_isTransitioningScene)
             {
-                RestoreInputWithoutWindow(gameObject.scene);
+                CharacterSwitchController switchController = _hasStoppedCharacterControl ? _characterSwitchController : null;
+                _hasStoppedCharacterControl = false;
+                RestoreInputWithoutWindow(gameObject.scene, switchController);
 
                 // 씬 종료 시 입력 복구를 건너뛰어도 게임 오버로 멈춘 시간은 해제한다.
                 if (Time.timeScale == 0f)
@@ -177,6 +211,16 @@ namespace KoiAI.UI
 
         private void OnAllPlayersDead()
         {
+            TriggerGameOver(GameOverReason.AllPlayersDead);
+        }
+
+        private void OnQuestFailed(QuestData _)
+        {
+            TriggerGameOver(GameOverReason.QuestFailed);
+        }
+
+        private void TriggerGameOver(GameOverReason reason)
+        {
             if (_isGameOverTriggered || _isTransitioningScene)
             {
                 return;
@@ -194,18 +238,46 @@ namespace KoiAI.UI
 
             // Pause 롤백에서 먼저 재확인한 경우 대기 중인 알림도 함께 소비한다.
             _isDeathPending = false;
-            if (_customDeathHandler != null && _customDeathHandler())
+            if (reason == GameOverReason.AllPlayersDead &&
+                _customDeathHandler != null &&
+                _customDeathHandler())
             {
                 return;
             }
 
             _isGameOverTriggered = true;
+            ApplySubtitleForReason(reason);
             InputService.AcquireInputLock(this, InputLockMode.DisableAll);
             PopUpManager.Instance?.CloseAllPopUps();
             RegisterCancelHandler();
-            QuestSystem.Instance?.FailCurrentQuest();
+
+            if (reason == GameOverReason.AllPlayersDead)
+            {
+                QuestSystem.Instance?.FailCurrentQuest();
+            }
+            else if (_characterSwitchController != null)
+            {
+                _characterSwitchController.StopControlForGameOver();
+                _hasStoppedCharacterControl = true;
+            }
 
             OpenAfterDelayAsync(destroyCancellationToken).Forget();
+        }
+
+        private void ApplySubtitleForReason(GameOverReason reason)
+        {
+            if (_subtitleText == null)
+            {
+                return;
+            }
+
+            string subtitle = reason == GameOverReason.QuestFailed
+                ? _questFailedSubtitle
+                : _allPlayersDeadSubtitle;
+            if (!string.IsNullOrEmpty(subtitle))
+            {
+                _subtitleText.text = subtitle;
+            }
         }
 
         private async UniTask RecheckAfterTransitionAsync(CancellationToken cancellationToken)
@@ -447,6 +519,7 @@ namespace KoiAI.UI
             bool transitionCursorVisible)
         {
             Scene source = gameObject.scene;
+            CharacterSwitchController switchController = _hasStoppedCharacterControl ? _characterSwitchController : null;
             _isTransitioningScene = true;
             _needsReopenOnEnable = false;
             UnbindButtons();
@@ -487,7 +560,7 @@ namespace KoiAI.UI
                     {
                         LoadingScreenNavigation.Clear();
                     }
-                    RestoreInputWithoutWindow(source);
+                    RestoreInputWithoutWindow(source, switchController);
                     return;
                 }
 
@@ -495,12 +568,17 @@ namespace KoiAI.UI
             }
         }
 
-        private static void RestoreInputWithoutWindow(Scene source)
+        private static void RestoreInputWithoutWindow(Scene source, CharacterSwitchController switchController = null)
         {
             if (!Application.isPlaying || !source.isLoaded || SceneManager.GetActiveScene() != source ||
                 !PopUpManager.CanRestoreGameplayInput)
             {
                 return;
+            }
+
+            if (switchController != null && switchController.gameObject.scene == source)
+            {
+                switchController.RestoreControlAfterGameOver();
             }
 
             Time.timeScale = 1f;

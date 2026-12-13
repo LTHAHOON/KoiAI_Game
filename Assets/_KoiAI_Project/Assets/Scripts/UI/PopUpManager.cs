@@ -128,6 +128,30 @@ namespace KoiAI.UI
             }
         }
 
+        public void RemovePopUpFromStack(PopUpWindow popUpWindow)
+        {
+            if (popUpWindow == null)
+            {
+                return;
+            }
+
+            if (popUpWindow is PopUpWindow_Canvas canvasWindow)
+            {
+                _fadingOutPopUps.Remove(canvasWindow);
+            }
+
+            if (_popUpWindowStack == null || _popUpWindowStack.Count == 0)
+            {
+                return;
+            }
+
+            PopUpWindow[] remaining = _popUpWindowStack
+                .Where(window => window && window != popUpWindow)
+                .Reverse()
+                .ToArray();
+            _popUpWindowStack = new Stack<PopUpWindow>(remaining);
+        }
+
         public void CloseAllPopUps()
         {
             PruneDestroyedPopUps();
