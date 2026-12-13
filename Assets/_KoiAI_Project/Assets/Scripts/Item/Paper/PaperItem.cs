@@ -12,20 +12,9 @@ namespace KoiAI.Item
 
         public override ItemData GetItemData() => InitializedItemData ?? _paperData;
 
-        public override void UseItem()
+        public override bool TryUseItem()
         {
-            if(ItemOwner == null)
-            {
-                return;
-            }
-
-            PaperData paperData = GetItemData() as PaperData;
-            if (paperData == null)
-            {
-                return;
-            }
-
-            PaperPopupWindow.Open(paperData);
+            return ItemOwner != null && PaperPopupWindow.TryOpen(GetItemData() as PaperData);
         }
     }
 }

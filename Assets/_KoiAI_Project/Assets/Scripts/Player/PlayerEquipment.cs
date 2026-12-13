@@ -70,6 +70,7 @@ namespace KoiAI.Player
         private List<PlayerEquipmentPoint> _itemParentPoints = new();
 
         private ItemPickUpInteractable _itemInteractable;
+        private ItemPickUpInteractable _companionItemInteractable;
         private readonly Dictionary<ItemCategory, Transform> _dicItemParentPoint = new();
         private readonly StringBuilder _sb = new();
         private ItemBase _dropHoldItem;
@@ -81,7 +82,7 @@ namespace KoiAI.Player
         private PlayerController _roiPlayer;
         private Transform _roiWeaponAttachPoint;
 
-        private PlayerController ActivePlayer => _activePlayer ? _activePlayer : Owner;
+        public PlayerController ActivePlayer => _activePlayer ? _activePlayer : Owner;
         private PlayerController CompanionPlayer => ActivePlayer == Owner ? _roiPlayer : Owner;
         public override PlayerFeatureProperty FeatureProperty => PlayerFeatureProperty.Equipment;
         public override void InitAutoInEnditor()
@@ -136,10 +137,7 @@ namespace KoiAI.Player
             _itemInteractable.OnInteract.Subscribe(itemPickUpEvent =>
             {
                 _itemInteractable.SetInteractionResult(
-                    PickUpItem(
-                        itemPickUpEvent.ItemData,
-                        ItemSlotType.NotEquipped,
-                        itemPickUpEvent.SuppressDefaultAmmoCreation));
+                    TryHandleCharacterPickUp(Owner, itemPickUpEvent));
             }).AddTo(this);
 
             #endregion
@@ -238,6 +236,7 @@ namespace KoiAI.Player
             ItemData itemData = selectedItem.GetItemData();
             float dropScale = _valueData != null ? _valueData.ItemDropScale : 1f;
             ItemPickUpSize ownerSize = _valueData != null ? _valueData.ItemPickUpSize : ItemPickUpSize.None;
+            int runtimeDropCount = selectedItem is HealPotionItem healPotion ? healPotion.CurrentCount : 0;
             PlayerController activePlayer = ActivePlayer;
             if (!activePlayer || !_itemPropDropper.TryDropItemProp(
                 itemData,
@@ -245,7 +244,8 @@ namespace KoiAI.Player
                 activePlayer.transform.forward,
                 dropScale,
                 ownerSize,
-                IsAmmoWeapon(itemData)))
+                IsAmmoWeapon(itemData),
+                runtimeDropCount))
             {
                 return;
             }
@@ -445,7 +445,7 @@ namespace KoiAI.Player
 
         public bool PickUpItem(ItemData itemData, ItemSlotType slotType = ItemSlotType.NotEquipped)
         {
-            return PickUpItem(itemData, slotType, false);
+            return PickUpItem(itemData, slotType, false, 0);
         }
 
         public bool PickUpItem(
@@ -453,9 +453,23 @@ namespace KoiAI.Player
             ItemSlotType slotType,
             bool suppressDefaultAmmoCreation)
         {
+            return PickUpItem(itemData, slotType, suppressDefaultAmmoCreation, 0);
+        }
+
+        public bool PickUpItem(
+            ItemData itemData,
+            ItemSlotType slotType,
+            bool suppressDefaultAmmoCreation,
+            int runtimeItemCount)
+        {
             if (itemData == null)
             {
                 return false;
+            }
+
+            if (itemData is HealPotionData healPotionData)
+            {
+                return TryPickUpHealPotion(healPotionData, slotType, runtimeItemCount);
             }
 
             var itemList = GetItemList(slotType);
@@ -483,6 +497,92 @@ namespace KoiAI.Player
             return false;
         }
 
+        private bool TryPickUpHealPotion(HealPotionData potionData, ItemSlotType slotType, int runtimeItemCount)
+        {
+            if (potionData == null || potionData.ItemPrefab == null || _inventorySystem == null)
+            {
+                return false;
+            }
+
+            int amountToAdd = runtimeItemCount > 0 ? runtimeItemCount : potionData.ItemCount;
+            if (amountToAdd <= 0)
+            {
+                return false;
+            }
+
+            if (!_inventorySystem.TryGetInventorySlot(slotType, out var inventorySlot) || inventorySlot?.SlotList == null)
+            {
+                return false;
+            }
+
+            var itemList = GetItemList(slotType);
+            if (itemList == null)
+            {
+                return false;
+            }
+
+            int totalAvailableSpace = 0;
+            int maxStack = potionData.MaxStackCount;
+            for (int i = 0; i < inventorySlot.SlotList.Count; i++)
+            {
+                Slot slot = inventorySlot.SlotList[i];
+                if (slot == null)
+                {
+                    continue;
+                }
+
+                if (slot.IsEmpty())
+                {
+                    totalAvailableSpace += maxStack;
+                }
+                else if (slot.GetItem() is HealPotionItem existingPotion && existingPotion.HasRemainingStackSpace)
+                {
+                    totalAvailableSpace += Mathf.Max(0, existingPotion.MaxStackCount - existingPotion.CurrentCount);
+                }
+            }
+
+            if (totalAvailableSpace < amountToAdd)
+            {
+                return false;
+            }
+
+            int remaining = amountToAdd;
+            for (int i = 0; i < inventorySlot.SlotList.Count && remaining > 0; i++)
+            {
+                Slot slot = inventorySlot.SlotList[i];
+                if (slot != null && slot.GetItem() is HealPotionItem existingPotion && existingPotion.HasRemainingStackSpace)
+                {
+                    if (existingPotion.TryAddStack(remaining, out int added))
+                    {
+                        remaining -= added;
+                    }
+                }
+            }
+
+            if (remaining > 0)
+            {
+                Transform parent = _dicItemParentPoint[potionData.ItemPrefab.Category];
+                while (remaining > 0)
+                {
+                    int chunk = Mathf.Min(remaining, maxStack);
+                    if (!_inventorySystem.TryCreateAndPushItem(Owner, parent, slotType, potionData))
+                    {
+                        break;
+                    }
+
+                    itemList.Add(potionData);
+                    if (_inventorySystem.GetLastCreatedItem(slotType) is HealPotionItem createdPotion)
+                    {
+                        createdPotion.InitializeStackCount(chunk);
+                    }
+                    remaining -= chunk;
+                }
+            }
+
+            RefreshCompanionWeaponTexts();
+            return remaining < amountToAdd;
+        }
+
         private List<ItemData> GetItemList(ItemSlotType itemSlotType)
         {
             switch (itemSlotType)
@@ -502,24 +602,25 @@ namespace KoiAI.Player
 
         private void OnUseItem(InputAction.CallbackContext context)
         {
-            if (!ActivePlayer || !ActivePlayer.isActiveAndEnabled)
-                return;
-            if (context.performed)
+            if (!context.performed)
             {
-                Slot selectedSlot = GetSelectedSlot(ItemSlotType.NotEquipped);
-                if (!selectedSlot)
-                    return;
-                ItemBase item = selectedSlot.GetItem();
-                if (item != null)
-                {
-                    if (item is WeaponBase weapon)
-                    {
-                        AttachWeaponToPlayer(weapon, ActivePlayer);
-                    }
-                    item.UseItem();
-                    RefreshCompanionWeaponTexts();
-                }
+                return;
             }
+
+            Slot selectedSlot = GetSelectedSlot(ItemSlotType.NotEquipped);
+            ItemBase item = selectedSlot ? selectedSlot.GetItem() : null;
+            if (!item)
+            {
+                return;
+            }
+
+            if (!ActivePlayer || !ActivePlayer.isActiveAndEnabled || !item.TryUseItem())
+            {
+                selectedSlot.PlayUseBlockedFeedback();
+                return;
+            }
+
+            RefreshCompanionWeaponTexts();
         }
 
         public void SetItemCount(ItemBase item, int count)
@@ -628,6 +729,10 @@ namespace KoiAI.Player
 
         public bool RegisterCompanionWeapon(PlayerController companion, WeaponControllerBase weapon, Transform attachPoint = null)
         {
+            if (companion)
+            {
+                EnsureCompanionPickupInteractable(companion);
+            }
             if (_companionWeaponSlot)
                 return true;
             if (!companion || !_inventorySystem ||
@@ -688,6 +793,14 @@ namespace KoiAI.Player
             }
 
             _activePlayer = activePlayer;
+            if (activePlayer != Owner)
+            {
+                EnsureCompanionPickupInteractable(activePlayer);
+            }
+            if (Health.HealthBarManager.Instance != null && activePlayer.TryGetComponent(out Health.Health activeHealth))
+            {
+                Health.HealthBarManager.Instance.RebindPlayerHealthBar(activeHealth);
+            }
             if (_companionWeaponSlot)
                 _companionWeaponSlot.gameObject.SetActive(activePlayer != Owner);
             RebuildEquippedLayout(inventorySlot);
@@ -748,6 +861,29 @@ namespace KoiAI.Player
                 _roiSelectedWeaponSlot = slot;
         }
 
+        internal bool TryPrepareWeaponUse(WeaponBase weapon, out bool isDuplicate)
+        {
+            isDuplicate = false;
+            if (!ActivePlayer || !ActivePlayer.isActiveAndEnabled || !weapon.GetItemData())
+            {
+                return false;
+            }
+
+            isDuplicate = IsExistSameID(weapon, ItemSlotType.Equipped);
+            if (isDuplicate)
+            {
+                return true;
+            }
+
+            if (GetRemainingSlotCountFor(ItemSlotType.Equipped) == 0)
+            {
+                return false;
+            }
+
+            AttachWeaponToPlayer(weapon, ActivePlayer);
+            return true;
+        }
+
         private void AttachWeaponToPlayer(WeaponBase weapon, PlayerController targetPlayer)
         {
             if (!weapon || !targetPlayer)
@@ -775,6 +911,58 @@ namespace KoiAI.Player
             }
         }
 
+        private bool TryHandleCharacterPickUp(PlayerController character, ItemPickUpEvent itemPickUpEvent)
+        {
+            if (!character || character != ActivePlayer || !character.isActiveAndEnabled)
+            {
+                return false;
+            }
+
+            if (character.TryGetComponent(out Health.Health characterHealth) && characterHealth.IsDead)
+            {
+                return false;
+            }
+
+            return PickUpItem(
+                itemPickUpEvent.ItemData,
+                ItemSlotType.NotEquipped,
+                itemPickUpEvent.SuppressDefaultAmmoCreation,
+                itemPickUpEvent.RuntimeItemCount);
+        }
+
+        private void EnsureCompanionPickupInteractable(PlayerController companion)
+        {
+            if (!companion || companion == Owner)
+            {
+                return;
+            }
+
+            if (!companion.TryGetComponent(out ItemPickUpConditionBinder binder))
+            {
+                binder = companion.gameObject.AddComponent<ItemPickUpConditionBinder>();
+            }
+            binder.AddProvider(this);
+
+            if (!companion.TryGetComponent(out ItemPickUpInteractable interactable))
+            {
+                interactable = companion.gameObject.AddComponent<ItemPickUpInteractable>();
+            }
+
+            interactable.ConfigureRuntime(binder, _itemInteractable ? _itemInteractable.MainSFXTarget : null);
+
+            if (_companionItemInteractable == interactable)
+            {
+                return;
+            }
+
+            _companionItemInteractable = interactable;
+            _companionItemInteractable.OnInteract.Subscribe(itemPickUpEvent =>
+            {
+                _companionItemInteractable.SetInteractionResult(
+                    TryHandleCharacterPickUp(companion, itemPickUpEvent));
+            }).AddTo(this);
+        }
+
         private void RefreshCompanionWeaponTexts()
         {
             if (!_inventorySystem || !_inventorySystem.TryGetInventorySlot(ItemSlotType.Equipped, out var inventorySlot) ||
@@ -798,21 +986,44 @@ namespace KoiAI.Player
             RefreshCompanionWeaponTexts();
         }
 
-        public void CreateAndPushItemInSlot(ItemSlotType slotTypeToPush, ItemData itemData)
+        public bool TryCreateAndPushItemInSlot(ItemSlotType slotTypeToPush, ItemData itemData)
         {
-            if (itemData == null)
+            if (!itemData || !itemData.ItemPrefab)
             {
-                return;
+                return false;
             }
+
             IList<ItemData> itemList = GetItemList(slotTypeToPush);
             if (itemList == null)
             {
-                return;
+                return false;
+            }
+
+            Transform itemParent = GetItemParent(itemData.ItemPrefab.Category);
+            if (!_inventorySystem.TryCreateAndPushItem(Owner, itemParent, slotTypeToPush, itemData))
+            {
+                return false;
             }
 
             itemList.Add(itemData);
-            Transform itemParent = GetItemParent(itemData.ItemPrefab.Category);
-            _inventorySystem.CreateAndPushItem(Owner, itemParent, slotTypeToPush, itemData);
+            return true;
+        }
+
+        internal bool TryRedeemDuplicateWeapon(WeaponBase weapon, ItemData ammoData)
+        {
+            if (weapon.GetCurrentSlotType() != ItemSlotType.NotEquipped || !_inventorySystem.GetSlotWithItem(weapon))
+            {
+                return false;
+            }
+
+            if (weapon.SuppressDefaultAmmoCreationEnabled ||
+                !TryCreateAndPushItemInSlot(ItemSlotType.NotEquipped, ammoData))
+            {
+                return false;
+            }
+
+            RemoveItemInSlot(weapon);
+            return true;
         }
 
         public void RemoveItemInSlot(ItemBase item)

@@ -18,23 +18,15 @@ namespace KoiAI.Item
             ? _crateKeyData.KeyType
             : CrateKeyType.None;
 
-        public override void UseItem()
+        public override bool TryUseItem()
         {
-            if (ItemOwner == null || !ItemOwner.TryGetComponent(out PlayerInteractor playerInteractor))
+            if (ItemOwner == null || !ItemOwner.TryGetComponent(out PlayerInteractor playerInteractor) ||
+                !playerInteractor.TryGetInteractable(out CrateInteractable crate))
             {
-                return;
+                return false;
             }
 
-            if (playerInteractor.TryGetInteractable(out CrateInteractable crate))
-            {
-                crate.Interact(new CrateInteractContext
-                {
-                    KeyType = KeyType
-                });
-
-            }
-
-
+            return crate.TryInteract(new CrateInteractContext { KeyType = KeyType });
         }
     }
 }

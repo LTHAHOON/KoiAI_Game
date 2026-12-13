@@ -107,13 +107,19 @@ namespace KoiAI.Interact
 
         public override void Interact(CrateInteractContext context)
         {
+            TryInteract(context);
+        }
+
+        public bool TryInteract(CrateInteractContext context)
+        {
             if (_keyType == CrateKeyType.None || context.KeyType != _keyType)
             {
-                return;
+                return false;
             }
 
             _hasMatchingKey = true;
             base.Interact(context);
+            return true;
         }
 
         private void Awake()
