@@ -67,7 +67,7 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "rm-17-death-retry.slnx",
+    "dotnet.defaultSolution": "KoiAI_Game.slnx",
     "dotnet.completion.showCompletionItemsFromUnimportedNamespaces": true,
     "dotnet.completion.triggerCompletionInArgumentLists": true,
     "[csharp]": {
