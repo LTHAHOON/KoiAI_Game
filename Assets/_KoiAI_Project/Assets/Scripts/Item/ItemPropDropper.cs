@@ -23,6 +23,11 @@ namespace KoiAI.Item
         [EnableIf(nameof(_useRandomItemProp))]
         [SerializeField, Min(1)]
         private int _minDropItemPropCount = 1;
+        [AllowNesting]
+        [EnableIf(nameof(_useRandomItemProp))]
+        [Tooltip("0이면 드랍 리스트 전체 개수를 최대치로 사용합니다.")]
+        [SerializeField, Min(0)]
+        private int _maxDropItemPropCount = 0;
         [SerializeField]
         private float _dropRadius = 5f;
         [SerializeField]
@@ -176,33 +181,52 @@ namespace KoiAI.Item
                 return candidates;
             }
 
-            int minCount = _minDropItemPropCount;
-            if (minCount < 1)
+            List<int> selectedIndices = ResolveDropIndices(candidates.Count);
+            List<T> selected = new(selectedIndices.Count);
+            for (int i = 0; i < selectedIndices.Count; i++)
             {
-                Debug.LogWarning($"[ItemPropDropper] _minDropItemPropCount({minCount})가 1 미만이어서 1로 보정합니다.");
-                minCount = 1;
-            }
-            else if (minCount > candidates.Count)
-            {
-                Debug.LogWarning($"[ItemPropDropper] _minDropItemPropCount({minCount})가 유효한 드랍 후보 수({candidates.Count})보다 커서 {candidates.Count}로 보정합니다.");
-                minCount = candidates.Count;
+                selected.Add(candidates[selectedIndices[i]]);
             }
 
-            int dropCount = UnityEngine.Random.Range(minCount, candidates.Count + 1);
+            return selected;
+        }
 
-            // Fisher-Yates 부분 셔플로 중복 인덱스 없이 균등하게 랜덤 선택
+        public List<int> ResolveDropIndices(int totalCount)
+        {
+            List<int> indices = new(Mathf.Max(0, totalCount));
+            if (totalCount <= 0)
+            {
+                return indices;
+            }
+
+            for (int i = 0; i < totalCount; i++)
+            {
+                indices.Add(i);
+            }
+
+            if (!_useRandomItemProp)
+            {
+                return indices;
+            }
+
+            int minCount = Mathf.Clamp(_minDropItemPropCount, 1, totalCount);
+            int maxCount = _maxDropItemPropCount > 0
+                ? Mathf.Clamp(_maxDropItemPropCount, minCount, totalCount)
+                : totalCount;
+            int dropCount = UnityEngine.Random.Range(minCount, maxCount + 1);
+
+            // Fisher-Yates 부분 셔플로 리스트 전체에서 균등 비복원 무작위 추출
             for (int i = 0; i < dropCount; i++)
             {
-                int swapIndex = UnityEngine.Random.Range(i, candidates.Count);
-                (candidates[i], candidates[swapIndex]) = (candidates[swapIndex], candidates[i]);
+                int swapIndex = UnityEngine.Random.Range(i, totalCount);
+                (indices[i], indices[swapIndex]) = (indices[swapIndex], indices[i]);
             }
 
-            if (dropCount < candidates.Count)
+            if (dropCount < indices.Count)
             {
-                candidates.RemoveRange(dropCount, candidates.Count - dropCount);
+                indices.RemoveRange(dropCount, indices.Count - dropCount);
             }
-
-            return candidates;
+            return indices;
         }
 
         public bool TryDropItemProp(ItemData itemData, Vector3 origin, Vector3 forward)
@@ -234,6 +258,25 @@ namespace KoiAI.Item
             ItemPickUpSize ownerSize,
             bool suppressDefaultAmmoCreation)
         {
+            return TryDropItemProp(
+                itemData,
+                origin,
+                forward,
+                dropScale,
+                ownerSize,
+                suppressDefaultAmmoCreation,
+                0);
+        }
+
+        public bool TryDropItemProp(
+            ItemData itemData,
+            Vector3 origin,
+            Vector3 forward,
+            float dropScale,
+            ItemPickUpSize ownerSize,
+            bool suppressDefaultAmmoCreation,
+            int runtimeItemCount)
+        {
             if (itemData == null || !_runtimeItemPropPrefab)
             {
                 return false;
@@ -257,7 +300,8 @@ namespace KoiAI.Item
             droppedItem.InitializeRuntime(
                 itemData,
                 ownerSize,
-                suppressDefaultAmmoCreation);
+                suppressDefaultAmmoCreation,
+                runtimeItemCount);
             droppedItem.transform.localScale = Vector3.one * dropScale;
             droppedItem.BeginPickupGrace(0.75f);
             float groundOffset = PrepareDropGroundOffset(droppedItem, 0.15f * dropScale);

@@ -23509,6 +23509,14 @@ PrefabInstance:
       propertyPath: m_Lightmapping
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 1988129887452739440, guid: b519efd0bfa34344dbdea83767dca176, type: 3}
+      propertyPath: _dropItems.Array.size
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1988129887452739440, guid: b519efd0bfa34344dbdea83767dca176, type: 3}
+      propertyPath: '_dropItems.Array.data[7]'
+      value:
+      objectReference: {fileID: 11400000, guid: 4b47341d9d34fd04194ab6fa8a0c1b28, type: 2}
     - target: {fileID: 2005491524824723841, guid: b519efd0bfa34344dbdea83767dca176, type: 3}
       propertyPath: m_Lightmapping
       value: 2

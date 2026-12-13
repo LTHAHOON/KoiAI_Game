@@ -22,18 +22,33 @@ namespace KoiAI.UI
 
         public static void Open(PaperData paperData)
         {
-            if (paperData == null || GameOverWindow.IsGameOverFlowActive || AsyncSceneChanger.IsTransitionInProgress)
+            TryOpen(paperData);
+        }
+
+        public static bool TryOpen(PaperData paperData)
+        {
+            PopUpManager manager = PopUpManager.Instance;
+            if (paperData == null ||
+                manager == null ||
+                GameOverWindow.IsGameOverFlowActive ||
+                AsyncSceneChanger.IsTransitionInProgress)
             {
-                return;
+                return false;
             }
 
             if (_instance == null)
             {
                 _instance = FindAnyObjectByType<PaperPopupWindow>(FindObjectsInactive.Include);
             }
-            
+
+            if (_instance == null)
+            {
+                return false;
+            }
+
             _instance.SetPaperSprite(paperData.PaperSprite);
-            PopUpManager.Instance.ChangePopUpState(PopUpState.Open, _instance);
+            manager.ChangePopUpState(PopUpState.Open, _instance);
+            return true;
         }
 
         private void Awake()

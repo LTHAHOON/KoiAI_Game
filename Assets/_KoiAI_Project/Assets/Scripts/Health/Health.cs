@@ -21,6 +21,7 @@ namespace KoiAI.Health
         private bool _isDelayChanging = false;
         public Func<EntityIdentity,  UniTask> OnDeath;
         public event Action<float, CameraImpulseData> OnDamaged;
+        public event Action<float> OnHealed;
         private bool _isDead = false;
 
         //체력에 영향을 주는 상대 데이터
@@ -55,18 +56,38 @@ namespace KoiAI.Health
 
         public void ChangeHealth(float amount, EntityIdentity instigator = null, CameraImpulseData hitImpulseData = null)
         {
-            _lastInstigator = instigator;
+            if (_isDead || Mathf.Approximately(amount, 0f))
+            {
+                return;
+            }
 
-            _currentHealth.Value += amount;
+            if (amount < 0f)
+            {
+                _lastInstigator = instigator;
+            }
+
+            float previousHealth = _currentHealth.Value;
+            float nextHealth = Mathf.Clamp(previousHealth + amount, 0f, MaxHealth);
+            if (Mathf.Approximately(nextHealth, previousHealth))
+            {
+                return;
+            }
+
+            _currentHealth.Value = nextHealth;
+
             if (amount < 0f && !_isDead)
             {
-                OnDamaged?.Invoke(-amount, hitImpulseData);
+                OnDamaged?.Invoke(previousHealth - nextHealth, hitImpulseData);
+            }
+            else if (amount > 0f && !_isDead)
+            {
+                OnHealed?.Invoke(nextHealth - previousHealth);
             }
         }
 
         public void ChangeDelayHealth(float amount, float delayTime, EntityIdentity instigator = null)
         {
-            if (_isDelayChanging)
+            if (_isDelayChanging || _isDead)
             {
                 return;
             }
@@ -75,8 +96,8 @@ namespace KoiAI.Health
                 .Subscribe(_ =>
                 {
                     _isDelayChanging = false;
-                    ChangeHealth(amount);
-                });
+                    ChangeHealth(amount, instigator);
+                }).AddTo(this);
         }
 
 
@@ -96,6 +117,7 @@ namespace KoiAI.Health
         public float CurrentHealthRatio => Mathf.Clamp01(CurrentHealth / MaxHealth);
         public float CurrentHealth => _currentHealth.CurrentValue;
         public float MaxHealth => _healthData.MaxHealth;
+        public bool IsFullHealth => _healthData != null && CurrentHealth >= MaxHealth;
         public bool IsDead => _isDead;
         public HealthData HealthData => _healthData;
         public EntityIdentity LastInstigator => _lastInstigator;

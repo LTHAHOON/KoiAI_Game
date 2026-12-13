@@ -3000,10 +3000,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f5039d6aca0e0884ea4dc5b1f05737b6, type: 2}
     - {fileID: 11400000, guid: 1d0104d88ca21cb43a77fbeaf3381302, type: 2}
     - {fileID: 11400000, guid: 1d0104d88ca21cb43a77fbeaf3381302, type: 2}
+    - {fileID: 11400000, guid: 4b47341d9d34fd04194ab6fa8a0c1b28, type: 2}
     _dropItemPropList: []
     _runtimeItemPropPrefab: {fileID: 3438937148223015464, guid: 58a1030dc1cfdef489e8768ddee7c8e3, type: 3}
     _useRandomItemProp: 1
     _minDropItemPropCount: 1
+    _maxDropItemPropCount: 2
     _dropRadius: 5
     _dropJumpPower: 3
     _dropJumpDuration: 0.7

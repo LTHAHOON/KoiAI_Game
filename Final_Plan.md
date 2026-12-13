@@ -127,10 +127,27 @@
 
 - **도입부 스토리 정리 완료**: `Story_Chapter_01` 연결 및 `StoryGraph` 도입부 흐름(`Story_Chapter_01 → 02 → 03`) 정리를 완료했다.
 - **전투 공식 및 속성 상성 기획 제외**: 무기 데미지·최종 피해 공식 및 4속성 상성(화염/빙결/번개/독)은 기획 범위에서 제외하고, 기존 `WeaponData`/`ProjectileData` 직접 데미지 체계를 유지한다.
-- **v1.0 체력 회복 아이템(`생명수`) 구현 과제**:
-  - `Health.cs`: 회복 시 `MaxHealth` 상한 클램프 적용, 피해 시에만 `_lastInstigator` 갱신(회복에 의한 Instigator 덮어쓰기 방지), 사망 상태 회복 차단 가드 추가.
-  - 아이템·장비 계층: `HealPotionData`/`HealPotionItem` 구현 및 `PlayerEquipment`에서 현재 조종 중인 `ActivePlayer` 기준으로 체력 회복, 스택 차감(0 도달 시 슬롯 제거), 최대 체력(풀피) 상태 사용 차단 처리.
-  - 드랍 연동: `ItemPropDropper`의 랜덤 드랍 로직을 Fisher-Yates 부분 셔플 기반 균등 랜덤 선택(유효 후보 필터링·`_minDropItemPropCount` 범위 클램프 포함)으로 수정 완료했으며, 맵 고정 상자 및 적 처치 시 드랍 테이블과 연동한다.
+- **v1.0 체력 회복 아이템(`생명수`) 구현 과제 (RM #6 상세 계획)**:
+  - **프로젝트 폴더/파일 명명 규칙 (현행 코드·에셋 기준)**:
+    - 스크립트 (`Assets/_KoiAI_Project/Assets/Scripts/Item/<아이템종류>/`): `<ItemName>Data.cs`, `<ItemName>Item.cs` (예: `Key/CrateKeyData.cs`, `Paper/PaperData.cs` → `HealPotion/HealPotionData.cs`, `HealPotion/HealPotionItem.cs`, 네임스페이스 `KoiAI.Item`).
+    - 프리팹 (`Assets/_KoiAI_Project/Assets/Prefab/Item/<아이템종류>/`): `<ItemName>Item.prefab` (예: `Paper/SecurityGuideItem.prefab` → `HealPotion/HealPotionItem.prefab`).
+    - ScriptableObject (`Assets/_KoiAI_Project/Assets/ScriptableObject/Item/<아이템종류>/`): `<ItemName>Data[_<번호/수량>].asset` (예: `Projectile/Player_BulletData_5.asset`, `CrateKey/CrateKeyData.asset` → `HealPotion/HealPotionData_01.asset`, `_02.asset`, `_03.asset`).
+    - UI 아이콘 텍스처 (`Assets/_KoiAI_Project/Assets/UI_Texture/`): `T_Item_<이름>.png` (`TextureImporterType.Default`, `alphaIsTransparency=true`, 예: `T_Item_Bullet.png` → `T_Item_HealPotion.png`).
+    - 월드 드랍 아이템 머티리얼 (`Assets/_KoiAI_Project/Assets/Shader_Material/ItemProp/`): `M_<이름>_Floating_Item.mat` (`Shader Graphs/SG_Floating`, 예: `M_FireCannonBall_Floating_Item.mat` → `M_HealPotion_Floating_Item.mat`).
+    - 오디오 데이터/클립: `ScriptableObject/AudioData/Item/AD_*.asset`, `AudioSource/AudioClips/Item/AC_*.mp3`.
+  - **기획/코드 근거 기반 스펙 확정 (제외 범위: RM #7~#11, 4속성 상성, 무기 데미지 공식)**:
+    - **회복량·수량**: `기획/KoiAI_아이템 시스템 테이블.xlsx`(`Item_ID 20003~20005`) 및 `기획/KoiAI_게임 시스템 기획 요약.docx` 근거로 1회 회복량 `15` (`PlayerHealthData.MaxHealth = 100` 상한 클램프), 기본 획득 수량 `3` / `5` / `7` (`HealPotionData_01`~`_03`), 최대 스택 `30` (`_maxStackCount = 30`).
+    - **드랍 연동 (고정 상자 + 적 랜덤 드랍)**:
+      - 1스테이지 시작 상자 `InGameScene/Geometry/Map/_Props/Crate_01` (`pos=(-101.18, -28.25, -11.68)`, `SecurityGuideData` 보유)의 `_dropItems`에 `HealPotionData_01` (수량 3)을 100% 고정 드랍으로 연동한다.
+      - `ItemPropDropper.cs`의 랜덤 드랍을 Fisher-Yates 부분 셔플 기반 균등 비복원 무작위 추출(유효 후보 필터링 및 `_minDropItemPropCount` ~ `_maxDropItemPropCount` 범위 적용)로 수정하고, 적 프리팹 5종(`Enemy_Spiro`, `Enemy_Bodyguard`, `Enemy_Human_01`에 `HealPotionData_01`, 3층 `Enemy_Human_02`/`03`에 `HealPotionData_02`) 모두 `_useRandomItemProp = true`로 연동한다(기존 리스트 엔트리 풀 방식 유지: Spiro 1~3/8개 약 25%, Bodyguard 1~3/5개 약 40%, Human_01~03 1~2/4개 약 37.5%).
+    - **입력**: 기존 `PlayerControls.inputactions` 및 기획서(`F 키로 생명수 사용`)를 그대로 유지한다 (`Q/E` 보조 슬롯 선택, `F` 사용, `T` 상자 획득, `Z` 홀드 버리기).
+  - **구현 항목**:
+    1. `Health.cs`: 회복 시 `0 ~ MaxHealth` 클램프, 사망(`IsDead`) 상태 회복 차단 가드, 피해(`amount < 0`)일 때만 `_lastInstigator` 갱신(회복 시 기존 공격자 보존), 실제 회복 발생 시 `OnHealed` 이벤트 발행, `ChangeDelayHealth` 수명 안전(`AddTo(this)` 및 `instigator` 전달).
+    2. `Slot.cs` / `ItemProp.cs` / `ItemPropDropper.cs`: `Slot.ClearSlot(true)`에서 `_item = null` 즉시 초기화 및 `ItemUI` GameObject 파괴 정리(F 연타 중복 사용 방지), `ItemPickUpEvent`/`ItemProp`/`ItemPropDropper`에 런타임 수량(`runtimeItemCount`) 전달 지원(Z 버리기 후 재획득 시 잔여 스택 수량 보존·복제 방지).
+    3. `HealPotionData.cs` / `HealPotionItem.cs` (`ResourceBase` 상속): `_healAmount = 15f`, `_maxStackCount = 30`, `_healEffectPrefab`(`FX_HealPotion_Use.prefab`, `MedicalEffect1.prefab` 기반 누락 스크립트 제거), 선택적 `_useAudioData` 직렬화. `PlayerEquipment.ActivePlayer` 기준 `Health` 회복, 풀피(`CurrentHealth >= MaxHealth`)·사망·소진 상태 차단, 사용 시 1 차감 및 슬롯 수량 갱신, 0 도달 시 즉시 슬롯 제거(`RemoveItemInSlot`).
+    4. `PlayerEquipment.cs` / `HealthBar.cs` / `HealthBarManager.cs`: `ActivePlayer` 공개 프로퍼티 제공, `SetActiveCharacter` 시 `HealthBarManager.RebindPlayerHealthBar` → `HealthBar.Rebind`로 HUD 체력바를 현재 `ActivePlayer`(`Koi`/`Roi`)에 동적 재바인딩, `PickUpItem`에서 `HealPotionData` 획득 시 기존 `HealPotionItem` 슬롯에 최대 스택 30까지 병합(초과분은 빈 슬롯 생성, 공간 부족 시 남은 수량 처리/획득 차단), `TryDropSelectedItem`에서 `HealPotionItem`의 현재 잔여 스택 수량(`CurrentCount`)을 런타임 수량으로 드랍, `OnUseItem`에서 `ActivePlayer` 기준으로 `HealPotionItem` 사용.
+    5. **UI / 연출**: `T_Item_HealPotion.png` 아이콘(`DropTableItem` 및 `InventorySystem` `Resource_Slots` 표시), `M_HealPotion_Floating_Item.mat` + 캡슐 메시(월드 드랍 표시), `FX_HealPotion_Use.prefab`의 작고 부드러운 녹색 안개가 캐릭터 주위에서 위로 퍼진 뒤 사라짐, `HealthImageMaterialBar`의 `OnHealed` DOTween 회복 하이라이트 연출(캐릭터 전환 시 `ActivePlayer` 체력바에 연동). `PlayerEquipment`는 선택한 아이템의 `TryUseItem` 결과가 실패이면 공통 슬롯 좌우 흔들림을 재생한다. 사용이 거절된 아이템은 소모하지 않는다.
+    6. **중복 무기 사용**: 기존 무기와 동일한 무기를 사용하면 탄약 슬롯 생성 성공 뒤에만 중복 무기를 소모한다. 인벤토리에 빈 슬롯이 없거나 Z-drop 후 재습득해 기본 탄약 생성이 억제(`SuppressDefaultAmmoCreationEnabled`)된 중복 무기이면 공통 슬롯 좌우 흔들림을 재생하고 중복 무기와 탄약 수량을 유지한다.
 - **1~3스테이지 사망·재도전 및 `QuestView` 버그 수정 완료 (RM-17)**:
   - **씬 전환 중단 복구** — 일시정지·로비에서 전환을 시작한 컴포넌트가 비활성화되면 확정 전 전환을 즉시 무효화한다. 일시정지 메뉴는 로딩 씬과 로비 씬의 빌드 등록 여부를 전환 전에 검사한다. 복귀 실패 시 전멸 상태를 다시 확인해 전멸했으면 알림을 재발행하지 않고 게임오버 창을 표시하고, 생존자가 있으면 일시정지 창과 버튼, Global 입력을 복구한다. 로딩 화면은 다시 활성화될 때 기존 전환 정리를 기다린 뒤 진입 신호를 다시 받지 않아도 목적지 로드를 재개한다. 게임오버 창이 파괴되어 전환이 취소되면 원래 씬에서 다른 팝업이 없을 때 Player 입력을 복구한다.
   - **사망 판정 및 자동 전환**: Roi 구출 전에는 Koi 사망 시 즉시 게임오버, 구출 완료 후에는 Koi·Roi 둘 다 사망해야 게임오버(`CharacterSwitchController.OnAllPlayersDead`). 한쪽만 사망하면 사망 캐릭터의 조작·AI·충돌만 비활성화(Koi `GameObject`와 공유 `PlayerEquipment` 유지, 동료 사망 시 슬롯 잠금 해제 및 조준 취소)하고, 현재 조종 캐릭터 사망 시 생존 캐릭터로 자동 전환하며 `HealthBarManager.RebindPlayerHealthBar`로 HUD 체력바(`HealthImageMaterialBar`, 체력 0 파괴 방지)를 재바인딩한다.

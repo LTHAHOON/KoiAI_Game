@@ -88,12 +88,18 @@ namespace KoiAI.Health
 
         public void RebindPlayerHealthBar(Health targetHealth)
         {
+            if (!_playerHudHealthBar && _healthBarConnectDatas != null && _healthBarConnectDatas.Length > 0)
+            {
+                _playerHudHealthBar = _healthBarConnectDatas[0].HealthBar;
+            }
+
             if (!_playerHudHealthBar || !targetHealth)
             {
                 return;
             }
 
             if (_playerHudBoundHealth &&
+                _playerHudBoundHealth != targetHealth &&
                 _dicHealthBar.TryGetValue(_playerHudBoundHealth, out HealthBar existing) &&
                 existing == _playerHudHealthBar)
             {
@@ -132,8 +138,12 @@ namespace KoiAI.Health
         /// </summary>
         public void RemoveHealthBar(Health health)
         {
-            if (health && _dicHealthBar.ContainsKey(health))
+            if (health && _dicHealthBar.TryGetValue(health, out HealthBar healthBar))
             {
+                if (healthBar != null && !healthBar.DestroyOnDeath)
+                {
+                    return;
+                }
                 _dicHealthBar.Remove(health);
             }
         }

@@ -158,48 +158,28 @@ namespace KoiAI.Item
             return _gunControl.GunData;
         }
 
-        public override void UseItem()
+        public override bool TryUseItem()
         {
-            if (!_equipmentFeature)
+            if (!_equipmentFeature || !_gunData || !_equipmentFeature.TryPrepareWeaponUse(this, out bool bExistSameItem))
             {
-                return;
+                return false;
             }
-            //장착된 무기들중 같은 무기가 있는지 체크(있으면 장착하지 않고 파기)
-            bool bExistSameItem = _equipmentFeature.IsExistSameID(this, ItemSlotType.Equipped);
-            #region playerIA Setting
-            if (!bExistSameItem)
-            {
-                _rotationFeature = (PlayerRotation)ItemOwner.GetPlayerFeatureWithProperty(PlayerFeature.PlayerFeatureProperty.Rotation);
-                ConnectPlayerIA();
-            }
-            #endregion
-
-            #region 해당 아이템 장착
-            if (!bExistSameItem)
-            {
-                _equipmentFeature.PushItemInSlot(this, ItemSlotType.Equipped);
-                _equipmentFeature.EquipItem(this);
-            }
-            #endregion
-
-            #region 발사체 Item 하나 생성
-            if (_equipmentFeature && !SuppressDefaultAmmoCreationEnabled)
-            {
-                _equipmentFeature.CreateAndPushItemInSlot(ItemSlotType.NotEquipped, _gunData.BulletData);
-            }
-            #endregion
-
-            #region Projectile Pooling
-            if (!bExistSameItem)
-            {
-                InitializeWeapon();
-            }
-            #endregion
-
             if (bExistSameItem)
             {
-                _equipmentFeature.RemoveItemInSlot(this);
+                return _equipmentFeature.TryRedeemDuplicateWeapon(this, _gunData.BulletData);
             }
+
+            _rotationFeature = (PlayerRotation)ItemOwner.GetPlayerFeatureWithProperty(PlayerFeature.PlayerFeatureProperty.Rotation);
+            ConnectPlayerIA();
+            _equipmentFeature.PushItemInSlot(this, ItemSlotType.Equipped);
+            _equipmentFeature.EquipItem(this);
+
+            if (!SuppressDefaultAmmoCreationEnabled)
+            {
+                _equipmentFeature.TryCreateAndPushItemInSlot(ItemSlotType.NotEquipped, _gunData.BulletData);
+            }
+            InitializeWeapon();
+            return true;
         }
 
         public void OnStartProjectileAiming(InputAction.CallbackContext context)
