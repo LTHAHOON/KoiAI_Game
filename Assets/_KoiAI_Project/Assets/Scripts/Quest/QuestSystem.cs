@@ -24,11 +24,13 @@ namespace KoiAI.Quest
         private List<QuestObjectiveController> _completedObjectives = new();
 
         private int _curQuestIndex;
+        private bool _isCurrentQuestFailed;
         private readonly HashSet<long> _acceptedQuestIDs = new();
         private readonly HashSet<long> _clearedQuestIDs = new();
         private readonly HashSet<int> _clearedStageIndices = new();
 
         public static QuestSystem Instance { get; private set; }
+        public bool IsCurrentQuestFailed => _isCurrentQuestFailed;
 
         private void Awake()
         {
@@ -154,6 +156,7 @@ namespace KoiAI.Quest
                 _curQuestIndex = foundIndex;
             }
 
+            _isCurrentQuestFailed = false;
             _acceptedQuestIDs.Add(questID);
             questData.SetQuestIndex(_curQuestIndex);
             foreach(QuestObjectiveData objectiveData in questData.QuestObjectiveData)
@@ -258,6 +261,13 @@ namespace KoiAI.Quest
 
         public void FailOuestObjective()
         {
+            if (_isCurrentQuestFailed)
+            {
+                return;
+            }
+
+            _isCurrentQuestFailed = true;
+
             foreach (QuestObjectiveController controller in _inProgressObjectives)
             {
                 if (controller == null)
@@ -289,17 +299,24 @@ namespace KoiAI.Quest
             _inProgressObjectives.Clear();
             _completedObjectives.Clear();
 
+            QuestData failedQuestData =
+                _questDataList != null && _curQuestIndex >= 0 && _curQuestIndex < _questDataList.Count
+                    ? _questDataList[_curQuestIndex]
+                    : null;
+
             if (_questView != null)
             {
-                if (_questDataList != null && _curQuestIndex >= 0 && _curQuestIndex < _questDataList.Count)
+                if (failedQuestData != null)
                 {
-                    _questView.FailView(_questDataList[_curQuestIndex]);
+                    _questView.FailView(failedQuestData);
                 }
                 else
                 {
                     _questView.FailView();
                 }
             }
+
+            QuestEvents.OnQuestFailed?.Invoke(failedQuestData);
         }
 
         private QuestObjectiveController CreateQuestObjectiveControl(long questID, QuestObjectiveData objectiveData, QuestObjectiveView objectiveView)

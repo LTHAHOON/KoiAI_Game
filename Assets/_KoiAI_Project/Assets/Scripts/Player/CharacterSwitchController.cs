@@ -52,6 +52,8 @@ namespace KoiAI.Player
             public readonly Health.Health Health => _health;
             public readonly bool IsDead => _health != null && _health.IsDead;
             public readonly bool IsGrounded => !_gravityControl || _gravityControl.IsGrounded;
+            public readonly bool IsPlayerControlEnabled => _playerController != null && _playerController.enabled;
+            public readonly bool IsAIControlEnabled => _aiBrain != null && _aiBrain.enabled;
             public readonly PlayerController PlayerController => _playerController;
             public readonly KoiAI.Item.WeaponControllerBase AIWeapon => _aiWeaponAim ? _aiWeaponAim.Weapon : null;
 
@@ -267,6 +269,25 @@ namespace KoiAI.Player
                 }
             }
 
+            public readonly void EnableGravityForLanding()
+            {
+                SetPlayerFeatureEnabled(false);
+                if (_rigidbody)
+                {
+                    _rigidbody.isKinematic = false;
+                }
+
+                if (_gravityControl)
+                {
+                    bool wasEnabled = _gravityControl.enabled;
+                    _gravityControl.enabled = true;
+                    if (!wasEnabled)
+                    {
+                        _gravityControl.Init();
+                    }
+                }
+            }
+
             public readonly bool PrepareCompanionNavigation()
             {
                 if (!_navMeshAgent || !_navigationController)
@@ -414,6 +435,13 @@ namespace KoiAI.Player
         private bool _isControllingRoi;
         private bool _isRoiAvailable;
         private bool _hasNotifiedAllDead;
+        private bool _isGameOverControlStopped;
+        private bool _savedKoiPlayerControl;
+        private bool _savedKoiAIControl;
+        private bool _savedKoiPendingCompanion;
+        private bool _savedRoiPlayerControl;
+        private bool _savedRoiAIControl;
+        private bool _savedRoiPendingCompanion;
         private bool _pendingCompanionIsRoi;
         private Coroutine _pendingCompanionActivation;
         private Coroutine _cameraSwitchCoroutine;
@@ -568,6 +596,19 @@ namespace KoiAI.Player
 
             if (hasSurvivor)
             {
+                if (_isGameOverControlStopped)
+                {
+                    if (wasControllingDead)
+                    {
+                        otherCharacter.SetAudioListenerEnabled(true);
+                    }
+                    else
+                    {
+                        _koi.RefreshCompanionWeaponTexts();
+                    }
+                    return;
+                }
+
                 if (wasControllingDead)
                 {
                     SwitchToSurvivor(otherCharacter, !isRoi);
@@ -586,6 +627,106 @@ namespace KoiAI.Player
             _hasNotifiedAllDead = true;
             _koi.CancelCurrentWeaponAim();
             OnAllPlayersDead?.Invoke();
+        }
+
+        public void StopControlForGameOver()
+        {
+            if (_isGameOverControlStopped)
+            {
+                return;
+            }
+
+            bool hadPendingCompanion = _pendingCompanionActivation != null;
+            bool pendingWasRoi = _pendingCompanionIsRoi;
+            if (_pendingCompanionActivation != null)
+            {
+                StopCoroutine(_pendingCompanionActivation);
+                _pendingCompanionActivation = null;
+            }
+
+            _isGameOverControlStopped = true;
+            _savedKoiPlayerControl = _koi.IsValid && !_koi.IsDead && _koi.IsPlayerControlEnabled;
+            _savedKoiAIControl = _koi.IsValid && !_koi.IsDead && _koi.IsAIControlEnabled;
+            _savedKoiPendingCompanion = _koi.IsValid && !_koi.IsDead && hadPendingCompanion && !pendingWasRoi;
+            _savedRoiPlayerControl = _roi.IsValid && !_roi.IsDead && _roi.IsPlayerControlEnabled;
+            _savedRoiAIControl = _roi.IsValid && !_roi.IsDead && _roi.IsAIControlEnabled;
+            _savedRoiPendingCompanion = _roi.IsValid && !_roi.IsDead && hadPendingCompanion && pendingWasRoi;
+
+            _koi.CancelCurrentWeaponAim();
+
+            if (_koi.IsValid && !_koi.IsDead)
+            {
+                _koi.ResetCameraState();
+                _koi.SetAIControlEnabled(false);
+                _koi.SetPlayerControlEnabled(false);
+            }
+
+            if (_roi.IsValid && !_roi.IsDead)
+            {
+                _roi.ResetCameraState();
+                _roi.SetAIControlEnabled(false);
+                _roi.SetPlayerControlEnabled(false);
+            }
+        }
+
+        public void RestoreControlAfterGameOver()
+        {
+            if (!_isGameOverControlStopped)
+            {
+                return;
+            }
+
+            _isGameOverControlStopped = false;
+
+            if (_hasNotifiedAllDead)
+            {
+                return;
+            }
+
+            SwitchableCharacterRefs activeCharacter = _isControllingRoi ? _roi : _koi;
+            SwitchableCharacterRefs companionCharacter = _isControllingRoi ? _koi : _roi;
+            bool activeIsRoi = _isControllingRoi;
+
+            bool activeAlive = activeCharacter.IsValid && !activeCharacter.IsDead;
+            bool companionAlive = activeIsRoi
+                ? (_koi.IsValid && !_koi.IsDead)
+                : (_isRoiAvailable && _roi.IsValid && !_roi.IsDead);
+
+            if (!activeAlive)
+            {
+                if (companionAlive)
+                {
+                    SwitchToSurvivor(companionCharacter, !activeIsRoi);
+                }
+                return;
+            }
+
+            bool restoreActivePlayer = activeIsRoi ? _savedRoiPlayerControl : _savedKoiPlayerControl;
+            if (restoreActivePlayer)
+            {
+                activeCharacter.SetAIControlEnabled(false);
+                activeCharacter.SetAudioListenerEnabled(true);
+                activeCharacter.SetPlayerControlEnabled(true);
+            }
+
+            bool restoreCompanionAI = activeIsRoi ? _savedKoiAIControl : _savedRoiAIControl;
+            bool restoreCompanionPending = activeIsRoi ? _savedKoiPendingCompanion : _savedRoiPendingCompanion;
+            if (companionAlive && (restoreCompanionAI || restoreCompanionPending))
+            {
+                if (restoreCompanionPending && !companionCharacter.IsGrounded)
+                {
+                    companionCharacter.SetAIControlEnabled(false);
+                    companionCharacter.EnableGravityForLanding();
+                    _pendingCompanionIsRoi = !activeIsRoi;
+                    _pendingCompanionActivation = StartCoroutine(ActivateCompanionAfterLanding(companionCharacter, activeCharacter.Transform));
+                }
+                else
+                {
+                    ActivateCompanion(companionCharacter, activeCharacter.Transform);
+                }
+            }
+
+            _koi.RefreshCompanionWeaponTexts();
         }
 
         private void SwitchToSurvivor(SwitchableCharacterRefs survivor, bool nextIsRoi)
@@ -652,6 +793,7 @@ namespace KoiAI.Player
             _isControllingRoi = false;
             _isRoiAvailable = false;
             _hasNotifiedAllDead = false;
+            _isGameOverControlStopped = false;
             _koi.EnsureInitialized();
             _roi.EnsureInitialized();
             _koi.MatchCompanionFollowSpeedToPlayer();
@@ -674,7 +816,7 @@ namespace KoiAI.Player
 
         public bool TrySwitchCharacter()
         {
-            if (_hasNotifiedAllDead || !_isRoiAvailable)
+            if (_hasNotifiedAllDead || !_isRoiAvailable || KoiAI.UI.GameOverWindow.IsGameOverFlowActive)
             {
                 return false;
             }

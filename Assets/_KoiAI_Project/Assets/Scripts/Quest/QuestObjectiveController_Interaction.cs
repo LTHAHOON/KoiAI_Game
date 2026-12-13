@@ -21,7 +21,7 @@ namespace KoiAI.Quest
         public override void FailObjective()
         {
             UnsubscribeEvents();
-            QuestEvents.OnQuestObjectiveFailed.Invoke();
+            QuestEvents.OnQuestObjectiveFailed?.Invoke();
         }
 
         public override void UnsubscribeEvents()

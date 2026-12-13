@@ -24,7 +24,7 @@ description: >-
 - **3스테이지 (로봇도 감정이 있어!)**: 스플라인 카메라·자동 말풍선 컷신 → `Enemy_Human_02`/`03` 처치 → Roi 구출(B) → `Tab` 전환 및 동료 AI 합류.
 - **최종 보스전 & 엔딩 (추후 확장 예정)**: Roi와 협동 전투로 보스 처치 → 엔딩 크레딧.
 - **사망 및 재도전 규칙** (기존 "3장의 패널티 카드 선택" 기획은 **제외**):
-  - **1~3스테이지 사망 (구현 완료 — RM-17)**: Roi 구출 전에는 Koi 사망 시, 구출 후에는 Koi·Roi 모두 사망 시(`CharacterSwitchController.OnAllPlayersDead`) 현재 퀘스트를 실패 처리(`QuestSystem.FailCurrentQuest()`, 완료·진행 세부 목표 UI 전부 풀 반환)하고 0.8초 뒤 `GameOverWindow` 팝업을 표시한다. 한쪽만 사망하면 생존 캐릭터로 자동 전환하고 HUD 체력바를 재바인딩한다. `다시 시작` 선택 시 `LoadingScreenScene → InGameScene` 1스테이지부터 오프닝 컷신을 스킵해 재시작하며, `게임 메뉴로 돌아가기` 선택 시 `LobbyScene`으로 복귀한다.
+  - **1~3스테이지 사망 및 퀘스트 실패 (구현 완료 — RM-17)**: Roi 구출 전에는 Koi 사망 시, 구출 후에는 Koi·Roi 모두 사망 시(`CharacterSwitchController.OnAllPlayersDead`) 현재 퀘스트를 실패 처리(`QuestSystem.FailCurrentQuest()`, 완료·진행 세부 목표 UI 전부 풀 반환)하고 0.8초 뒤 `GameOverWindow` 팝업을 표시한다. 플레이어가 생존한 상태에서 제한 시간 초과 등으로 퀘스트가 실패(`QuestEvents.OnQuestFailed`)해도 순환·중복 호출을 차단한 채 플레이어 제어·열린 팝업·입력을 정리하고 퀘스트 실패 전용 부제목으로 `GameOverWindow`를 표시한다. 한쪽만 사망하면 생존 캐릭터로 자동 전환하고 HUD 체력바를 재바인딩한다. `다시 시작` 선택 시 `LoadingScreenScene → InGameScene` 1스테이지부터 오프닝 컷신과 컷신 연동 HUD 체력바 페이드를 스킵·즉시 완료해 재시작하며, `게임 메뉴로 돌아가기` 선택 시 `LobbyScene`으로 복귀한다.
   - **전환 중단 복구 (RM-17)** — 로딩 화면은 재활성화 시 목적지 로드를 재개한다. 일시정지 메뉴는 로딩 씬과 로비 씬의 빌드 등록 여부를 전환 전에 검사한다. 복귀 실패 시 전멸 상태를 다시 확인해 전멸했으면 알림을 재발행하지 않고 게임오버 창을 표시하고, 생존자가 있으면 일시정지 창과 버튼, Global 입력을 복구한다. 게임오버 전환이 취소되고 창까지 파괴된 경우 원래 씬에 다른 팝업이 없으면 Player 입력을 복구한다.
   - **최종 보스전 사망 (추후 연동 예정)**: **보스 HP는 초기화**하되, 1스테이지로 돌아가지 않고 **보스전에서 바로 재시작**한다 (`GameOverWindow.SetCustomDeathHandler` 훅으로 추후 연동).
 - **아이템 획득 구조**: 맵 내 상자는 랜덤 배치가 아닌 **고정 배치**이며, **적이 사망할 때 드랍하는 아이템이 랜덤**이다 (`ItemPropDropper` Fisher-Yates 부분 셔플 기반 랜덤 드랍 수정 완료).

@@ -1,3 +1,4 @@
+using KoiAI.Core;
 using UnityEngine;
 
 namespace KoiAI.Utilities.FadeInOutColor
@@ -29,16 +30,46 @@ namespace KoiAI.Utilities.FadeInOutColor
         private T _uiComponent;
         private bool _isEndInit = false;
         private bool _isPlaying = false;
+        private GameManager _subscribedGameManager;
         private float _fadeInOutCurTime = 0f;
+
+        private bool IsStartCutSceneFadeIn =>
+            _canPlayOnAwake && !_isLoop && _fadeInSpeed > 0f && _fadeOutSpeed <= 0f;
+
         private void Awake()
         {
-            _uiComponent = GetComponent<T>();
-            Init();
-            _isEndInit = true;
+            EnsureInitialized();
             if (_canPlayOnAwake)
             {
+                if (ShouldCompleteImmediateForSkippedCutScene())
+                {
+                    CompleteFadeInImmediate();
+                    return;
+                }
+
                 PlayFadeInOut();
                 SetCurrentColor(_baseColor);
+            }
+        }
+
+        private void Start()
+        {
+            if (!IsStartCutSceneFadeIn)
+            {
+                return;
+            }
+
+            if (ShouldCompleteImmediateForSkippedCutScene())
+            {
+                CompleteFadeInImmediate();
+                return;
+            }
+
+            GameManager gameManager = GameManager.Instance;
+            if (gameManager != null && gameManager.IsCutScenePlaying && _subscribedGameManager == null)
+            {
+                gameManager.OnCutSceneEnded += OnCutSceneEnded;
+                _subscribedGameManager = gameManager;
             }
         }
 
@@ -48,7 +79,7 @@ namespace KoiAI.Utilities.FadeInOutColor
             {
                 UpdateFadeInOut();
             }
-            else if (GetCurrentColor() != _baseColor)
+            else if (_fadeOutSpeed > 0f && GetCurrentColor() != _baseColor)
             {
                 SetBaseColor(_fadeOutSpeed);
             }
@@ -70,6 +101,11 @@ namespace KoiAI.Utilities.FadeInOutColor
             //SetCurrentColor(_baseColor);
         }
 
+        private void OnDestroy()
+        {
+            UnsubscribeCutSceneEnd();
+        }
+
         public void PlayFadeInOut()
         {
             _isPlaying = true;
@@ -78,6 +114,53 @@ namespace KoiAI.Utilities.FadeInOutColor
         public void StopFadeInOut()
         {
             _isPlaying = false;
+        }
+
+        public void CompleteFadeInImmediate()
+        {
+            EnsureInitialized();
+            UnsubscribeCutSceneEnd();
+            _isPlaying = false;
+            _fadeInOutCurTime = 0f;
+
+            Color visibleColor = _baseColor;
+            visibleColor.a = 1f;
+            SetCurrentColor(visibleColor);
+        }
+
+        private void EnsureInitialized()
+        {
+            if (_isEndInit)
+            {
+                return;
+            }
+
+            _uiComponent = GetComponent<T>();
+            Init();
+            _isEndInit = true;
+        }
+
+        private bool ShouldCompleteImmediateForSkippedCutScene()
+        {
+            return IsStartCutSceneFadeIn &&
+                   GameManager.Instance != null &&
+                   GameManager.Instance.IsStartCutSceneSkipped;
+        }
+
+        private void OnCutSceneEnded()
+        {
+            CompleteFadeInImmediate();
+        }
+
+        private void UnsubscribeCutSceneEnd()
+        {
+            if (_subscribedGameManager == null)
+            {
+                return;
+            }
+
+            _subscribedGameManager.OnCutSceneEnded -= OnCutSceneEnded;
+            _subscribedGameManager = null;
         }
 
         private void UpdateFadeInOut()

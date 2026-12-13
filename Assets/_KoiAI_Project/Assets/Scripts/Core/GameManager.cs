@@ -26,6 +26,7 @@ namespace KoiAI.Core
 
         public static GameManager Instance { get; private set; }
         public bool IsCutScenePlaying => _isCutScenePlaying;
+        public bool IsStartCutSceneSkipped => _shouldSkipStartCutScene;
         public event Action OnCutSceneEnded;
 
         private void Awake()
