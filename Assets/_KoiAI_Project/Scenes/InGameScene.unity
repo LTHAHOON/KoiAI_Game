@@ -8810,7 +8810,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 7
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
@@ -18942,7 +18942,7 @@ MonoBehaviour:
   RecenteringTarget: 2
   HorizontalAxis:
     Value: 0
-    Center: 180
+    Center: -180
     Range: {x: -180, y: 180}
     Wrap: 1
     Recentering:
@@ -30291,7 +30291,7 @@ ReflectionProbe:
     serializedVersion: 2
     m_Bits: 64
   m_IntensityMultiplier: 0.9
-  m_BlendDistance: 15
+  m_BlendDistance: 7
   m_HDR: 1
   m_BoxProjection: 1
   m_RenderDynamicObjects: 0
