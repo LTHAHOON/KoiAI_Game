@@ -130,4 +130,9 @@
 - **v1.0 체력 회복 아이템(`생명수`) 구현 과제**:
   - `Health.cs`: 회복 시 `MaxHealth` 상한 클램프 적용, 피해 시에만 `_lastInstigator` 갱신(회복에 의한 Instigator 덮어쓰기 방지), 사망 상태 회복 차단 가드 추가.
   - 아이템·장비 계층: `HealPotionData`/`HealPotionItem` 구현 및 `PlayerEquipment`에서 현재 조종 중인 `ActivePlayer` 기준으로 체력 회복, 스택 차감(0 도달 시 슬롯 제거), 최대 체력(풀피) 상태 사용 차단 처리.
-  - 드랍 연동: `ItemPropDropper`의 랜덤 드랍 로직을 수정하고 맵 고정 상자 및 적 처치 시 드랍 테이블과 연동한다.
+  - 드랍 연동: `ItemPropDropper`의 랜덤 드랍 로직을 Fisher-Yates 부분 셔플 기반 균등 랜덤 선택(유효 후보 필터링·`_minDropItemPropCount` 범위 클램프 포함)으로 수정 완료했으며, 맵 고정 상자 및 적 처치 시 드랍 테이블과 연동한다.
+- **1~3스테이지 사망·재도전 및 `QuestView` 버그 수정 완료 (RM-17)**:
+  - **씬 전환 중단 복구** — 일시정지·로비에서 전환을 시작한 컴포넌트가 비활성화되면 확정 전 전환을 즉시 무효화한다. 일시정지 메뉴는 로딩 씬과 로비 씬의 빌드 등록 여부를 전환 전에 검사한다. 복귀 실패 시 전멸 상태를 다시 확인해 전멸했으면 알림을 재발행하지 않고 게임오버 창을 표시하고, 생존자가 있으면 일시정지 창과 버튼, Global 입력을 복구한다. 로딩 화면은 다시 활성화될 때 기존 전환 정리를 기다린 뒤 진입 신호를 다시 받지 않아도 목적지 로드를 재개한다. 게임오버 창이 파괴되어 전환이 취소되면 원래 씬에서 다른 팝업이 없을 때 Player 입력을 복구한다.
+  - **사망 판정 및 자동 전환**: Roi 구출 전에는 Koi 사망 시 즉시 게임오버, 구출 완료 후에는 Koi·Roi 둘 다 사망해야 게임오버(`CharacterSwitchController.OnAllPlayersDead`). 한쪽만 사망하면 사망 캐릭터의 조작·AI·충돌만 비활성화(Koi `GameObject`와 공유 `PlayerEquipment` 유지, 동료 사망 시 슬롯 잠금 해제 및 조준 취소)하고, 현재 조종 캐릭터 사망 시 생존 캐릭터로 자동 전환하며 `HealthBarManager.RebindPlayerHealthBar`로 HUD 체력바(`HealthImageMaterialBar`, 체력 0 파괴 방지)를 재바인딩한다.
+  - **`QuestView` 세부 목표 잔존 버그 수정**: `QuestObjectiveController` 계열에 `UnsubscribeEvents()`를 추가하고 `QuestSystem.FailOuestObjective()`/`FailCurrentQuest()`에서 `_inProgressObjectives`와 `_completedObjectives` 모두 이벤트 해제 및 풀 반환 후 `QuestView.FailView()`로 실패 상태를 즉시 표시한다.
+  - **게임오버 팝업 & 재시작 컷신 스킵**: `PopUpWindow_Canvas` 기반 `GameOverWindow`(0.8초 언스케일 딜레이, `PopUpManager.CloseAllPopUps()` 동기 정리, `C`/`Esc` 차단, 보스전 재시작 확장용 `SetCustomDeathHandler` 훅)를 추가하고, `다시 시작` 시 `LoadingScreenNavigation` 1회성 `skipStartCutScene` 플래그로 `GameManager.SkipStartCutScene()`을 실행하며 `DetectMaskRendererFeature.UnregisterStageZone()`에서 씬 언로드 시 탐지 캐시를 초기화한다. (`KoiAI/Setup GameOver Popup (InGameScene)` 에디터 툴로 `Canvas_Base`에 배치)

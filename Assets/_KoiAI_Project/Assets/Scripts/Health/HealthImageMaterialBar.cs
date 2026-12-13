@@ -17,6 +17,8 @@ namespace KoiAI.Health
         private int _healthAmountID = -1;
         private int _healthColorID = -1;
         private Material _material;
+
+        protected override bool ShouldDestroyOnZeroHealth => false;
     
         private void OnDisable()
         {

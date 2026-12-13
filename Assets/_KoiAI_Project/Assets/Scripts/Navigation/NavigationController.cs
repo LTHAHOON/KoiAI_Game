@@ -43,7 +43,7 @@ namespace KoiAI.Nav
                 return;
             }
 
-            if (_navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate && _rigidBody)
+            if (_navigationData && _navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate && _rigidBody && !_rigidBody.isKinematic)
             {
                 Vector3 targetVelocity = Vector3.ClampMagnitude(_navMeshAgent.desiredVelocity, _maxMoveSpeed);
                 targetVelocity.y = _rigidBody.linearVelocity.y;
@@ -166,7 +166,7 @@ namespace KoiAI.Nav
                 _navMeshAgent.ResetPath();
             }
 
-            if (_navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate && _rigidBody)
+            if (_navigationData && _navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate && _rigidBody && !_rigidBody.isKinematic)
             {
                 _rigidBody.linearVelocity = new Vector3(0f, _rigidBody.linearVelocity.y, 0f);
             }

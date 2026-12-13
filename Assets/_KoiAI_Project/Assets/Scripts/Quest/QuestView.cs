@@ -52,6 +52,17 @@ namespace KoiAI.Quest
             _rectTransform.anchoredPosition = _hiddenPosition;
         }
 
+        public void ShowImmediate()
+        {
+            if (_rectTransform == null)
+            {
+                return;
+            }
+
+            _slideTween?.Kill();
+            _rectTransform.anchoredPosition = _shownPosition;
+        }
+
         public void PlayShowAnimation()
         {
             if (_rectTransform == null)
@@ -92,10 +103,25 @@ namespace KoiAI.Quest
         
         public void FailView(QuestData questData)
         {
+            if (questData == null)
+            {
+                FailView();
+                return;
+            }
+
             _sb.Clear();
             _sb.Append(questData.QuestTitle);
             _sb.Append(" 퀘스트 실패");
             _questTitle.SetText(_sb);
+            ShowImmediate();
+        }
+
+        public void FailView()
+        {
+            _sb.Clear();
+            _sb.Append("퀘스트 실패");
+            _questTitle.SetText(_sb);
+            ShowImmediate();
         }
     }
 }

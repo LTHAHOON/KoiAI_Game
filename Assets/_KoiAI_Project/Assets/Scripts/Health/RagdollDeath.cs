@@ -70,8 +70,11 @@ namespace KoiAI.Health
             }
             if (_rootRigidbody)
             {
-                _rootRigidbody.linearVelocity = Vector3.zero;
-                _rootRigidbody.angularVelocity = Vector3.zero;
+                if (!_rootRigidbody.isKinematic)
+                {
+                    _rootRigidbody.linearVelocity = Vector3.zero;
+                    _rootRigidbody.angularVelocity = Vector3.zero;
+                }
                 _rootRigidbody.isKinematic = true;
                 _rootRigidbody.detectCollisions = false;
             }

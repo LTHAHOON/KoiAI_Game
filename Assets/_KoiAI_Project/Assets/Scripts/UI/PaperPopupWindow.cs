@@ -22,7 +22,7 @@ namespace KoiAI.UI
 
         public static void Open(PaperData paperData)
         {
-            if (paperData == null)
+            if (paperData == null || GameOverWindow.IsGameOverFlowActive || AsyncSceneChanger.IsTransitionInProgress)
             {
                 return;
             }
@@ -70,6 +70,11 @@ namespace KoiAI.UI
 
         public override void OnCompleteClose()
         {
+            if (!PopUpManager.CanRestoreGameplayInput)
+            {
+                return;
+            }
+
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
             InputService.SetEnableActionMap(InputActionMapContext.Player);

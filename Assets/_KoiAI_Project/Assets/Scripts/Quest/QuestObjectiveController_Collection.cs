@@ -14,14 +14,19 @@ namespace KoiAI.Quest
 
         public override void ClearObjective()
         {
-            GameplayEvents.OnCollected -= HandleEvent;
+            UnsubscribeEvents();
             QuestEvents.OnQuestObjectiveCleared.Invoke(QuestID, this);
         }
 
         public override void FailObjective()
         {
-            GameplayEvents.OnCollected -= HandleEvent;
+            UnsubscribeEvents();
             QuestEvents.OnQuestObjectiveFailed.Invoke();
+        }
+
+        public override void UnsubscribeEvents()
+        {
+            GameplayEvents.OnCollected -= HandleEvent;
         }
     }
 }

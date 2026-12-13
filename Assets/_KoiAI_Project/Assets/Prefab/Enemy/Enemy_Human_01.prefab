@@ -3002,7 +3002,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1d0104d88ca21cb43a77fbeaf3381302, type: 2}
     _dropItemPropList: []
     _runtimeItemPropPrefab: {fileID: 3438937148223015464, guid: 58a1030dc1cfdef489e8768ddee7c8e3, type: 3}
-    _useRandomItemProp: 0
+    _useRandomItemProp: 1
     _minDropItemPropCount: 1
     _dropRadius: 5
     _dropJumpPower: 3

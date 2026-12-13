@@ -25,20 +25,44 @@ namespace KoiAI.UI
     {
         private Stack<PopUpWindow> _popUpWindowStack;
         private readonly Dictionary<CanvasGroup, Tween> _fadeTweens = new();
+        private readonly HashSet<PopUpWindow_Canvas> _fadingOutPopUps = new();
         private Func<bool> _cancelInputHandler;
+        private bool _isCancelInputConnected;
+        private bool _isClosingAllPopUps;
 
         public static PopUpManager Instance { get; private set; }
-        public PopUpWindow TopPopUpWindow => _popUpWindowStack != null && _popUpWindowStack.Count > 0 ? _popUpWindowStack.Peek() : null;
-        public int OpenPopUpCount => _popUpWindowStack?.Count ?? 0;
+        public static bool CanRestoreGameplayInput =>
+            !GameOverWindow.IsGameOverFlowActive &&
+            !AsyncSceneChanger.IsTransitionInProgress &&
+            (Instance == null || Instance.OpenPopUpCount == 0);
+        public PopUpWindow TopPopUpWindow
+        {
+            get
+            {
+                PruneDestroyedPopUps();
+                return _popUpWindowStack != null && _popUpWindowStack.Count > 0 ? _popUpWindowStack.Peek() : null;
+            }
+        }
+        public int OpenPopUpCount
+        {
+            get
+            {
+                PruneDestroyedPopUps();
+                return _popUpWindowStack?.Count ?? 0;
+            }
+        }
 
         private void Awake()
         {
-            _popUpWindowStack = new();
-            if (Instance == null)
+            if (Instance != null && Instance != this)
             {
-                Instance = this;
-                DontDestroyOnLoad(gameObject);
+                Destroy(gameObject);
+                return;
             }
+
+            _popUpWindowStack = new();
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
         }
 
         private void Start()
@@ -48,7 +72,13 @@ namespace KoiAI.UI
 
         private void ConnectPopUpStateInput()
         {
+            if (_isCancelInputConnected || InputService.PlayerIA == null)
+            {
+                return;
+            }
+
             InputService.PlayerIA.Global.Cancel.performed += OnCancelInputPerformed;
+            _isCancelInputConnected = true;
         }
 
         private void OnCancelInputPerformed(UnityEngine.InputSystem.InputAction.CallbackContext context)
@@ -76,7 +106,8 @@ namespace KoiAI.UI
 
         private void ChangeCurrentPopUpState(PopUpState popUpStateToChange)
         {
-            if (_popUpWindowStack.Count <= 0)
+            PruneDestroyedPopUps();
+            if (_popUpWindowStack == null || _popUpWindowStack.Count <= 0)
             {
                 return;
             }
@@ -84,10 +115,175 @@ namespace KoiAI.UI
             ChangePopUpState(popUpStateToChange, popUpWindow);
         }
 
+        private void PruneDestroyedPopUps()
+        {
+            if (_popUpWindowStack == null || _popUpWindowStack.Count == 0)
+            {
+                return;
+            }
+
+            while (_popUpWindowStack.Count > 0 && !_popUpWindowStack.Peek())
+            {
+                _popUpWindowStack.Pop();
+            }
+        }
+
+        public void CloseAllPopUps()
+        {
+            PruneDestroyedPopUps();
+
+            bool hasOpenWindows = _popUpWindowStack != null && _popUpWindowStack.Count > 0;
+            bool hasFadingOutWindows = _fadingOutPopUps.Count > 0;
+            if (!hasOpenWindows && !hasFadingOutWindows)
+            {
+                return;
+            }
+
+            bool previousClosingFlag = _isClosingAllPopUps;
+            _isClosingAllPopUps = true;
+            try
+            {
+                if (hasOpenWindows)
+                {
+                    PopUpWindow[] openWindows = _popUpWindowStack.ToArray();
+                    _popUpWindowStack.Clear();
+
+                    for (int i = 0; i < openWindows.Length; i++)
+                    {
+                        PopUpWindow window = openWindows[i];
+                        if (!window)
+                        {
+                            continue;
+                        }
+
+                        ClosePopUpImmediate(window);
+                    }
+                }
+
+                if (_fadingOutPopUps.Count > 0)
+                {
+                    PopUpWindow_Canvas[] fadingOutWindows = _fadingOutPopUps.ToArray();
+                    _fadingOutPopUps.Clear();
+
+                    for (int i = 0; i < fadingOutWindows.Length; i++)
+                    {
+                        FinalizeFadingOutPopUpImmediate(fadingOutWindows[i]);
+                    }
+                }
+            }
+            finally
+            {
+                _isClosingAllPopUps = previousClosingFlag;
+            }
+        }
+
+        private void FinalizeFadingOutPopUpImmediate(PopUpWindow_Canvas canvasWindow)
+        {
+            if (!canvasWindow)
+            {
+                return;
+            }
+
+            if (canvasWindow.TryGetFadeSettings(out CanvasGroup canvasGroup, out _) && canvasGroup)
+            {
+                if (_fadeTweens.Remove(canvasGroup, out Tween previousTween))
+                {
+                    previousTween.Kill();
+                }
+
+                canvasGroup.alpha = 0f;
+                canvasGroup.interactable = false;
+                canvasGroup.blocksRaycasts = false;
+                canvasGroup.gameObject.SetActive(false);
+            }
+
+            PopUpWindowContainer<Transform, GameObject> canvasContainer = canvasWindow.GetPopUpWindowContainer();
+            if (canvasContainer != null && canvasContainer.Window)
+            {
+                canvasContainer.Window.SetActive(false);
+            }
+
+            if (canvasContainer != null && canvasContainer.CurrentPopUpState == PopUpState.Close)
+            {
+                CallOnCompleted(canvasWindow);
+            }
+        }
+
+        private void ClosePopUpImmediate(PopUpWindow popUpWindow)
+        {
+            if (!popUpWindow)
+            {
+                return;
+            }
+
+            if (popUpWindow is PopUpWindow_Canvas fadingCanvasWindow)
+            {
+                _fadingOutPopUps.Remove(fadingCanvasWindow);
+            }
+
+            IPopUpWindowContainer windowContainer = popUpWindow.GetIPopUpWindowContainer();
+            if (windowContainer == null || windowContainer.CurrentPopUpState == PopUpState.Close)
+            {
+                return;
+            }
+
+            windowContainer.SetCurrentPopUpState(PopUpState.Close);
+            popUpWindow.OnBeginClose();
+
+            if (popUpWindow is PopUpWindow_Canvas canvasWindow)
+            {
+                if (canvasWindow.TryGetFadeSettings(out CanvasGroup canvasGroup, out _) && canvasGroup)
+                {
+                    if (_fadeTweens.Remove(canvasGroup, out Tween previousTween))
+                    {
+                        previousTween.Kill();
+                    }
+
+                    canvasGroup.alpha = 0f;
+                    canvasGroup.interactable = false;
+                    canvasGroup.blocksRaycasts = false;
+                    canvasGroup.gameObject.SetActive(false);
+                }
+
+                PopUpWindowContainer<Transform, GameObject> canvasContainer = canvasWindow.GetPopUpWindowContainer();
+                if (canvasContainer != null && canvasContainer.Window)
+                {
+                    canvasContainer.Window.SetActive(false);
+                }
+            }
+            else if (popUpWindow is PopUpWindow_UID uidWindow)
+            {
+                PopUpWindowContainer<UIDocument, string> uidContainer = uidWindow.GetPopUpWindowContainer();
+                if (uidContainer != null && uidContainer.Parent && uidContainer.Parent.rootVisualElement != null)
+                {
+                    VisualElement element = uidContainer.Parent.rootVisualElement.Q<VisualElement>(uidContainer.Window);
+                    if (element != null)
+                    {
+                        element.visible = false;
+                    }
+                }
+            }
+
+            CallOnCompleted(popUpWindow);
+        }
+
         public void ChangePopUpState(PopUpState popUpStateToChange, PopUpWindow popUpWindow)
         {
             if(!popUpWindow)
             {
+                return;
+            }
+
+            if (popUpStateToChange == PopUpState.Open &&
+                GameOverWindow.IsGameOverFlowActive &&
+                popUpWindow is not GameOverWindow)
+            {
+                return;
+            }
+
+            if (_isClosingAllPopUps && popUpStateToChange == PopUpState.Close)
+            {
+                ClosePopUpImmediate(popUpWindow);
                 return;
             }
 
@@ -193,6 +389,13 @@ namespace KoiAI.UI
                 return;
             }
 
+            if (state == PopUpState.Open &&
+                GameOverWindow.IsGameOverFlowActive &&
+                popUpWindow is not GameOverWindow)
+            {
+                return;
+            }
+
             PopUpWindowContainer<Transform, GameObject> container = popUpWindow.GetPopUpWindowContainer();
             if (container.CurrentPopUpState == state)
             {
@@ -204,16 +407,19 @@ namespace KoiAI.UI
             bool opening = state == PopUpState.Open;
             if (opening)
             {
+                _fadingOutPopUps.Remove(popUpWindow);
                 container.Window.SetActive(true);
                 popUpWindow.OnBeginOpen();
             }
             else
             {
+                _fadingOutPopUps.Add(popUpWindow);
                 popUpWindow.OnBeginClose();
             }
 
             ChangeCanvasGroupState(state, canvasGroup, settings, () =>
             {
+                _fadingOutPopUps.Remove(popUpWindow);
                 if (!popUpWindow || container.CurrentPopUpState != state)
                 {
                     return;
@@ -267,11 +473,24 @@ namespace KoiAI.UI
 
         private void OnDestroy()
         {
+            if (_isCancelInputConnected && InputService.PlayerIA != null)
+            {
+                InputService.PlayerIA.Global.Cancel.performed -= OnCancelInputPerformed;
+                _isCancelInputConnected = false;
+            }
+
             foreach (Tween tween in _fadeTweens.Values)
             {
                 tween.Kill();
             }
             _fadeTweens.Clear();
+            _fadingOutPopUps.Clear();
+            _isClosingAllPopUps = false;
+
+            if (Instance == this)
+            {
+                Instance = null;
+            }
         }
 
         public T FindPopUpWindow<T>(PopUpWindow[] popUpWindows) where T : PopUpWindow

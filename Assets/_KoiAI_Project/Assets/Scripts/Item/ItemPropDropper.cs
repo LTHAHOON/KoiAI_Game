@@ -77,20 +77,10 @@ namespace KoiAI.Item
                 return;
             }
 
-            if (_dropItemPropList == null || _dropItemPropList.Count <= 0)
+            List<ItemProp> selectedProps = SelectDropItems(_dropItemPropList);
+            for (int i = 0; i < selectedProps.Count; ++i)
             {
-                return;
-            }
-
-            int maxTargetIndex = ResolveMaxTargetIndex(_dropItemPropList.Count);
-            if (maxTargetIndex < 0)
-            {
-                return;
-            }
-
-            for (int i = 0; i <= maxTargetIndex; ++i)
-            {
-                ItemProp newDropItemProp = UnityEngine.Object.Instantiate(_dropItemPropList[i], origin, Quaternion.identity);
+                ItemProp newDropItemProp = UnityEngine.Object.Instantiate(selectedProps[i], origin, Quaternion.identity);
                 if (!newDropItemProp)
                 {
                     continue;
@@ -104,22 +94,17 @@ namespace KoiAI.Item
 
         private void DropFromItemDataList(Vector3 origin, float dropScale, ItemPickUpSize ownerSize)
         {
-            int maxTargetIndex = ResolveMaxTargetIndex(_dropItemDataList.Count);
-            if (maxTargetIndex < 0)
+            List<ItemData> selectedItems = SelectDropItems(_dropItemDataList);
+            if (selectedItems.Count == 0)
             {
                 return;
             }
 
             dropScale = Mathf.Max(0.1f, dropScale);
 
-            for (int i = 0; i <= maxTargetIndex; ++i)
+            for (int i = 0; i < selectedItems.Count; ++i)
             {
-                ItemData itemData = _dropItemDataList[i];
-                if (!itemData)
-                {
-                    continue;
-                }
-
+                ItemData itemData = selectedItems[i];
                 ItemProp newDropItemProp = UnityEngine.Object.Instantiate(_runtimeItemPropPrefab, origin, Quaternion.identity);
                 if (!newDropItemProp)
                 {
@@ -170,24 +155,54 @@ namespace KoiAI.Item
             return targetPos;
         }
 
-        private int ResolveMaxTargetIndex(int totalCount)
+        private List<T> SelectDropItems<T>(IReadOnlyList<T> sourceList) where T : UnityEngine.Object
         {
-            if (totalCount <= 0)
+            List<T> candidates = new();
+            if (sourceList == null || sourceList.Count == 0)
             {
-                return -1;
+                return candidates;
             }
 
-            if (_useRandomItemProp)
+            for (int i = 0; i < sourceList.Count; i++)
             {
-                if (_minDropItemPropCount > totalCount)
+                if (sourceList[i] != null)
                 {
-                    Debug.LogError("Error: _minDropItemPropCount은 드랍 리스트 개수보다 클 수 없습니다.");
-                    return -1;
+                    candidates.Add(sourceList[i]);
                 }
-                return UnityEngine.Random.Range(_minDropItemPropCount - 1, totalCount);
             }
 
-            return totalCount - 1;
+            if (candidates.Count == 0 || !_useRandomItemProp)
+            {
+                return candidates;
+            }
+
+            int minCount = _minDropItemPropCount;
+            if (minCount < 1)
+            {
+                Debug.LogWarning($"[ItemPropDropper] _minDropItemPropCount({minCount})가 1 미만이어서 1로 보정합니다.");
+                minCount = 1;
+            }
+            else if (minCount > candidates.Count)
+            {
+                Debug.LogWarning($"[ItemPropDropper] _minDropItemPropCount({minCount})가 유효한 드랍 후보 수({candidates.Count})보다 커서 {candidates.Count}로 보정합니다.");
+                minCount = candidates.Count;
+            }
+
+            int dropCount = UnityEngine.Random.Range(minCount, candidates.Count + 1);
+
+            // Fisher-Yates 부분 셔플로 중복 인덱스 없이 균등하게 랜덤 선택
+            for (int i = 0; i < dropCount; i++)
+            {
+                int swapIndex = UnityEngine.Random.Range(i, candidates.Count);
+                (candidates[i], candidates[swapIndex]) = (candidates[swapIndex], candidates[i]);
+            }
+
+            if (dropCount < candidates.Count)
+            {
+                candidates.RemoveRange(dropCount, candidates.Count - dropCount);
+            }
+
+            return candidates;
         }
 
         public bool TryDropItemProp(ItemData itemData, Vector3 origin, Vector3 forward)

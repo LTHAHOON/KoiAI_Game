@@ -17,6 +17,16 @@ namespace KoiAI.Utilities
             return asyncSceneChanger;
         }
 
+        public static IAsyncSceneChangeHandler AssignOnTransitionCompleted(this IAsyncSceneChangeHandler asyncSceneChanger, Action<bool> onTransitionCompleted)
+        {
+            AsyncSceneChanger changer = (AsyncSceneChanger)asyncSceneChanger;
+            if (onTransitionCompleted != null)
+            {
+                changer.OnTransitionCompleted += onTransitionCompleted;
+            }
+            return asyncSceneChanger;
+        }
+
         public static IAsyncSceneChangeHandler SetLoadDelayTime(this IAsyncSceneChangeHandler asyncSceneChanger, float delayTime)
         {
             AsyncSceneChanger changer = (AsyncSceneChanger)asyncSceneChanger;

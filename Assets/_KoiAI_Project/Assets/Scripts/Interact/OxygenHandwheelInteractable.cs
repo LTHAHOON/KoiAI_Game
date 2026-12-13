@@ -195,7 +195,10 @@ namespace KoiAI.Interact
             {
                 InputService.PlayerIA.Handwheel.Turn.started -= OnTurnStarted;
                 InputService.PlayerIA.Handwheel.Turn.canceled -= OnTurnCanceled;
-                InputService.SetEnableActionMap(InputActionMapContext.Player);
+                if (PopUpManager.CanRestoreGameplayInput)
+                {
+                    InputService.SetEnableActionMap(InputActionMapContext.Player);
+                }
             }
 
             PopUpManager.Instance?.ClearCancelInputHandler(HandleCancelInput);

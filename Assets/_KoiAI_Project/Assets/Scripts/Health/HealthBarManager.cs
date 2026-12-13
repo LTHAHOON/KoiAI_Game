@@ -46,7 +46,9 @@ namespace KoiAI.Health
         [SerializeField]
         private HealthBarParentData[] _healthBarParentDatas;
     
-        private Dictionary<Health, HealthBar> _dicHealthBar;    
+        private Dictionary<Health, HealthBar> _dicHealthBar;
+        private HealthBar _playerHudHealthBar;
+        private Health _playerHudBoundHealth;
         public static HealthBarManager Instance { get; private set; }
     
         private void Awake()
@@ -55,13 +57,52 @@ namespace KoiAI.Health
             Init();
         }
 
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
         private void Init()
         {
             _dicHealthBar = new();
+            _playerHudHealthBar = null;
+            _playerHudBoundHealth = null;
             for (int i = 0; i < _healthBarConnectDatas.Length; i++)
             {
-                _dicHealthBar.TryAdd(_healthBarConnectDatas[i].Health, _healthBarConnectDatas[i].HealthBar);
+                Health health = _healthBarConnectDatas[i].Health;
+                HealthBar healthBar = _healthBarConnectDatas[i].HealthBar;
+                if (health && healthBar)
+                {
+                    _dicHealthBar.TryAdd(health, healthBar);
+                    if (_playerHudHealthBar == null)
+                    {
+                        _playerHudHealthBar = healthBar;
+                        _playerHudBoundHealth = health;
+                    }
+                }
             }
+        }
+
+        public void RebindPlayerHealthBar(Health targetHealth)
+        {
+            if (!_playerHudHealthBar || !targetHealth)
+            {
+                return;
+            }
+
+            if (_playerHudBoundHealth &&
+                _dicHealthBar.TryGetValue(_playerHudBoundHealth, out HealthBar existing) &&
+                existing == _playerHudHealthBar)
+            {
+                _dicHealthBar.Remove(_playerHudBoundHealth);
+            }
+
+            _playerHudBoundHealth = targetHealth;
+            _dicHealthBar[targetHealth] = _playerHudHealthBar;
+            _playerHudHealthBar.Rebind(targetHealth);
         }
 
 
@@ -155,7 +196,10 @@ namespace KoiAI.Health
             {
                 healthBar = CreateHealthBar(health);
             }
-            healthBar.Init(health, healthData.HealthBarData, health.CurrentHealth, healthData.MaxHealth);
+            if (healthBar != null)
+            {
+                healthBar.Init(health, healthData.HealthBarData, health.CurrentHealth, healthData.MaxHealth);
+            }
             return healthBar;
         }
 

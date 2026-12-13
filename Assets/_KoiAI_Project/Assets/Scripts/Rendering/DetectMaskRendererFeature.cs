@@ -119,6 +119,15 @@ namespace KoiAI.Rendering
             {
                 _stageZones.Remove(zone);
             }
+
+            if (_stageZones.Count == 0)
+            {
+                _sceneDetectablesCached = false;
+                _autoDetectables.Clear();
+                _interactableRenderers.Clear();
+                _targetOutlineAlpha = 0f;
+                _activeStageIndex = 0;
+            }
         }
 
         private static void EnsureSceneDetectablesCached()

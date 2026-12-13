@@ -8,7 +8,9 @@ using UnityEngine.Serialization;
 
 namespace KoiAI.Player
 {
+    using Cysharp.Threading.Tasks;
     using KoiAI.AI;
+    using KoiAI.Core;
     using KoiAI.CustomPhysics;
     using KoiAI.Input;
     using KoiAI.Interact;
@@ -17,6 +19,8 @@ namespace KoiAI.Player
 
     public class CharacterSwitchController : MonoBehaviour
     {
+        private static readonly int IsDeadHash = Animator.StringToHash("IsDead");
+
         [Serializable]
         private struct SwitchableCharacterRefs
         {
@@ -40,9 +44,12 @@ namespace KoiAI.Player
             private NavigationController _navigationController;
             private AIWeaponAim _aiWeaponAim;
             private Health.Health _health;
+            private Collider _collider;
+            private Animator _animator;
 
             public readonly bool IsValid => _root != null;
             public readonly Transform Transform => _root ? _root.transform : null;
+            public readonly Health.Health Health => _health;
             public readonly bool IsDead => _health != null && _health.IsDead;
             public readonly bool IsGrounded => !_gravityControl || _gravityControl.IsGrounded;
             public readonly PlayerController PlayerController => _playerController;
@@ -75,6 +82,11 @@ namespace KoiAI.Player
                 _root.TryGetComponent(out _navigationController);
                 _root.TryGetComponent(out _aiWeaponAim);
                 _root.TryGetComponent(out _health);
+                _root.TryGetComponent(out _collider);
+                if (!_root.TryGetComponent(out _animator))
+                {
+                    _animator = _root.GetComponentInChildren<Animator>();
+                }
             }
 
             public readonly void ResetCameraState()
@@ -125,6 +137,64 @@ namespace KoiAI.Player
             {
                 if (_playerEquipment)
                     _playerEquipment.SetActiveCharacter(activePlayer);
+            }
+
+            public readonly void CancelCurrentWeaponAim()
+            {
+                if (_playerEquipment)
+                {
+                    _playerEquipment.CancelCurrentWeaponAim();
+                }
+            }
+
+            public readonly void RefreshCompanionWeaponTexts()
+            {
+                if (_playerEquipment)
+                {
+                    _playerEquipment.RefreshCompanionWeaponTexts();
+                }
+            }
+
+            public readonly void ApplyDeadState(bool keepAudioListener = false)
+            {
+                ResetCameraState();
+                SetAIControlEnabled(false);
+                SetPlayerControlEnabled(false);
+                if (!keepAudioListener)
+                {
+                    SetAudioListenerEnabled(false);
+                }
+
+                if (_collider)
+                {
+                    _collider.enabled = false;
+                }
+
+                if (_animator && HasBoolParameter(_animator, IsDeadHash))
+                {
+                    _animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                    _animator.SetBool(IsDeadHash, true);
+                }
+            }
+
+            private static bool HasBoolParameter(Animator animator, int parameterHash)
+            {
+                if (!animator || !animator.runtimeAnimatorController)
+                {
+                    return false;
+                }
+
+                AnimatorControllerParameter[] parameters = animator.parameters;
+                for (int i = 0; i < parameters.Length; i++)
+                {
+                    if (parameters[i].nameHash == parameterHash &&
+                        parameters[i].type == AnimatorControllerParameterType.Bool)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
             }
 
             public readonly void ConfigureRunningJump()
@@ -340,12 +410,18 @@ namespace KoiAI.Player
         private float _cameraSwitchDuration = 0.5f;
 
         private bool _isInputSubscribed;
+        private bool _isDeathSubscribed;
         private bool _isControllingRoi;
+        private bool _isRoiAvailable;
+        private bool _hasNotifiedAllDead;
+        private bool _pendingCompanionIsRoi;
         private Coroutine _pendingCompanionActivation;
         private Coroutine _cameraSwitchCoroutine;
         private Transform _cameraSwitchTarget;
 
         public event Action<Transform> OnCharacterSwitched;
+        public event Action OnAllPlayersDead;
+        public bool IsAllPlayersDead => _hasNotifiedAllDead;
         public Transform CurrentPlayerTransform => _isControllingRoi ? _roi.Transform : _koi.Transform;
 
         private void Awake()
@@ -371,6 +447,7 @@ namespace KoiAI.Player
             // InputService가 OnEnable 시점보다 늦게 초기화될 수 있어 한 번 더 구독을 시도합니다.
             SubscribeInput();
             ApplyInitialState();
+            SubscribeDeathEvents();
         }
 
         private void OnEnable()
@@ -395,10 +472,146 @@ namespace KoiAI.Player
 
         private void OnDestroy()
         {
+            UnsubscribeDeathEvents();
+            OnCharacterSwitched = null;
+            OnAllPlayersDead = null;
             if (_cameraSwitchTarget)
             {
                 Destroy(_cameraSwitchTarget.gameObject);
             }
+        }
+
+        private void SubscribeDeathEvents()
+        {
+            if (_isDeathSubscribed)
+            {
+                return;
+            }
+
+            if (_koi.Health != null)
+            {
+                _koi.Health.OnDeath += OnKoiDeath;
+            }
+
+            if (_roi.Health != null)
+            {
+                _roi.Health.OnDeath += OnRoiDeath;
+            }
+
+            _isDeathSubscribed = true;
+        }
+
+        private void UnsubscribeDeathEvents()
+        {
+            if (!_isDeathSubscribed)
+            {
+                return;
+            }
+
+            if (_koi.Health != null)
+            {
+                _koi.Health.OnDeath -= OnKoiDeath;
+            }
+
+            if (_roi.Health != null)
+            {
+                _roi.Health.OnDeath -= OnRoiDeath;
+            }
+
+            _isDeathSubscribed = false;
+        }
+
+        private UniTask OnKoiDeath(EntityIdentity instigator)
+        {
+            HandleCharacterDeath(isRoi: false);
+            return UniTask.CompletedTask;
+        }
+
+        private UniTask OnRoiDeath(EntityIdentity instigator)
+        {
+            HandleCharacterDeath(isRoi: true);
+            return UniTask.CompletedTask;
+        }
+
+        private void HandleCharacterDeath(bool isRoi)
+        {
+            if (_hasNotifiedAllDead)
+            {
+                return;
+            }
+
+            if (isRoi && !_isRoiAvailable)
+            {
+                return;
+            }
+
+            SwitchableCharacterRefs deadCharacter = isRoi ? _roi : _koi;
+            SwitchableCharacterRefs otherCharacter = isRoi ? _koi : _roi;
+
+            if (_pendingCompanionActivation != null && _pendingCompanionIsRoi == isRoi)
+            {
+                StopCoroutine(_pendingCompanionActivation);
+                _pendingCompanionActivation = null;
+            }
+
+            bool wasControllingDead = _isControllingRoi == isRoi;
+            if (wasControllingDead)
+            {
+                _koi.CancelCurrentWeaponAim();
+            }
+
+            bool hasSurvivor = isRoi
+                ? (_koi.IsValid && !_koi.IsDead)
+                : (_isRoiAvailable && _roi.IsValid && !_roi.IsDead);
+
+            deadCharacter.ApplyDeadState(keepAudioListener: !hasSurvivor);
+
+            if (hasSurvivor)
+            {
+                if (wasControllingDead)
+                {
+                    SwitchToSurvivor(otherCharacter, !isRoi);
+                }
+                else
+                {
+                    _koi.RefreshCompanionWeaponTexts();
+                }
+                return;
+            }
+
+            // 전원 사망 시에도 씬에 활성 AudioListener가 정확히 1개 유지되도록 보장
+            otherCharacter.SetAudioListenerEnabled(false);
+            deadCharacter.SetAudioListenerEnabled(true);
+
+            _hasNotifiedAllDead = true;
+            _koi.CancelCurrentWeaponAim();
+            OnAllPlayersDead?.Invoke();
+        }
+
+        private void SwitchToSurvivor(SwitchableCharacterRefs survivor, bool nextIsRoi)
+        {
+            if (!_koi.IsValid || !survivor.IsValid || survivor.IsDead)
+            {
+                return;
+            }
+
+            _koi.RegisterCompanionWeapon(_roi.PlayerController, null, _roi.AIWeaponAttachPoint);
+
+            if (_pendingCompanionActivation != null)
+            {
+                StopCoroutine(_pendingCompanionActivation);
+                _pendingCompanionActivation = null;
+            }
+
+            survivor.SetAIControlEnabled(false);
+            survivor.SetAudioListenerEnabled(true);
+            survivor.SetPlayerControlEnabled(true);
+
+            _isControllingRoi = nextIsRoi;
+            _koi.SetActiveCharacter(survivor.PlayerController);
+            KoiAI.Health.HealthBarManager.Instance?.RebindPlayerHealthBar(survivor.Health);
+            UpdateCameraTargets(survivor, true);
+            OnCharacterSwitched?.Invoke(survivor.Transform);
         }
 
         #region Input
@@ -437,6 +650,8 @@ namespace KoiAI.Player
         private void ApplyInitialState()
         {
             _isControllingRoi = false;
+            _isRoiAvailable = false;
+            _hasNotifiedAllDead = false;
             _koi.EnsureInitialized();
             _roi.EnsureInitialized();
             _koi.MatchCompanionFollowSpeedToPlayer();
@@ -452,12 +667,18 @@ namespace KoiAI.Player
 
         private void OnRoiRescued()
         {
+            _isRoiAvailable = true;
             if (_koi.RegisterCompanionWeapon(_roi.PlayerController, null, _roi.AIWeaponAttachPoint) && _isControllingRoi)
                 _koi.SetActiveCharacter(_roi.PlayerController);
         }
 
         public bool TrySwitchCharacter()
         {
+            if (_hasNotifiedAllDead || !_isRoiAvailable)
+            {
+                return false;
+            }
+
             if (_roiRescueInteractable != null && !_roiRescueInteractable.IsRescued)
             {
                 return false;
@@ -496,6 +717,7 @@ namespace KoiAI.Player
             nextPlayer.SetPlayerControlEnabled(true);
             if (waitForLanding)
             {
+                _pendingCompanionIsRoi = !nextIsRoi;
                 _pendingCompanionActivation = StartCoroutine(ActivateCompanionAfterLanding(nextCompanion, nextPlayer.Transform));
             }
             else
@@ -505,6 +727,7 @@ namespace KoiAI.Player
 
             _isControllingRoi = nextIsRoi;
             _koi.SetActiveCharacter(nextPlayer.PlayerController);
+            KoiAI.Health.HealthBarManager.Instance?.RebindPlayerHealthBar(nextPlayer.Health);
             UpdateCameraTargets(nextPlayer, true);
             OnCharacterSwitched?.Invoke(nextPlayer.Transform);
             return true;
@@ -512,13 +735,13 @@ namespace KoiAI.Player
 
         private IEnumerator ActivateCompanionAfterLanding(SwitchableCharacterRefs companion, Transform followTarget)
         {
-            while (companion.IsValid && !companion.IsGrounded)
+            while (companion.IsValid && !companion.IsDead && !companion.IsGrounded)
             {
                 yield return new WaitForFixedUpdate();
             }
 
             _pendingCompanionActivation = null;
-            if (companion.IsValid)
+            if (companion.IsValid && !companion.IsDead)
             {
                 ActivateCompanion(companion, followTarget);
             }
@@ -526,6 +749,11 @@ namespace KoiAI.Player
 
         private void ActivateCompanion(SwitchableCharacterRefs companion, Transform followTarget)
         {
+            if (!companion.IsValid || companion.IsDead)
+            {
+                return;
+            }
+
             if (!companion.PrepareCompanionNavigation())
             {
                 return;

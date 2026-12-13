@@ -591,7 +591,9 @@ namespace KoiAI.Player
             if (!slot || !slot.gameObject.activeInHierarchy)
                 return false;
 
-            Slot companionSlot = GetCharacterWeaponSlot(CompanionPlayer);
+            PlayerController companion = CompanionPlayer;
+            bool isCompanionAlive = companion && !IsPlayerDead(companion);
+            Slot companionSlot = isCompanionAlive ? GetCharacterWeaponSlot(companion) : null;
             if (companionSlot == slot)
                 return false;
 
@@ -775,16 +777,33 @@ namespace KoiAI.Player
             }
         }
 
-        private void RefreshCompanionWeaponTexts()
+        public void CancelCurrentWeaponAim()
+        {
+            Slot selectedSlot = GetSelectedSlot(ItemSlotType.Equipped);
+            if (selectedSlot && selectedSlot.GetItem() is WeaponBase selectedWeapon)
+            {
+                selectedWeapon.CancelAimingIfNeeded();
+            }
+        }
+
+        public void RefreshCompanionWeaponTexts()
         {
             if (!_inventorySystem || !_inventorySystem.TryGetInventorySlot(ItemSlotType.Equipped, out var inventorySlot) ||
                 inventorySlot.SlotList == null)
                 return;
 
             PlayerController companion = CompanionPlayer;
-            Slot companionSlot = GetCharacterWeaponSlot(companion);
+            bool isCompanionAlive = companion && !IsPlayerDead(companion);
+            Slot companionSlot = isCompanionAlive ? GetCharacterWeaponSlot(companion) : null;
             foreach (Slot slot in inventorySlot.SlotList)
-                slot.RefreshCompanionWeaponText(companion, companionSlot);
+                slot.RefreshCompanionWeaponText(isCompanionAlive ? companion : null, companionSlot);
+        }
+
+        private static bool IsPlayerDead(PlayerController player)
+        {
+            return player != null &&
+                   player.TryGetComponent(out Health.Health health) &&
+                   health.IsDead;
         }
 
         public void PushItemInSlot(ItemBase item, ItemSlotType slotTypeToPush)

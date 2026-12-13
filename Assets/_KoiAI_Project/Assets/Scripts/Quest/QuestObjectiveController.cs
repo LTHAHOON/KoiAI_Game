@@ -43,6 +43,7 @@ namespace KoiAI.Quest
 
         public abstract void ClearObjective();
         public abstract void FailObjective();
+        public abstract void UnsubscribeEvents();
        
 
         public bool IsValidTargetID(Guid targetID)

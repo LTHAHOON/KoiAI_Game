@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,6 +14,13 @@ namespace KoiAI.Input
         Handwheel,
     }
 
+    public enum InputLockMode
+    {
+        None = 0,
+        GlobalOnly = 1,
+        DisableAll = 2,
+    }
+
     [RequireComponent(typeof(PlayerInput))]
     public class InputService : MonoBehaviour
     {
@@ -23,6 +31,23 @@ namespace KoiAI.Input
         private static bool _hasPendingActionMap;
         private static InputActionMapContext _pendingActionMap;
         private static bool _pendingDisableAll;
+        private static readonly Dictionary<object, InputLockMode> _inputLocks = new();
+        private static readonly List<object> _staleLockOwners = new();
+
+        public static InputLockMode CurrentInputLockMode => GetEffectiveLockMode();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+            _playerInput = null;
+            _playerIA = null;
+            _isInInputUpdate = false;
+            _hasPendingActionMap = false;
+            _pendingDisableAll = false;
+            _inputLocks.Clear();
+            _staleLockOwners.Clear();
+        }
 
         private void Awake()
         {
@@ -56,6 +81,8 @@ namespace KoiAI.Input
             _isInInputUpdate = false;
             _hasPendingActionMap = false;
             _pendingDisableAll = false;
+            _inputLocks.Clear();
+            _staleLockOwners.Clear();
 
             _playerIA?.Disable();
             _playerIA?.Dispose();
@@ -89,6 +116,100 @@ namespace KoiAI.Input
             }
         }
 
+        public static void AcquireInputLock(object owner, InputLockMode lockMode)
+        {
+            if (owner == null)
+            {
+                return;
+            }
+
+            if (lockMode == InputLockMode.None)
+            {
+                ReleaseInputLock(owner);
+                return;
+            }
+
+            _inputLocks[owner] = lockMode;
+            EnforceEffectiveInputLock();
+        }
+
+        public static void ReleaseInputLock(object owner)
+        {
+            if (owner == null)
+            {
+                return;
+            }
+
+            if (!_inputLocks.Remove(owner))
+            {
+                return;
+            }
+
+            EnforceEffectiveInputLock();
+        }
+
+        private static InputLockMode GetEffectiveLockMode()
+        {
+            if (_inputLocks.Count == 0)
+            {
+                return InputLockMode.None;
+            }
+
+            _staleLockOwners.Clear();
+            InputLockMode strictest = InputLockMode.None;
+            foreach (KeyValuePair<object, InputLockMode> pair in _inputLocks)
+            {
+                if (pair.Key is UnityEngine.Object unityObj && !unityObj)
+                {
+                    _staleLockOwners.Add(pair.Key);
+                    continue;
+                }
+
+                if (pair.Value > strictest)
+                {
+                    strictest = pair.Value;
+                }
+            }
+
+            for (int i = 0; i < _staleLockOwners.Count; i++)
+            {
+                _inputLocks.Remove(_staleLockOwners[i]);
+            }
+            _staleLockOwners.Clear();
+
+            return strictest;
+        }
+
+        private static bool IsActionMapAllowed(InputActionMapContext actionMap)
+        {
+            InputLockMode lockMode = GetEffectiveLockMode();
+            return lockMode switch
+            {
+                InputLockMode.DisableAll => false,
+                InputLockMode.GlobalOnly => actionMap == InputActionMapContext.Global,
+                _ => true,
+            };
+        }
+
+        private static void EnforceEffectiveInputLock()
+        {
+            if (_playerIA == null)
+            {
+                return;
+            }
+
+            InputLockMode lockMode = GetEffectiveLockMode();
+            switch (lockMode)
+            {
+                case InputLockMode.DisableAll:
+                    DisableAllInput();
+                    break;
+                case InputLockMode.GlobalOnly:
+                    SetEnableActionMap(InputActionMapContext.Global);
+                    break;
+            }
+        }
+
         public static void SwitchCurrentActionMap(InputActionMapContext actionMap)
         {
             SetEnableActionMap(actionMap);
@@ -96,7 +217,7 @@ namespace KoiAI.Input
 
         public static void SetEnableActionMap(InputActionMapContext actionMap)
         {
-            if (_playerIA == null)
+            if (_playerIA == null || !IsActionMapAllowed(actionMap))
             {
                 return;
             }
@@ -114,7 +235,7 @@ namespace KoiAI.Input
 
         private static void ApplyEnableActionMap(InputActionMapContext actionMap)
         {
-            if (_playerIA == null)
+            if (_playerIA == null || !IsActionMapAllowed(actionMap))
             {
                 return;
             }
@@ -185,9 +306,27 @@ namespace KoiAI.Input
         /// </summary>
         public static void ReconnectInputAction()
         {
+            if (_playerIA == null)
+            {
+                return;
+            }
+
             _playerIA.Disable();
             _playerIA.devices = null;
-            _playerIA.Enable();
+
+            InputLockMode lockMode = GetEffectiveLockMode();
+            switch (lockMode)
+            {
+                case InputLockMode.DisableAll:
+                    ApplyDisableAllInput();
+                    break;
+                case InputLockMode.GlobalOnly:
+                    ApplyEnableActionMap(InputActionMapContext.Global);
+                    break;
+                default:
+                    _playerIA.Enable();
+                    break;
+            }
         }
 
         public static PlayerInputAction PlayerIA => _playerIA;

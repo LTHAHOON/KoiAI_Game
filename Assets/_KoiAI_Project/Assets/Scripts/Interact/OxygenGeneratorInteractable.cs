@@ -172,9 +172,12 @@ namespace KoiAI.Interact
                 _oxygenGeneratorWindow.Hide();
             }
 
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
-            InputService.SetEnableActionMap(InputActionMapContext.Player);
+            if (PopUpManager.CanRestoreGameplayInput)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                InputService.SetEnableActionMap(InputActionMapContext.Player);
+            }
         }
 
         private void ApplyPowerVisuals()

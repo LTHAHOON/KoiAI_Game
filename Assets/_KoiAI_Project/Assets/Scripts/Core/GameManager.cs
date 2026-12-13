@@ -9,6 +9,7 @@ namespace KoiAI.Core
     using System;
     using Cysharp.Threading.Tasks;
     using KoiAI.Input;
+    using KoiAI.Utilities;
 
     public class GameManager : MonoBehaviour
     {
@@ -21,6 +22,7 @@ namespace KoiAI.Core
         
         private bool _isCutScenePlaying;
         private bool _isApplicationFocused = true;
+        private bool _shouldSkipStartCutScene;
 
         public static GameManager Instance { get; private set; }
         public bool IsCutScenePlaying => _isCutScenePlaying;
@@ -38,8 +40,10 @@ namespace KoiAI.Core
                 brain.useGUILayout = false;
             }
 
+            _shouldSkipStartCutScene = LoadingScreenNavigation.ConsumeSkipStartCutScene();
+
             InputService.ReconnectInputAction();
-            if (_playableDirector && _startCutSceneTimeline)
+            if (!_shouldSkipStartCutScene && _playableDirector && _startCutSceneTimeline)
             {
                 InputService.DisableAllInput();
             }
@@ -58,14 +62,23 @@ namespace KoiAI.Core
         {
             _isApplicationFocused = hasFocus;
 
-            if (hasFocus &&
-                _isCutScenePlaying &&
-                _playableDirector != null &&
-                _playableDirector.playableAsset == _startCutSceneTimeline &&
+            if (!hasFocus || !_isCutScenePlaying || _playableDirector == null ||
+                _playableDirector.playableAsset != _startCutSceneTimeline)
+            {
+                return;
+            }
+
+            if (_playableDirector.playableGraph.IsValid() &&
                 _playableDirector.state == PlayState.Paused &&
                 _playableDirector.time < _playableDirector.duration)
             {
                 _playableDirector.Resume();
+                return;
+            }
+
+            if (!_playableDirector.playableGraph.IsValid() || _playableDirector.state != PlayState.Playing)
+            {
+                EndCutScene();
             }
         }
 
@@ -91,7 +104,75 @@ namespace KoiAI.Core
                 OnCutSceneEnded?.Invoke();
                 return;
             }
+
+            if (_shouldSkipStartCutScene)
+            {
+                SkipStartCutScene();
+                return;
+            }
+
             PlayCutScene(_startCutSceneTimeline);
+        }
+
+        private void SkipStartCutScene()
+        {
+            _isCutScenePlaying = false;
+
+            if (_playableDirector && _startCutSceneTimeline)
+            {
+                _playableDirector.stopped -= OnPlayableDirectorStopped;
+                _playableDirector.playableAsset = _startCutSceneTimeline;
+                _playableDirector.time = _startCutSceneTimeline.duration;
+                _playableDirector.Evaluate();
+                _playableDirector.Stop();
+                AlignSkippedCutSceneOrbitalCamera();
+            }
+
+            if (_playerInput)
+            {
+                _playerInput.enabled = true;
+            }
+
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            InputService.SetEnableActionMap(InputActionMapContext.Player);
+            OnCutSceneEnded?.Invoke();
+        }
+
+        private void AlignSkippedCutSceneOrbitalCamera()
+        {
+            foreach (TrackAsset track in _startCutSceneTimeline.GetOutputTracks())
+            {
+                if (track is not AnimationTrack)
+                {
+                    continue;
+                }
+
+                Component binding = _playableDirector.GetGenericBinding(track) as Component;
+                if (binding == null || !binding.TryGetComponent(out Unity.Cinemachine.CinemachineOrbitalFollow orbitalFollow))
+                {
+                    continue;
+                }
+
+                // 타임라인 스킵 시 Recentering 구간을 건너뛰므로
+                // 정상 컷신 종료 시와 동일하게 FollowTarget 방향 기준으로 수평/수직 축을 정렬한다.
+                Unity.Cinemachine.InputAxis horizontalAxis = orbitalFollow.HorizontalAxis;
+                float targetHorizontal = horizontalAxis.Center;
+                if (orbitalFollow.TrackerSettings.BindingMode == Unity.Cinemachine.TargetTracking.BindingMode.WorldSpace &&
+                    orbitalFollow.FollowTarget != null)
+                {
+                    targetHorizontal += orbitalFollow.FollowTarget.eulerAngles.y;
+                }
+
+                horizontalAxis.Value = horizontalAxis.ClampValue(targetHorizontal);
+                horizontalAxis.CancelRecentering();
+                orbitalFollow.HorizontalAxis = horizontalAxis;
+
+                Unity.Cinemachine.InputAxis verticalAxis = orbitalFollow.VerticalAxis;
+                verticalAxis.Value = verticalAxis.ClampValue(verticalAxis.Center);
+                verticalAxis.CancelRecentering();
+                orbitalFollow.VerticalAxis = verticalAxis;
+            }
         }
 
         private void PlayCutScene(TimelineAsset timelineAsset)
@@ -109,12 +190,20 @@ namespace KoiAI.Core
 
         private void OnPlayableDirectorStopped(PlayableDirector director)
         {
-            if (!_isCutScenePlaying || director != _playableDirector)
+            if (!this || !isActiveAndEnabled || !_isCutScenePlaying || director != _playableDirector)
             {
                 return;
             }
 
-            if (!_isApplicationFocused && director.duration > 0d && director.time < director.duration - 0.05d)
+            // WrapMode.None 자연 종료 시에는 playableGraph가 무효화되고 time이 0으로 리셋되므로
+            // 실제로 일시정지된 유효 그래프가 중간 시점에 멈춘 경우만 포커스 복귀를 기다린다.
+            bool isPausedMidTimeline =
+                director.playableGraph.IsValid() &&
+                director.duration > 0d &&
+                director.time > 0d &&
+                director.time < director.duration - 0.05d;
+
+            if (!_isApplicationFocused && isPausedMidTimeline)
             {
                 return;
             }

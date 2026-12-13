@@ -47,9 +47,30 @@ namespace KoiAI.Player
             }
             _entitySight = GetComponent<AISightCondition>(); 
             _valueData = valueData;
-            InputService.PlayerIA.Player.SetVisibleWayPoint.performed += OnSetVisibleWayPoint;
-            InputService.PlayerIA.Player.Move.performed += OnRebuildWayPoint;
-            InputService.PlayerIA.Player.Move.canceled += OnRebuildWayPoint;
+            if (InputService.PlayerIA != null)
+            {
+                DisconnectPlayerIA();
+                InputService.PlayerIA.Player.SetVisibleWayPoint.performed += OnSetVisibleWayPoint;
+                InputService.PlayerIA.Player.Move.performed += OnRebuildWayPoint;
+                InputService.PlayerIA.Player.Move.canceled += OnRebuildWayPoint;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            DisconnectPlayerIA();
+        }
+
+        private void DisconnectPlayerIA()
+        {
+            if (InputService.PlayerIA == null)
+            {
+                return;
+            }
+
+            InputService.PlayerIA.Player.SetVisibleWayPoint.performed -= OnSetVisibleWayPoint;
+            InputService.PlayerIA.Player.Move.performed -= OnRebuildWayPoint;
+            InputService.PlayerIA.Player.Move.canceled -= OnRebuildWayPoint;
         }
 
         public bool DetectTargetAroundPlayer()

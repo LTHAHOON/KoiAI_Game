@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -44,6 +45,7 @@ namespace KoiAI.UI
         private bool _isInputBound;
         private bool _isButtonsBound;
         private bool _isReturningToMenu;
+        private bool _reopenOnEnable;
         private float _previousTimeScale = 1f;
 
         private void Awake()
@@ -98,7 +100,7 @@ namespace KoiAI.UI
 
         private void OnPauseInputPerformed(InputAction.CallbackContext context)
         {
-            if (_isReturningToMenu)
+            if (_isReturningToMenu || GameOverWindow.IsGameOverFlowActive || AsyncSceneChanger.IsTransitionInProgress)
             {
                 return;
             }
@@ -141,6 +143,11 @@ namespace KoiAI.UI
 
         public override void OnBeginOpen()
         {
+            if (GameOverWindow.IsGameOverFlowActive || AsyncSceneChanger.IsTransitionInProgress)
+            {
+                return;
+            }
+
             CheckOrInitialize();
             _previousTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
             Time.timeScale = 0f;
@@ -190,7 +197,7 @@ namespace KoiAI.UI
 
         public override void OnCompleteClose()
         {
-            if (_isReturningToMenu)
+            if (_isReturningToMenu || !PopUpManager.CanRestoreGameplayInput)
             {
                 return;
             }
@@ -271,7 +278,7 @@ namespace KoiAI.UI
 
         private void OnClickControlsButton()
         {
-            if (_isReturningToMenu || _controlsWindow == null)
+            if (_isReturningToMenu || GameOverWindow.IsGameOverFlowActive || _controlsWindow == null)
             {
                 return;
             }
@@ -281,7 +288,7 @@ namespace KoiAI.UI
 
         private void OnClickSettingButton()
         {
-            if (_isReturningToMenu || _settingWindow == null)
+            if (_isReturningToMenu || GameOverWindow.IsGameOverFlowActive || _settingWindow == null)
             {
                 return;
             }
@@ -291,7 +298,7 @@ namespace KoiAI.UI
 
         private void OnClickReturnMenuButton()
         {
-            if (_isReturningToMenu)
+            if (!isActiveAndEnabled || _isReturningToMenu || GameOverWindow.IsGameOverFlowActive || AsyncSceneChanger.IsTransitionInProgress)
             {
                 return;
             }
@@ -300,6 +307,13 @@ namespace KoiAI.UI
                 _lobbySceneReference == null || string.IsNullOrEmpty(_lobbySceneReference.ScenePath))
             {
                 Debug.LogError("[PauseWindow] LoadingScene 또는 LobbyScene 참조가 설정되지 않았습니다.");
+                return;
+            }
+
+            if (SceneUtility.GetBuildIndexByScenePath(_loadingSceneReference.ScenePath) < 0 ||
+                SceneUtility.GetBuildIndexByScenePath(_lobbySceneReference.ScenePath) < 0)
+            {
+                Debug.LogError("[PauseWindow] LoadingScene 또는 LobbyScene이 Build Settings에 등록되지 않았습니다.", this);
                 return;
             }
 
@@ -327,15 +341,76 @@ namespace KoiAI.UI
 
             LoadingScreenNavigation.SetNextScene(_lobbySceneReference);
 
-            IAsyncSceneChangeHandler sceneChangeHandler = AsyncSceneChanger.CreateAsyncSceneLoadHandler();
-            sceneChangeHandler
-                .SetLoadSceneMode(LoadSceneMode.Additive)
-                .StartChangeScene(this, _loadingSceneReference, true);
+            ReturnToMenuAsync(gameObject.scene).Forget();
+        }
+
+        private async UniTaskVoid ReturnToMenuAsync(Scene source)
+        {
+            try
+            {
+                if (await AsyncSceneChanger.CreateAsyncSceneLoadHandler()
+                    .SetLoadSceneMode(LoadSceneMode.Additive)
+                    .StartChangeSceneAsync(this, _loadingSceneReference, true))
+                {
+                    return;
+                }
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+
+            if (!Application.isPlaying || AsyncSceneChanger.IsTransitionInProgress || SceneManager.GetActiveScene() != source)
+            {
+                return;
+            }
+
+            LoadingScreenNavigation.Clear();
+            // 전환 중 전멸 알림이 이미 소비되었을 수 있으므로 일시정지 복구보다 먼저 확인한다.
+            GameOverWindow.RecheckAllPlayersDead(source);
+            if (!this)
+            {
+                if (PopUpManager.CanRestoreGameplayInput)
+                {
+                    InputService.SetEnableActionMap(InputActionMapContext.Player);
+                    Cursor.lockState = CursorLockMode.Locked;
+                    Cursor.visible = false;
+                }
+                return;
+            }
+
+            _isReturningToMenu = false;
+            SetButtonsInteractable(true);
+            if (!GameOverWindow.IsGameOverFlowActive)
+            {
+                InputService.SetEnableActionMap(InputActionMapContext.Global);
+                _reopenOnEnable = true;
+                TryReopenPause();
+            }
+        }
+
+        private void OnEnable()
+        {
+            TryReopenPause();
+        }
+
+        private void TryReopenPause()
+        {
+            if (!_reopenOnEnable || !isActiveAndEnabled)
+            {
+                return;
+            }
+
+            _reopenOnEnable = false;
+            if (PopUpManager.CanRestoreGameplayInput && PopUpManager.Instance != null)
+            {
+                PopUpManager.Instance.ChangePopUpState(PopUpState.Open, this);
+            }
         }
 
         private void OnClickCloseButton()
         {
-            if (_isReturningToMenu)
+            if (_isReturningToMenu || GameOverWindow.IsGameOverFlowActive)
             {
                 return;
             }
@@ -351,11 +426,17 @@ namespace KoiAI.UI
             if (_closeButton != null) _closeButton.interactable = interactable;
         }
 
+        private void OnDisable()
+        {
+            AsyncSceneChanger.NotifyRunnerInvalidated(this);
+        }
+
         private void OnDestroy()
         {
+            AsyncSceneChanger.NotifyRunnerInvalidated(this);
             UnbindPauseInput();
             UnbindButtons();
-            if (Time.timeScale == 0f && !_isReturningToMenu)
+            if (Time.timeScale == 0f && !_isReturningToMenu && !GameOverWindow.IsGameOverFlowActive)
             {
                 Time.timeScale = 1f;
             }
