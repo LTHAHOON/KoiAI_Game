@@ -16,8 +16,9 @@ MonoBehaviour:
   _guidString: a7dd721d-ac58-4f27-8bd4-055d06ea9b85
   _itemPrefab: {fileID: 2006763943791016879, guid: 3c7e7e43dce8045479d290321aa4821f, type: 3}
   _itemTex: {fileID: 2800000, guid: 0147a21b1cd32ae438a3856cb18449ad, type: 3}
-  _itemMesh: {fileID: 0}
-  _itemMaterials: []
+  _itemMesh: {fileID: 4300000, guid: 5a8da1b0201533048958e9d58b640ca6, type: 2}
+  _itemMaterials:
+  - {fileID: 2100000, guid: c5bd058df219490499ea8999662e1ef2, type: 2}
   _itemName: CrateKey_01
   _isCreatableObj: 0
   _keyType: 1

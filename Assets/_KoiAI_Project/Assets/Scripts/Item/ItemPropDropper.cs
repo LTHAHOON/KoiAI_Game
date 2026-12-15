@@ -151,13 +151,19 @@ namespace KoiAI.Item
             randomOffset.y = 0f;
             Vector3 targetPos = origin + randomOffset;
             Vector3 rayOrigin = new Vector3(targetPos.x, Mathf.Max(origin.y, targetPos.y) + 1.5f, targetPos.z);
-            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 50f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (TryFindDropGround(rayOrigin, out RaycastHit hit))
             {
                 targetPos = hit.point + Vector3.up * groundOffset;
             }
 
             return targetPos;
+        }
+
+        private static bool TryFindDropGround(Vector3 rayOrigin, out RaycastHit hit)
+        {
+            // A drop should land on the level even when another item or a character is underneath it.
+            int groundMask = Physics.DefaultRaycastLayers & ~LayerMask.GetMask("ItemProp", "Player", "Enemy", "Projectile");
+            return Physics.Raycast(rayOrigin, Vector3.down, out hit, 50f, groundMask, QueryTriggerInteraction.Ignore);
         }
 
         private List<T> SelectDropItems<T>(IReadOnlyList<T> sourceList) where T : UnityEngine.Object
@@ -307,8 +313,7 @@ namespace KoiAI.Item
             float groundOffset = PrepareDropGroundOffset(droppedItem, 0.15f * dropScale);
             Vector3 rayOrigin = origin + Vector3.up * 1f;
             Vector3 targetPosition = origin - Vector3.up * 0.6f;
-            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 50f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (TryFindDropGround(rayOrigin, out RaycastHit hit))
             {
                 targetPosition = hit.point + Vector3.up * groundOffset;
             }
