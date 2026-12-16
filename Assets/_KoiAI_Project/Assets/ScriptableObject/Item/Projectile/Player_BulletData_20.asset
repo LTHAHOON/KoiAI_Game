@@ -30,8 +30,9 @@ MonoBehaviour:
   _itemCount: 20
   _itemPrefab: {fileID: 4269043998097811684, guid: 0df84d5145c54e444ab7ea5b869ca53d, type: 3}
   _itemTex: {fileID: 2800000, guid: 87285b72f700fbd40876a91c5422b1d7, type: 3}
-  _itemMesh: {fileID: 0}
-  _itemMaterials: []
+  _itemMesh: {fileID: 2874439214818923570, guid: b27a7ef57749e604d9d67e5f4c1896de, type: 3}
+  _itemMaterials:
+  - {fileID: 2100000, guid: c5bd058df219490499ea8999662e1ef2, type: 2}
   _itemName: Bullet
   _itemDescription: "\uCD1D\uC5D0 \uC4F0\uC774\uB294 \uD0C4\uC54C\uC785\uB2C8\uB2E4."
   _isCreatableObj: 0

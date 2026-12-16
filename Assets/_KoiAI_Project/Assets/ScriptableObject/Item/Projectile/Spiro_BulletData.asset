@@ -30,8 +30,9 @@ MonoBehaviour:
   _itemCount: 1
   _itemPrefab: {fileID: 4269043998097811684, guid: 88ba9a9da0e886c499018bfbebac580c, type: 3}
   _itemTex: {fileID: 0}
-  _itemMesh: {fileID: 0}
-  _itemMaterials: []
+  _itemMesh: {fileID: 2874439214818923570, guid: b27a7ef57749e604d9d67e5f4c1896de, type: 3}
+  _itemMaterials:
+  - {fileID: 2100000, guid: c5bd058df219490499ea8999662e1ef2, type: 2}
   _itemName: Spiro Bullet
   _itemDescription: 
   _isCreatableObj: 0
