@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace KoiAI.Player
 {
+    using KoiAI.Core;
     using KoiAI.Input;
     using KoiAI.Rendering;
     using KoiAI.UI;
@@ -20,6 +22,8 @@ namespace KoiAI.Player
 
     public class PlayerInteractor : MonoBehaviour
     {
+        private static PlayerInteractor _feedbackOwner;
+
         [Header("상호작용 설정")]
         [SerializeField]
         private Transform _rayOrigin;
@@ -71,27 +75,29 @@ namespace KoiAI.Player
 
             if (!TryGetNearestHit(out RaycastHit hit))
             {
-                if(_currentHit.collider != null)
-                {
-                    DetectMaskRendererFeature.ClearInteractableRenderers();
-                    HideAllPrompts();
-                }
                 _currentHit = default;
+                ReleaseTargetFeedback();
                 return;
             }
-            if(_currentHit.collider == hit.collider)
+            if (_feedbackOwner == this && _currentHit.collider == hit.collider)
             {
                 return;
             }
 
+            if (!TryGetInteractable(hit, out IPlayerInteractable interactable))
+            {
+                _currentHit = default;
+                ReleaseTargetFeedback();
+                return;
+            }
+
             _currentHit = hit;
-            TryGetInteractable(hit, out IPlayerInteractable interactable);
             ShowPromptForInteractable(hit.collider.gameObject, interactable);
         }
 
         public void RefreshCurrentPrompt()
         {
-            if (_currentHit.collider == null)
+            if (_feedbackOwner != this || _currentHit.collider == null)
             {
                 return;
             }
@@ -125,7 +131,27 @@ namespace KoiAI.Player
             ContextUI.Show(ContextPromptUIType.InteractPrompt, targetObject, "상호작용", InputService.PlayerIA.Player.Interact.GetBindingDisplayString(), false);
         }
 
-        private void HideAllPrompts()
+        internal static void ClearSceneTargets(Scene scene)
+        {
+            if (_feedbackOwner != null && _feedbackOwner.gameObject.scene == scene)
+            {
+                _feedbackOwner = null;
+            }
+
+            foreach (PlayerInteractor interactor in FindObjectsByType<PlayerInteractor>(
+                         FindObjectsInactive.Include))
+            {
+                if (interactor.gameObject.scene == scene)
+                {
+                    interactor._currentHit = default;
+                    interactor._scanTimer = 0f;
+                }
+            }
+
+            HideAllPrompts();
+        }
+
+        private static void HideAllPrompts()
         {
             ContextUI.Hide(ContextPromptUIType.InteractPrompt);
             ContextUI.Hide(ContextPromptUIType.LockedInteractPrompt);
@@ -133,14 +159,27 @@ namespace KoiAI.Player
 
         private void OnEnable()
         {
+            _scanTimer = 0f;
             SubscribeInput();
         }
 
         private void OnDisable()
         {
             UnsubscribeInput();
-            DetectMaskRendererFeature.SetInteractOutlineAlpha(0f);
+            _currentHit = default;
+            ReleaseTargetFeedback();
+        }
+
+        private void ReleaseTargetFeedback()
+        {
+            if (_feedbackOwner != this)
+            {
+                return;
+            }
+
+            _feedbackOwner = null;
             DetectMaskRendererFeature.ClearInteractableRenderers();
+            HideAllPrompts();
         }
 
         #region Input
@@ -169,7 +208,8 @@ namespace KoiAI.Player
 
         private void OnInteract(InputAction.CallbackContext context)
         {
-            if (_currentHit.collider == null || !TryGetInteractable(_currentHit, out IPlayerInteractable interactable))
+            if (_feedbackOwner != this || _currentHit.collider == null ||
+                !TryGetInteractable(_currentHit, out IPlayerInteractable interactable))
             {
                 return;
             }
@@ -185,31 +225,23 @@ namespace KoiAI.Player
         public bool TryGetInteractable(RaycastHit hit, out IPlayerInteractable interactable)
         {
             interactable = null;
+            if (!isActiveAndEnabled || hit.collider == null ||
+                EndingSequenceController.IsGameplayInteractionSuppressed)
+            {
+                return false;
+            }
 
-            Renderer[] renderers = hit.transform.parent.GetComponentsInChildren<Renderer>();
-            if(renderers.Length > 0)
+            interactable = hit.collider.GetComponentInParent<IPlayerInteractable>();
+            if (interactable == null)
             {
-                DetectMaskRendererFeature.SetInteractableRenderers(renderers);
+                return false;
             }
-            
-            IPlayerInteractable parentInteractable = hit.collider.GetComponentInParent<IPlayerInteractable>();
-            // 콜라이더가 자식 오브젝트에 있어도 부모의 상호작용 컴포넌트를 찾습니다.
-            if(parentInteractable == null)
-            {
-                if (hit.collider.TryGetComponent(out IPlayerInteractable playerInteractable))
-                {
-                    interactable = playerInteractable;
-                    interactable?.OnCompletedSetOutlineRenderer();
-                    return true;
-                }
-            }
-            else
-            {
-                interactable = parentInteractable;
-                interactable?.OnCompletedSetOutlineRenderer();
-                return true;
-            }
-            return false;
+
+            Transform rendererRoot = hit.transform.parent != null ? hit.transform.parent : hit.transform;
+            DetectMaskRendererFeature.SetInteractableRenderers(rendererRoot.GetComponentsInChildren<Renderer>());
+            _feedbackOwner = this;
+            interactable.OnCompletedSetOutlineRenderer();
+            return true;
         }
 
         public bool TryGetInteractable<T>(out T interactable) where T : Component
@@ -227,6 +259,11 @@ namespace KoiAI.Player
         private bool TryGetNearestHit(out RaycastHit hit)
         {
             hit = default;
+            if (EndingSequenceController.IsGameplayInteractionSuppressed)
+            {
+                return false;
+            }
+
             Transform rayOrigin = GetRayOrigin();
             if (rayOrigin == null || _interactDistance <= 0f)
             {

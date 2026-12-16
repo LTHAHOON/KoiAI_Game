@@ -69,6 +69,8 @@ namespace KoiAI.UI
         private bool _hasStoppedCharacterControl;
         private Func<bool> _customDeathHandler;
 
+        internal static event Action<Scene> GameOverStarted;
+
         public static bool IsGameOverFlowActive =>
             _activeInstance != null &&
             (_activeInstance._isGameOverTriggered || _activeInstance._isTransitioningScene);
@@ -77,6 +79,7 @@ namespace KoiAI.UI
         private static void ResetStaticState()
         {
             _activeInstance = null;
+            GameOverStarted = null;
         }
 
         private void Awake()
@@ -248,6 +251,7 @@ namespace KoiAI.UI
             _isGameOverTriggered = true;
             ApplySubtitleForReason(reason);
             InputService.AcquireInputLock(this, InputLockMode.DisableAll);
+            GameOverStarted?.Invoke(gameObject.scene);
             PopUpManager.Instance?.CloseAllPopUps();
             RegisterCancelHandler();
 

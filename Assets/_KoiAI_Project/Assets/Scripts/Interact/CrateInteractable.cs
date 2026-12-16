@@ -5,6 +5,7 @@ using UnityEngine;
 namespace KoiAI.Interact
 {
     using KoiAI.Audio;
+    using KoiAI.Core;
     using KoiAI.Input;
     using KoiAI.Item;
     using KoiAI.Player;
@@ -173,7 +174,7 @@ namespace KoiAI.Interact
 
         private bool CheckInteractable()
         {
-            if(!_playerInteractor)
+            if (!_playerInteractor || EndingSequenceController.IsGameplayInteractionSuppressed)
             {
                 return false;
             }

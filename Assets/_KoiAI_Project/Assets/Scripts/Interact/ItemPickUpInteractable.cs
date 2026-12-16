@@ -26,6 +26,11 @@ namespace KoiAI.Interact
         public override void Interact(ItemPickUpEvent dataEvent)
         {
             _lastInteractionAccepted = false;
+            if (EndingSequenceController.IsGameplayInteractionSuppressed)
+            {
+                return;
+            }
+
             base.Interact(dataEvent);
             if (!_lastInteractionAccepted)
             {
