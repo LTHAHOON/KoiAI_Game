@@ -123,6 +123,22 @@
 2. 아이템 버리기, 사람형 적, 2스테이지 상호작용, 보스, 일시정지·설정, 3스테이지 Roi 연출(말풍선·Animator·무기 전환·Tab 캐릭터 전환) 순으로 구현하고, 각 작업마다 Unity 컴파일 및 Console을 확인한다.
 3. Play Mode에서 개별 기능을 확인한 뒤 2스테이지 진행, 3스테이지 구출 연출→전투 전환→Tab 캐릭터 전환, 로비 복귀·재입장을 이어서 테스트한다. 적, 상호작용, 말풍선·연출, 화면 전환 등 시각 확인이 필요한 결과를 캡처한다.
 
+### RM #20/#21 항법 컴퓨터 및 엔딩 통합 (항목 30)
+
+- **Unity 참조 확인** — RM20 작업트리의 `InGameScene`을 Edit Mode에서 읽었다. 아래 좌표는 월드 좌표이며 인스턴스 ID는 에디터 세션에 종속된다.
+
+  | 역할 | 오브젝트 경로 | 월드 위치와 회전 |
+  | --- | --- | --- |
+  | 목적지 선택 컴퓨터 `ref:-108138:` | `Geometry/Map/_Level/Prefab_Control_Room/Wall_Console_01_Large` | 위치 `(53.83471, -10.24988, -70.85188)`, Euler `(0, 270, 0)` |
+  | 탈출 Timeline 시작 바닥 `ref:-105464:` | `Geometry/Map/_Level/Prefab_Control_Room/Floor_Squared_01_6x6` | 피벗 `(32.23468, -10.24988, -49.25189)`, Euler `(0, 0, 0)`, 바닥 메시 중심 `(21.43468, -10.24988, -38.45190)` |
+  | 크레딧 배경 위치 | `Ending_OutsideSpacePoint/CM_Ending_Outside` | 위치 `(75, -3, -60.1)`, Euler `(0, 90, 0)` |
+
+- **씬 연결** — `Wall_Console_01_Large`의 `ShipNavigationComputer`에 기존 `ShipNavigationController`를 직렬화 참조로 연결했다. 자식 `ShipNavigationHotspot`의 트리거 Collider, `Detectable` 레이어, `PlayerInteractable` 태그를 기존 `PlayerInteractor`가 감지한다. `Ending_Sequence`는 지정 바닥의 Collider 중심에 두고, `CM_Ending_Timeline` 자식 Transform의 높이 1.7을 두어 Timeline의 루트 모션과 카메라 높이를 분리했다.
+- **전면 창 통과와 크레딧** — `Camera Rig Move`는 10초 동안 로컬 +Z로 48m 전진한다. 월드 +X를 따라 렌즈가 `Porthole_01_Long/Glass`의 두 면(X 63.599m, 63.831m)을 통과하고 X 69.435m에 도달한다. Timeline은 이 선외 위치를 유지한 채 `Ending_OutsideSpacePoint`로 블렌드한다. 선외 카메라가 활성 카메라가 되고 블렌드가 끝난 뒤 1.5초가 지나면 크레딧 자동 스크롤을 시작한다.
+- **한글 및 취소 입력** — 항법 창의 동적 텍스트와 크레딧에는 한글·라틴 글리프를 갖춘 기존 `TerrarumSansBitmap SDF_TMP_Static_GlobalKR`를 연결했다. 항법 창이 최상단에 있고 카운트다운 중이면 `Esc`가 기존 팝업 취소 흐름을 호출한다.
+- **게임오버 우선순위** — 코르비스 확정 후 항법 창이 닫힐 때 전멸·퀘스트 실패 상태를 다시 확인한다. 정식 게임오버 흐름이 선외 전환이나 크레딧을 포함한 엔딩 도중 시작하면 엔딩을 취소하고 Timeline·카메라·크레딧을 정리한다. HUD를 복원하고 입력 및 시간 제어는 게임오버에 맡긴다. 로비 로딩을 시작한 뒤에는 `AsyncSceneChanger`가 전환을 완료하며, 실패로 인게임에 돌아오면 게임오버를 다시 확인하고 로비 전환 재시도 여부를 결정한다.
+- **Play Mode 합격 조건** — 1·2스테이지에서 실제 상호작용으로 항법 창을 열어 버튼 호버와 현재 목적지 표시를 본다. 기본 목적지인 지구를 선택하면 탈출이 시작되지 않는다. 코르비스에서 5초 카운트다운을 시작해 ESC 또는 다른 목적지로 취소하고, 창을 닫아 플레이어 입력이 복구되는지 확인한다. 다시 코르비스를 선택해 확정하면 플레이어 입력이 잠기고 카메라가 지정 바닥에서 의도한 경로로 이동해야 한다. 별도의 선외 카메라로 전환한 뒤 배경 패널 없이 중앙 크레딧이 자동으로 스크롤하고, 종료 후 입력으로 `LoadingScreenScene`을 거쳐 `LobbyScene`으로 진입해야 한다. Console 및 화면 증거를 남기고 Unity를 Edit Mode로 돌린다.
+
 ## 7. 최신 확정 변경사항 및 v1.0 추가 과제 (2026-12-12)
 
 - **도입부 스토리 정리 완료**: `Story_Chapter_01` 연결 및 `StoryGraph` 도입부 흐름(`Story_Chapter_01 → 02 → 03`) 정리를 완료했다.

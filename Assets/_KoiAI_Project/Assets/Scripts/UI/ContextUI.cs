@@ -60,18 +60,21 @@ namespace KoiAI.UI
             }
             contextUIData.Value.DescriptionText.text = description;
             contextUIData.Value.ContextUIObj.SetTargetObject(targetObject);
-            if(contextUIData.Value.ContextUICanvasGroup)
+            CanvasGroup canvasGroup = contextUIData.Value.ContextUICanvasGroup;
+            if (canvasGroup == null)
             {
-                contextUIData.Value.ContextUICanvasGroup.alpha = 0f;
+                return;
             }
+            canvasGroup.alpha = 0f;
             if(bUseAlphaSmooth)
             {
-                SetCanvasGroupAlpha(contextUIData.Value.ContextUICanvasGroup, 1f, 0.2f);
+                SetCanvasGroupAlpha(canvasGroup, 1f, 0.2f);
             }
             else
             {
-                contextUIData.Value.ContextUICanvasGroup.alpha = 1f;
-                contextUIData.Value.ContextUICanvasGroup.gameObject.SetActive(true);
+                canvasGroup.DOKill();
+                canvasGroup.alpha = 1f;
+                canvasGroup.gameObject.SetActive(true);
             }
         }
 
@@ -91,11 +94,12 @@ namespace KoiAI.UI
         {
             if(canvasGroup == null)
             {
-                canvasGroup.gameObject.SetActive(targetAlpha > 0f);
                 return;
             }
-            DOTween.To(() => canvasGroup.alpha, x => canvasGroup.alpha = x, targetAlpha, duration)
+            canvasGroup.DOKill();
+            canvasGroup.DOFade(targetAlpha, duration)
                 .SetEase(Ease.Linear)
+                .SetLink(canvasGroup.gameObject)
                 .OnComplete(() =>
                 {
                     canvasGroup.gameObject.SetActive(targetAlpha > 0f);

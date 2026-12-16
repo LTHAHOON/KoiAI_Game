@@ -7,6 +7,7 @@ using KoiAI.Rendering;
 namespace KoiAI.Player
 {
     using DG.Tweening;
+    using KoiAI.Core;
     using KoiAI.Input;
     using KoiAI.UI;
 
@@ -89,6 +90,11 @@ namespace KoiAI.Player
 
         private void UseChip(InputAction.CallbackContext context)
         {
+            if (EndingSequenceController.IsGameplayInteractionSuppressed)
+            {
+                return;
+            }
+
             if(_isUsingChip || _isCoolingDown)
             {
                 Debug.Log("쿨타임이 돌고있습니다.");

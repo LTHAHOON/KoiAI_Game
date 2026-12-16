@@ -98,7 +98,7 @@ namespace KoiAI.Audio
                 return;
             }
 
-            if (fadeTime <= 0f)
+            if (fadeTime <= 0f || !gameObject.activeInHierarchy)
             {
                 audioSource.Stop();
                 audioSource.volume = 0f;
