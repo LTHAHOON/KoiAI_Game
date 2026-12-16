@@ -132,11 +132,12 @@ namespace KoiAI.AI
                 return AIStateType.Dead;
             }
 
-            bool canReturn =
-                !_brain.TargetContext.HasTarget &&
-                (CurrentState == AIStateType.Return ||
-                 CurrentState == AIStateType.Chase ||
-                 _brain.IsCompanion);
+            bool followsLeader = _brain.IsCompanion && _brain.FollowTarget;
+            bool hasTarget = _brain.TargetContext.HasTarget;
+            bool canReturn = followsLeader ||
+                (!hasTarget && (CurrentState == AIStateType.Return ||
+                                CurrentState == AIStateType.Chase ||
+                                _brain.IsCompanion));
 
             if (canReturn)
             {
@@ -145,13 +146,17 @@ namespace KoiAI.AI
                     ? _profile.ReturnArrivalDistance
                     : _profile.ReturnStartDistance;
 
-                if (originDistance > returnThreshold)
+                if (originDistance > returnThreshold ||
+                    (CurrentState == AIStateType.Return && WillFollowTargetCoastBeyond(returnThreshold)))
                 {
                     return AIStateType.Return;
                 }
             }
 
-            if (_brain.TargetContext.HasTarget)
+            // Sight can detect enemies on a floor the companion cannot reach.
+            if (hasTarget && (!followsLeader ||
+                (_brain.AgentController &&
+                 _brain.AgentController.TryGetPathDistance(_brain.TargetContext.Target.position, out _))))
             {
                 return AIStateType.Chase;
             }
@@ -164,19 +169,39 @@ namespace KoiAI.AI
             return AIStateType.Idle;
         }
 
+        private bool WillFollowTargetCoastBeyond(float arrivalDistance)
+        {
+            if (!_brain.IsCompanion || !_brain.FollowTarget ||
+                !_brain.FollowTarget.TryGetComponent(out KoiAI.Player.PlayerMovement movement))
+            {
+                return false;
+            }
+
+            // Keep following until the leader's coast after input release stays inside arrival range.
+            float maxCoastDistance = Mathf.Max(0f, _profile.ReturnStartDistance - arrivalDistance);
+            Vector3 offset = _brain.OriginPosition - _brain.transform.position;
+            offset.y = 0f;
+            offset += movement.EstimateGroundedCoastDisplacement(maxCoastDistance);
+            return offset.sqrMagnitude > arrivalDistance * arrivalDistance;
+        }
+
         private float GetOriginDistance()
         {
-            if (_brain.AgentController &&
-                _brain.AgentController.TryGetPathDistance(_brain.OriginPosition, out float pathDistance))
+            Vector3 origin = _brain.OriginPosition;
+            float pathDistance = 0f;
+            bool hasPath = _brain.AgentController &&
+                _brain.AgentController.TryGetPathDistance(origin, out pathDistance);
+            if (hasPath && !_brain.IsCompanion)
             {
                 return pathDistance;
             }
 
-            Vector3 origin = _brain.OriginPosition;
-            Vector3 position = _brain.transform.position;
-            origin.y = 0f;
-            position.y = 0f;
-            return Vector3.Distance(origin, position);
+            Vector3 offset = origin - _brain.transform.position;
+            offset.y = 0f;
+            float horizontalDistance = offset.magnitude;
+
+            // Projecting the leader onto the NavMesh can shorten the path at a doorway.
+            return hasPath ? Mathf.Max(pathDistance, horizontalDistance) : horizontalDistance;
         }
 
         public AIStateType CurrentState { get; private set; } = AIStateType.None;

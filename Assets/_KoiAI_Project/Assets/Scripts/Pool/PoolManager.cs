@@ -29,15 +29,21 @@ namespace KoiAI.Pool
             Instance = this;
         }
 
-        public void AddPool<T>(ulong id, T prefab, PoolSize poolSize, PoolName poolName) where T : UnityEngine.Object
+        public void AddPool<T>(ulong id, T prefab, PoolSize poolSize, PoolName poolName, bool ownsInstances = false) where T : UnityEngine.Object
         {
             if (_dicPool.ContainsKey(id))
             {
                 return;
             }
 
-            Pool<T> pool = new(prefab, poolSize.InitPoolSize, poolSize.MaxPoolSize, poolName);
+            Pool<T> pool = new(prefab, poolSize.InitPoolSize, poolSize.MaxPoolSize, poolName, ownsInstances);
             _dicPool.Add(id, pool);
+        }
+
+        internal void RemoveOwnedPool(ulong id)
+        {
+            if (_dicPool.TryGetValue(id, out IPool pool) && pool.DestroyOwnedInstances())
+                _dicPool.Remove(id);
         }
 
         public void RemovePool<T>(ulong id)

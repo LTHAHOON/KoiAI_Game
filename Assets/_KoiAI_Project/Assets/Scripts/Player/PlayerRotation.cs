@@ -213,10 +213,13 @@ namespace KoiAI.Player
             }
 
             DisConnectPlayerIA();
-            InputService.ReconnectInputAction();
-            InputService.PlayerIA.Player.Move.started += OnRotation;
-            InputService.PlayerIA.Player.Move.performed += OnRotation;
-            InputService.PlayerIA.Player.Move.canceled += OnRotation;
+
+            // Aim can be canceled while the Player action map is being disabled.
+            InputAction move = InputService.PlayerIA.Player.Move;
+            SetInput(move.ReadValue<Vector2>());
+            move.started += OnRotation;
+            move.performed += OnRotation;
+            move.canceled += OnRotation;
         }
 
         public void DisConnectPlayerIA()

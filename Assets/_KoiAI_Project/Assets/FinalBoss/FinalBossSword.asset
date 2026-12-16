@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 818f105f0dc54a2e87f779b704b4b9ff, type: 3}
+  m_Name: FinalBossSword
+  m_EditorClassIdentifier: Assembly-CSharp::KoiAI.AI.FinalBossSwordData
+  _entityType: 0
+  _guidString: cf27552c-972b-46fd-b53b-c08b7564b4a3
+  _itemPickUpCondition:
+    itemSizeCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    hpCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    slotCountCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+  _itemCount: 1
+  _itemPrefab: {fileID: 0}
+  _itemTex: {fileID: 0}
+  _itemMesh: {fileID: 0}
+  _itemMaterials: []
+  _itemName: 
+  _itemDescription: 
+  _isCreatableObj: 0
+  _weaponType: 2
+  _weaponDamage: 18
+  _attackDelayTime: 0.25
+  _overrideAimCameraPitch: 0
+  _aimCameraMinPitch: -35
+  _aimCameraMaxPitch: 60
+  _fireImpulseData: {fileID: 0}

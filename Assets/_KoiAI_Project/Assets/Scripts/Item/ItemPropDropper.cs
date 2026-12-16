@@ -9,6 +9,7 @@ namespace KoiAI.Item
     [Serializable]
     public class ItemPropDropper
     {
+        public event System.Action<ItemProp> RuntimeItemDropped;
         [Header("드랍 아이템 데이터 리스트")]
         [SerializeField]
         private List<ItemData> _dropItemDataList;
@@ -314,6 +315,7 @@ namespace KoiAI.Item
             }
             droppedItem.transform.DOJump(targetPosition, _dropJumpPower, 1, _dropJumpDuration)
                 .SetLink(droppedItem.gameObject);
+            RuntimeItemDropped?.Invoke(droppedItem);
             return true;
         }
     }

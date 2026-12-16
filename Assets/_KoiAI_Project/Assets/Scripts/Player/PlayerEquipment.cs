@@ -775,6 +775,132 @@ namespace KoiAI.Player
                 SetWeaponInfo(gun.CurBallCount, gun.RemainingBallCount);
         }
 
+        private readonly List<ItemProp> _bossDrops = new();
+
+        internal System.Action CaptureBossItems()
+        {
+            if (_itemPropDropper != null)
+                _itemPropDropper.RuntimeItemDropped += OnBossItemDropped;
+            var items = new List<(ItemSlotType Type, Slot Slot, ItemData Data, PlayerController Owner,
+                Transform Parent, int Count, int Loaded, int Reserve, bool SuppressDefaultAmmo)>();
+            var equipped = new List<ItemData>(_equipDatas);
+            var unequipped = new List<ItemData>(_notEquipDatas);
+            var koiWeapon = _koiSelectedWeaponSlot;
+            var roiWeapon = _roiSelectedWeaponSlot;
+            var active = ActivePlayer;
+            var activeWeapon = GetSelectedSlot(ItemSlotType.Equipped);
+            int selectedItem = _inventorySystem.FindSelectedIndex(ItemSlotType.NotEquipped);
+            var externalGun = _companionWeaponSlot ? _companionWeaponSlot.ExternalWeapon as GunController : null;
+            int externalLoaded = externalGun ? externalGun.CurBallCount : 0;
+            int externalReserve = externalGun ? externalGun.RemainingBallCount : 0;
+
+            foreach (var type in new[] { ItemSlotType.Equipped, ItemSlotType.NotEquipped })
+            {
+                if (!_inventorySystem.TryGetInventorySlot(type, out var inventory))
+                    continue;
+                foreach (var slot in inventory.SlotList)
+                {
+                    if (!slot.GetItem())
+                        continue;
+                    ItemBase item = slot.GetItem();
+                    int count = item is HealPotionItem potion ? potion.CurrentCount : 0;
+                    int loaded = 0, reserve = 0;
+                    if (item.TryGetComponent(out GunController gun))
+                        (loaded, reserve) = (gun.CurBallCount, gun.RemainingBallCount);
+                    else if (item.TryGetComponent(out CannonController cannon))
+                        (loaded, reserve) = (cannon.CurBallCount, cannon.RemainingBallCount);
+                    bool suppressDefaultAmmo = item is WeaponBase weapon && weapon.SuppressDefaultAmmoCreationEnabled;
+                    items.Add((type, slot, item.GetItemData(), item.ItemOwner, item.transform.parent,
+                        count, loaded, reserve, suppressDefaultAmmo));
+                }
+            }
+
+            return () =>
+            {
+                foreach (var drop in _bossDrops)
+                {
+                    if (drop)
+                    {
+                        drop.gameObject.SetActive(false);
+                        Destroy(drop.gameObject);
+                    }
+                }
+                _bossDrops.Clear();
+
+                foreach (var type in new[] { ItemSlotType.Equipped, ItemSlotType.NotEquipped })
+                {
+                    if (!_inventorySystem.TryGetInventorySlot(type, out var inventory))
+                        continue;
+                    foreach (var slot in inventory.SlotList)
+                    {
+                        // PushItem uses the slot's selection state to activate the new weapon.
+                        if (type == ItemSlotType.Equipped)
+                            slot.DeSelect();
+
+                        var item = slot.GetItem();
+                        if (!item)
+                            continue;
+                        if (type != ItemSlotType.Equipped)
+                            item.SetItemActive(false);
+                        if (item.TryGetComponent(out WeaponControllerBase controller))
+                            controller.ReleaseProjectilePool();
+                        _inventorySystem.RemoveItem(slot, type);
+                    }
+                }
+
+                _equipDatas.Clear();
+                _equipDatas.AddRange(equipped);
+                _notEquipDatas.Clear();
+                _notEquipDatas.AddRange(unequipped);
+
+                foreach (var entry in items)
+                {
+                    var item = _inventorySystem.CreateAndPushItemAt(entry.Owner, entry.Parent, entry.Type, entry.Data,
+                        entry.Slot, this);
+                    if (item is HealPotionItem potion)
+                        potion.InitializeStackCount(entry.Count);
+                    if (entry.SuppressDefaultAmmo && item is WeaponBase weapon)
+                        weapon.SuppressDefaultAmmoCreation();
+                    if (item && item.TryGetComponent(out GunController gun))
+                        gun.RestoreBossAmmo(entry.Loaded, entry.Reserve);
+                    else if (item && item.TryGetComponent(out CannonController cannon))
+                        cannon.RestoreBossAmmo(entry.Loaded, entry.Reserve);
+                }
+
+                if (externalGun)
+                    externalGun.RestoreBossAmmo(externalLoaded, externalReserve);
+                _koiSelectedWeaponSlot = active == Owner ? activeWeapon : koiWeapon;
+                _roiSelectedWeaponSlot = active == _roiPlayer ? activeWeapon : roiWeapon;
+                _inventorySystem.DeSelectItemSlot(ItemSlotType.NotEquipped,
+                    _inventorySystem.FindSelectedIndex(ItemSlotType.NotEquipped));
+                _curSelectNotEquipIndex = Mathf.Max(0, selectedItem);
+                _inventorySystem.SelectItemSlot(ItemSlotType.NotEquipped, selectedItem);
+                SetActiveCharacter(active);
+
+                PlayerController companion = CompanionPlayer;
+                Slot companionSlot = GetCharacterWeaponSlot(companion);
+                if (companionSlot && companionSlot != GetSelectedSlot(ItemSlotType.Equipped))
+                {
+                    companionSlot.SetItemInSlotActive(true);
+                    if (companionSlot.ExternalWeapon)
+                        companion.RegisterWeaponController(companionSlot.ExternalWeapon);
+                }
+            };
+        }
+
+        private void OnBossItemDropped(ItemProp drop)
+        {
+            _bossDrops.RemoveAll(item => !item);
+            _bossDrops.Add(drop);
+        }
+
+        internal void EndBossItemTracking()
+        {
+            if (_itemPropDropper != null)
+                _itemPropDropper.RuntimeItemDropped -= OnBossItemDropped;
+            _bossDrops.Clear();
+        }
+
         public void SetActiveCharacter(PlayerController activePlayer)
         {
             if (!activePlayer || !_inventorySystem ||

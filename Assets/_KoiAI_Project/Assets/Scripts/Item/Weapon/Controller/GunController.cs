@@ -99,7 +99,7 @@ namespace KoiAI.Item
             BulletData bulletData = _gunData.BulletData;
             ulong id = gameObject.GetEntityULongID();
             BulletItem projectilePrefab = (BulletItem)bulletData.ItemPrefab;
-            PoolManager.Instance.AddPool<BulletItem>(id, projectilePrefab, bulletData.BulletPoolSize, PoolName.Projectile);
+            PoolManager.Instance.AddPool<BulletItem>(id, projectilePrefab, bulletData.BulletPoolSize, PoolName.Projectile, ownsInstances: true);
             PoolManager.Instance.TryGetPool<BulletItem>(id, out _pool);
             BulletItem[] bullets = _pool.GetAllInstanceArray();
             for (int i = 0; i < bullets.Length; i++)
@@ -374,6 +374,13 @@ namespace KoiAI.Item
             {
                 NotifyReloadStateChanged(false);
             }
+        }
+
+        internal void RestoreBossAmmo(int loaded, int reserve)
+        {
+            CancelReload();
+            _curBallCount = _curBallLoadCount = loaded;
+            _remainingBallCount = _remainingBallLoadCount = reserve;
         }
 
         protected override void InitSkin()

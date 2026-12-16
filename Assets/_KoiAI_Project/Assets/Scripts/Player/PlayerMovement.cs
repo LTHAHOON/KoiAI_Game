@@ -122,6 +122,19 @@ namespace KoiAI.Player
         public bool IsAirborne => _isJumping || (_gravityControl != null && !_gravityControl.IsGrounded);
         public bool ShouldLockInAir => IsAirborne && _extensionValueData != null && _extensionValueData.LockDirectionAndRotationInAir;
 
+        internal Vector3 EstimateGroundedCoastDisplacement(float maxDistance)
+        {
+            if (!isActiveAndEnabled || _moveDir.sqrMagnitude > 0f || IsAirborne ||
+                _stopImmediatelyOnRelease || !_rigidBody || _rigidBody.linearDamping <= 0f)
+            {
+                return Vector3.zero;
+            }
+
+            Vector3 velocity = _rigidBody.linearVelocity;
+            velocity.y = 0f;
+            return Vector3.ClampMagnitude(velocity / _rigidBody.linearDamping, maxDistance);
+        }
+
         public void SetImmediateStopOnRelease(bool isEnabled)
         {
             _stopImmediatelyOnRelease = isEnabled;

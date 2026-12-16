@@ -1,6 +1,7 @@
 using System;
 using R3;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace KoiAI.Interact
 {
@@ -17,6 +18,8 @@ namespace KoiAI.Interact
         private Ease _openEaseType = Ease.Linear;
         [SerializeField]
         private Vector3 _targetRotation;
+        [SerializeField]
+        private NavMeshObstacle _closedNavBlocker;
 
         private IDisposable _disposableInteract;
         private bool _isOpened;
@@ -103,6 +106,11 @@ namespace KoiAI.Interact
             _disposableInteract?.Dispose();
             transform.DOLocalRotate(_targetRotation, _openDuration)
                 .SetEase(_openEaseType)
+                .OnComplete(() =>
+                {
+                    if (_closedNavBlocker)
+                        _closedNavBlocker.enabled = false;
+                })
                 .SetLink(gameObject, LinkBehaviour.KillOnDestroy);
         }
     }

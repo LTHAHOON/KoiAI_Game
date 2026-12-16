@@ -41,6 +41,12 @@ namespace KoiAI.Quest
             _slideTween?.Kill();
         }
 
+        public void ShowStageGuidance(string objective)
+        {
+            _questTitle.SetText(objective);
+            ShowImmediate();
+        }
+
         public void HideImmediate()
         {
             if (_rectTransform == null)

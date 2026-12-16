@@ -10,7 +10,6 @@ namespace KoiAI.Item
     public class GunItem : WeaponBase
     {
         private GunController _gunControl;
-        private PlayerEquipment _equipmentFeature;
         private PlayerRotation _rotationFeature;
         private GunData _gunData;
         private bool _isControllerInitialized;
@@ -87,10 +86,6 @@ namespace KoiAI.Item
                 _gunControl = GetComponent<GunController>();
             }
             _gunData = _gunControl.GunData;
-            if (!_equipmentFeature && ItemOwner)
-            {
-                _equipmentFeature = (PlayerEquipment)ItemOwner.GetPlayerFeatureWithProperty(PlayerFeature.PlayerFeatureProperty.Equipment);
-            }
             _gunControl.OnReloadStateChanged -= OnReloadAmmoChanged;
             _gunControl.OnReloadStateChanged += OnReloadAmmoChanged;
             if (curSlotType == ItemSlotType.Equipped)
@@ -111,7 +106,7 @@ namespace KoiAI.Item
                 _gunControl.UpdateOwnerIdentity(this);
             }
             _rotationFeature = ItemOwner ? ItemOwner.GetComponent<PlayerRotation>() : null;
-            if (IsEquipped && ItemOwner)
+            if (isActiveAndEnabled && IsEquipped && ItemOwner)
             {
                 ItemOwner.RegisterWeaponController(_gunControl);
                 ConnectPlayerIA();

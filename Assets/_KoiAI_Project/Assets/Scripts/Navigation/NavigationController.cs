@@ -8,6 +8,8 @@ namespace KoiAI.Nav
 
     public class NavigationController : MonoBehaviour
     {
+        private const float CompanionLinearDampingLimit = 0.5f;
+
         [SerializeField] 
         private NavMeshAgent _navMeshAgent;
         [SerializeField] 
@@ -22,6 +24,9 @@ namespace KoiAI.Nav
         private float _nextRepathTime;
 
         private bool _isInitialized;
+        private bool _usesCompanionPhysics;
+        private bool _previousUseGravity;
+        private float _previousLinearDamping;
 
         private bool IsAgentReady => _navMeshAgent && _navMeshAgent.isActiveAndEnabled && _navMeshAgent.isOnNavMesh;
         public bool UsesAgentRotation => _navMeshAgent != null && _navMeshAgent.enabled && _navMeshAgent.updateRotation;
@@ -38,16 +43,21 @@ namespace KoiAI.Nav
 
         private void FixedUpdate()
         {
-            if (!IsAgentReady || !_hasDestination)
+            if (!IsAgentReady || (!_hasDestination && !_usesCompanionPhysics))
             {
                 return;
             }
 
-            if (_navigationData && _navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate && _rigidBody && !_rigidBody.isKinematic)
+            if (IsRigidPhysics && _rigidBody && !_rigidBody.isKinematic)
             {
-                Vector3 targetVelocity = Vector3.ClampMagnitude(_navMeshAgent.desiredVelocity, _maxMoveSpeed);
-                targetVelocity.y = _rigidBody.linearVelocity.y;
-                _rigidBody.linearVelocity = targetVelocity;
+                if (_hasDestination)
+                {
+                    Vector3 targetVelocity = Vector3.ClampMagnitude(_navMeshAgent.desiredVelocity, _maxMoveSpeed);
+                    targetVelocity.y = _rigidBody.linearVelocity.y;
+                    _rigidBody.linearVelocity = targetVelocity;
+                }
+
+                // A companion can be pushed by the player even when it has no path.
                 _navMeshAgent.nextPosition = _rigidBody.position;
             }
         }
@@ -220,6 +230,27 @@ namespace KoiAI.Nav
             return true;
         }
 
+        internal bool IsPathWithinHorizontalRadius(Vector3 destination, Vector3 center, float radius)
+        {
+            if (!TryGetNavMeshPath(out NavMeshPath path, destination))
+                return false;
+
+            int cornerCount = path.GetCornersNonAlloc(_pathCornersBuffer);
+            if (cornerCount == 0 || cornerCount == _pathCornersBuffer.Length)
+                return false;
+
+            float radiusSquared = radius * radius;
+            for (int i = 0; i < cornerCount; i++)
+            {
+                Vector3 offset = _pathCornersBuffer[i] - center;
+                offset.y = 0f;
+                if (offset.sqrMagnitude > radiusSquared)
+                    return false;
+            }
+
+            return true;
+        }
+
         private bool TryGetNavMeshPath(out NavMeshPath path, Vector3 destination, bool allowPartialPath = false)
         {
             path = default;
@@ -249,6 +280,32 @@ namespace KoiAI.Nav
 
         public bool IsRigidPhysics =>
             _navigationData != null && _navigationData.AgentPhyscisType == AgentPhysicsType.RigidPhysicsUpdate;
+
+        internal void SetCompanionPhysics(bool enabled)
+        {
+            if (_usesCompanionPhysics == enabled)
+                return;
+
+            EnsureInitialized();
+            if (!IsRigidPhysics || !_rigidBody)
+                return;
+
+            if (enabled)
+            {
+                _previousUseGravity = _rigidBody.useGravity;
+                _previousLinearDamping = _rigidBody.linearDamping;
+                _rigidBody.useGravity = true;
+                // Player damping limits downward speed enough that a running companion leaves the ramp.
+                _rigidBody.linearDamping = Mathf.Min(_previousLinearDamping, CompanionLinearDampingLimit);
+            }
+            else
+            {
+                _rigidBody.useGravity = _previousUseGravity;
+                _rigidBody.linearDamping = _previousLinearDamping;
+            }
+
+            _usesCompanionPhysics = enabled;
+        }
 
         public void EnsureOnNavMesh(float sampleRadius = 5f)
         {

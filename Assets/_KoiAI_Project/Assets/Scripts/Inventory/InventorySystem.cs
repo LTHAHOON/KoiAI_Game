@@ -315,18 +315,25 @@ namespace KoiAI.Item
             if (!TryGetEmptySlotFirst(out Slot newSlot, itemSlotType))
                 return false;
 
+            return CreateAndPushItemAt(itemOwner, itemParent, itemSlotType, itemData, newSlot) != null;
+        }
+
+        internal ItemBase CreateAndPushItemAt(PlayerController itemOwner, Transform itemParent,
+            ItemSlotType itemSlotType, ItemData itemData, Slot newSlot, PlayerEquipment equipment = null)
+        {
             Renderer itemUI = CreateItemUI(newSlot, itemData.ItemTex);
-            ItemBase newItem = CreateItem(itemOwner, itemParent, itemUI, itemSlotType, itemData);
+            ItemBase newItem = CreateItem(itemOwner, itemParent, itemUI, itemSlotType, itemData, equipment);
             if(newItem == null)
             {
-                return false;
+                Destroy(itemUI.gameObject);
+                return null;
             }
 
             newSlot.PushItem(newItem);
             _pushedSlotSet.Add(newSlot);
             _dicPushedItem[(int)itemSlotType].Add(newItem);
             newItem.SetItemCountInSlot();
-            return true;
+            return newItem;
         }
 
         /// <summary>
@@ -343,7 +350,8 @@ namespace KoiAI.Item
         /// <summary>
         /// 아이템 생성(슬롯에 아이템이 없는 상태)
         /// </summary>
-        private ItemBase CreateItem(PlayerController itemOwner, Transform itemParent, Renderer itemUI, ItemSlotType itemSlotType, ItemData itemData)
+        private ItemBase CreateItem(PlayerController itemOwner, Transform itemParent, Renderer itemUI,
+            ItemSlotType itemSlotType, ItemData itemData, PlayerEquipment equipment)
         {
             ItemBase newItem;
             newItem = Instantiate(itemData.ItemPrefab, itemParent);
@@ -354,6 +362,8 @@ namespace KoiAI.Item
                 newItem.gameObject.SetActive(false);
             }
             newItem.SetItemData(itemData);
+            if (equipment && newItem is WeaponBase weapon)
+                weapon.BindInventoryEquipment(equipment);
             newItem.Init(itemOwner, itemUI, itemSlotType);
             return newItem;
         }
