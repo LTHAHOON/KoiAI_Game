@@ -1,0 +1,220 @@
+using System;
+using Cysharp.Threading.Tasks;
+using DG.Tweening;
+using KoiAI.AI;
+using KoiAI.Input;
+using KoiAI.Interact;
+using KoiAI.Player;
+using KoiAI.Quest;
+using KoiAI.UI;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Events;
+using UnityEngine.Playables;
+
+namespace KoiAI.Core
+{
+    public sealed class FinalBossEncounter : MonoBehaviour
+    {
+        [SerializeField] private CharacterSwitchController _characters;
+        [SerializeField] private RoiRescueInteractable _rescue;
+        [SerializeField] private GameOverWindow _gameOver;
+        [SerializeField] private FinalBossCombat _boss;
+        [SerializeField] private Transform _bossSpawn;
+        [SerializeField] private Transform _partySpawn;
+        [SerializeField] private PlayableDirector _intro;
+        [SerializeField] private Camera _introCamera;
+        [SerializeField] private Transform[] _exitPanels;
+        [SerializeField] private Vector3[] _exitOpenOffsets;
+        [SerializeField, Min(0.01f)] private float _exitOpenDuration = 1.6f;
+        [SerializeField] private NavMeshObstacle _exitNavBlocker;
+        [SerializeField] private UnityEvent _completed;
+
+        private Action _restoreItems;
+        private Sequence _exitTween;
+        private Vector3 _introStartEye;
+        private Vector3 _introStartFocus;
+        private Vector3 _introEndEye;
+        private Vector3 _introEndFocus;
+        private bool _exitOpened;
+        private bool _started;
+        private bool _finished;
+        private bool _introPlaying;
+        private bool _retryQueued;
+
+        public event Action BossDefeated;
+        public event Action<Health.Health> BossHealthShown;
+        public Health.Health BossHealth => _started && !_finished && !_introPlaying ? _boss.Health : null;
+
+        private void Start()
+        {
+            _gameOver.SetCustomDeathHandler(TryRetry);
+            _boss.Health.OnDeath += OnBossDeath;
+            _intro.stopped += OnIntroStopped;
+            _introCamera.enabled = false;
+        }
+
+        private void OnDestroy()
+        {
+            _exitTween?.Kill();
+            if (_gameOver)
+                _gameOver.ClearCustomDeathHandler(TryRetry);
+            if (_boss && _boss.Health)
+                _boss.Health.OnDeath -= OnBossDeath;
+            if (_intro)
+                _intro.stopped -= OnIntroStopped;
+            if (_started && _characters)
+                _characters.EndBossItemTracking();
+            InputService.ReleaseInputLock(this);
+        }
+
+        public void TryOpenExit(Transform player)
+        {
+            if (_exitOpened || _exitTween != null || !CanOpenPassage(player))
+                return;
+
+            _exitTween = OpenPassage(_exitPanels, _exitOpenOffsets, _exitNavBlocker, gameObject)
+                .OnComplete(() => _exitOpened = true)
+                .OnKill(() => _exitTween = null);
+        }
+
+        internal bool CanOpenPassage(Transform player) =>
+            _rescue.IsRescued && _characters.IsRoiAvailable &&
+            _characters.IsLivingPlayerInControl(player) && !GameOverWindow.IsGameOverFlowActive;
+
+        internal Sequence OpenPassage(Transform[] panels, Vector3[] offsets,
+            NavMeshObstacle blocker, GameObject owner)
+        {
+            Sequence opening = DOTween.Sequence().SetLink(owner);
+            for (int i = 0; i < panels.Length; i++)
+            {
+                Transform panel = panels[i];
+                opening.Join(panel.DOLocalMove(panel.localPosition + offsets[i], _exitOpenDuration)
+                    .SetEase(Ease.InOutSine));
+            }
+
+            // The closed panels still block physics. Release navigation after they clear the passage.
+            opening.AppendCallback(() =>
+            {
+                if (blocker)
+                    blocker.enabled = false;
+            });
+            return opening;
+        }
+
+        public void TryStart(Transform player)
+        {
+            if (!_exitOpened || _started || !_characters.IsLivingPlayerInControl(player) ||
+                GameOverWindow.IsGameOverFlowActive)
+                return;
+
+            _started = true;
+            _restoreItems = _characters.CaptureBossItems();
+            BeginIntro(false);
+        }
+
+        private bool TryRetry()
+        {
+            if (!_started || _finished || !_characters.IsAllPlayersDead)
+                return false;
+            if (_retryQueued)
+                return true;
+
+            _retryQueued = true;
+            InputService.AcquireInputLock(this, InputLockMode.DisableAll);
+            if (_introPlaying)
+            {
+                _introPlaying = false;
+                _introCamera.enabled = false;
+                _intro.Stop();
+            }
+            _boss.StopFight();
+            BossHealthShown?.Invoke(null);
+            RetryNextFrame().Forget();
+            return true;
+        }
+
+        private async UniTask RetryNextFrame()
+        {
+            if (await UniTask.NextFrame(destroyCancellationToken).SuppressCancellationThrow())
+                return;
+            _retryQueued = false;
+            _restoreItems();
+            BeginIntro(true);
+        }
+
+        private void BeginIntro(bool retry)
+        {
+            _introPlaying = true;
+            InputService.AcquireInputLock(this, InputLockMode.DisableAll);
+            _characters.StopControlForGameOver();
+            if (retry)
+                _characters.ResetBossParty(_partySpawn, true);
+            _boss.ResetFight(_bossSpawn);
+            QuestSystem.Instance?.ShowStageGuidance("최종 보스를 처치하십시오");
+
+            Transform player = _characters.CurrentPlayerTransform;
+            Vector3 travel = Vector3.ProjectOnPlane(_bossSpawn.position - player.position, Vector3.up).normalized;
+            Bounds silhouette = player.GetComponent<CapsuleCollider>().bounds;
+            float cameraDistance = Mathf.Max(7f, silhouette.size.y * 1.1f);
+            _introStartEye = new Vector3(player.position.x, silhouette.max.y + 2f, player.position.z)
+                - travel * cameraDistance;
+            _introStartFocus = silhouette.center + travel * 2f;
+            _introEndEye = _bossSpawn.position - travel * 8f + Vector3.up * 3.3f;
+            _introEndFocus = _bossSpawn.position + Vector3.up * 2.4f;
+            FrameIntro(0f);
+            _introCamera.enabled = true;
+            _intro.time = 0;
+            _intro.Play();
+        }
+
+        private void LateUpdate()
+        {
+            if (_introPlaying)
+                FrameIntro((float)(_intro.time / _intro.duration));
+        }
+
+        private void FrameIntro(float progress)
+        {
+            float move = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.89f, progress));
+            Vector3 eye = Vector3.Lerp(_introStartEye, _introEndEye, move);
+            Quaternion opening = Quaternion.LookRotation(_introStartFocus - _introStartEye);
+            Quaternion reveal = Quaternion.LookRotation(_introEndFocus - eye);
+            float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.10f, 0.42f, progress));
+            _introCamera.transform.SetPositionAndRotation(eye, Quaternion.Slerp(opening, reveal, turn));
+        }
+
+        private void OnIntroStopped(PlayableDirector director)
+        {
+            if (!_introPlaying)
+                return;
+            _introPlaying = false;
+            _introCamera.enabled = false;
+            if (_characters.IsAllPlayersDead || GameOverWindow.IsGameOverFlowActive)
+            {
+                InputService.ReleaseInputLock(this);
+                return;
+            }
+
+            _characters.RestoreControlAfterGameOver();
+            _characters.FrameBossFight(_bossSpawn);
+            InputService.ReleaseInputLock(this);
+            InputService.SetEnableActionMap(InputActionMapContext.Player);
+            _boss.StartFight(_characters);
+            BossHealthShown?.Invoke(_boss.Health);
+        }
+
+        private UniTask OnBossDeath(EntityIdentity instigator)
+        {
+            _finished = true;
+            _boss.EndFight();
+            _characters.EndBossItemTracking();
+            _restoreItems = null;
+            QuestSystem.Instance?.ShowStageGuidance("최종 보스 처치 완료");
+            BossHealthShown?.Invoke(null);
+            BossDefeated?.Invoke();
+            _completed?.Invoke();
+            return UniTask.CompletedTask;
+        }
+    }
+}

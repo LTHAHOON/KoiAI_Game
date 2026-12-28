@@ -10,7 +10,6 @@ namespace KoiAI.Item
     public class CannonItem : WeaponBase
     {
         private CannonController _cannonControl;
-        private PlayerEquipment _equipmentFeature;
         private PlayerRotation _rotationFeature;
         private CannonData _cannonData;
         private Vector2 _aim;
@@ -94,10 +93,6 @@ namespace KoiAI.Item
                 _cannonControl = GetComponent<CannonController>();
             }
             _cannonData = _cannonControl.CannonData;
-            if (!_equipmentFeature && ItemOwner)
-            {
-                _equipmentFeature = (PlayerEquipment)ItemOwner.GetPlayerFeatureWithProperty(PlayerFeature.PlayerFeatureProperty.Equipment);
-            }
             _cannonControl.OnReloadStateChanged -= OnReloadAmmoChanged;
             _cannonControl.OnReloadStateChanged += OnReloadAmmoChanged;
             if (curSlotType == ItemSlotType.Equipped)
@@ -118,7 +113,7 @@ namespace KoiAI.Item
                 _cannonControl.UpdateOwnerIdentity(this);
             }
             _rotationFeature = ItemOwner ? ItemOwner.GetComponent<PlayerRotation>() : null;
-            if (IsEquipped && ItemOwner)
+            if (isActiveAndEnabled && IsEquipped && ItemOwner)
             {
                 ItemOwner.RegisterWeaponController(_cannonControl);
                 ConnectPlayerIA();

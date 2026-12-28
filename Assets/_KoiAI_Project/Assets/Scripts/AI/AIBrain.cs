@@ -47,8 +47,6 @@ namespace KoiAI.AI
         private bool _isCompanion;
         [SerializeField]
         private Transform _followTarget;
-        [SerializeField, Min(1f)]
-        private float _followTeleportDistance = 25f;
         [SerializeField]
         private AIStatData _companionStatDataOverride;
 
@@ -1024,7 +1022,7 @@ namespace KoiAI.AI
 
         public bool IsCompanion => _isCompanion;
         public Transform FollowTarget => _followTarget;
-        public float FollowTeleportDistance => _followTeleportDistance;
+        internal AIStateProfile StateProfile => _aiBrainData.AIStateProfile;
         public bool IsDead => _health && _health.IsDead;
         public AITargetContext TargetContext => _targetContext;
         public AIStateType CurrentAIState => _aiStateController?.CurrentState ?? AIStateType.None;

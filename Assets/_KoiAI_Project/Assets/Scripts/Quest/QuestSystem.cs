@@ -202,10 +202,14 @@ namespace KoiAI.Quest
                 {
                     _questView.ClearView(questData);
                 }
+                if (questData.QuestIndex is 0 or 1)
+                    ShowStageGuidance("계단을 이용해 다음 스테이지로 이동하십시오");
                 QuestEvents.OnQuestCleared?.Invoke(questData);
                 QuestEvents.OnStageCleared?.Invoke(questData.QuestIndex);
             }
         }
+
+        public void ShowStageGuidance(string objective) => _questView?.ShowStageGuidance(objective);
 
         public bool IsQuestCleared(long questID) => _clearedQuestIDs.Contains(questID);
 
@@ -233,6 +237,8 @@ namespace KoiAI.Quest
                 QuestEvents.OnQuestCleared?.Invoke(mappedQuestData);
             }
 
+            if (stageIndex is 0 or 1)
+                ShowStageGuidance("계단을 이용해 다음 스테이지로 이동하십시오");
             QuestEvents.OnStageCleared?.Invoke(stageIndex);
         }
 

@@ -26,6 +26,20 @@ namespace KoiAI.Health
 
         //체력에 영향을 주는 상대 데이터
         private EntityIdentity _lastInstigator;
+        private IDisposable _delayedChange;
+
+        public void RestoreFullHealth()
+        {
+            _delayedChange?.Dispose();
+            _delayedChange = null;
+            _isDelayChanging = false;
+            bool wasDead = _isDead;
+            _isDead = false;
+            _lastInstigator = null;
+            _currentHealth.Value = MaxHealth;
+            if (wasDead && _hasHealthBar)
+                HealthBarManager.Instance.CreateOrGetHealthBar(this);
+        }
 
         private void Awake()
         {
@@ -92,12 +106,14 @@ namespace KoiAI.Health
                 return;
             }
             _isDelayChanging = true;
-            Observable.Timer(TimeSpan.FromSeconds(delayTime))
+            _delayedChange = Observable.Timer(TimeSpan.FromSeconds(delayTime))
                 .Subscribe(_ =>
                 {
+                    _delayedChange = null;
                     _isDelayChanging = false;
                     ChangeHealth(amount, instigator);
-                }).AddTo(this);
+                });
+            _delayedChange.AddTo(this);
         }
 
 

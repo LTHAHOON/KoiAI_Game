@@ -5,26 +5,47 @@ using UnityEngine;
 
 namespace KoiAI.Pool
 {
-    public interface IPool { }
+    public interface IPool
+    {
+        bool DestroyOwnedInstances();
+    }
     public class Pool<T> : IPool where T : Object
     {
         private readonly Stack<T> _poolStacks;
+        private readonly GameObject _ownedRoot;
         private Transform _poolStorage;
         private int _initPoolSize;
         private int _maxPoolSize;
         private T _prefabObj;
-        public Pool(T prefabObj, int initPoolSize, int maxPoolSize, PoolName poolName) 
+        public Pool(T prefabObj, int initPoolSize, int maxPoolSize, PoolName poolName, bool ownsInstances = false)
         {
             _poolStorage = PoolStorage.GetStorage(poolName);
             if(_poolStorage == null)
             {
                 _poolStorage = default;
             }
+            if (ownsInstances)
+            {
+                _ownedRoot = new GameObject($"{prefabObj.name} Pool");
+                _ownedRoot.transform.SetParent(_poolStorage, false);
+                _poolStorage = _ownedRoot.transform;
+            }
             _initPoolSize = initPoolSize;
             _maxPoolSize = maxPoolSize;
             _poolStacks = new Stack<T>(_initPoolSize);
             _prefabObj = prefabObj;
             Init(prefabObj);
+        }
+
+        public bool DestroyOwnedInstances()
+        {
+            if (!_ownedRoot)
+                return false;
+
+            _ownedRoot.SetActive(false);
+            Object.Destroy(_ownedRoot);
+            _poolStacks.Clear();
+            return true;
         }
 
         public void Init(T prefabObj)

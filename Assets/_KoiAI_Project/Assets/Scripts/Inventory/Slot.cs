@@ -112,7 +112,7 @@ namespace KoiAI.Item
             SetItemInSlotActive(_isSelected);
         }
     
-        private void SetItemInSlotActive(bool active)
+        internal void SetItemInSlotActive(bool active)
         {
             if (_item)
             {

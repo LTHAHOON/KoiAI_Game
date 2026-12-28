@@ -190,6 +190,28 @@ namespace KoiAI.AI
                             _extensionData.SurroundPosContext.SurroundRadius;
             }
 
+            if (Brain.IsCompanion && Brain.FollowTarget)
+            {
+                Vector3 leaderPosition = Brain.OriginPosition;
+                AIStateProfile profile = Brain.StateProfile;
+                Vector3 offset = targetPos - leaderPosition;
+                offset.y = 0f;
+                // Leave room inside the follow threshold for steering and braking.
+                Vector3 combatPosition = leaderPosition +
+                    Vector3.ClampMagnitude(offset, profile.ReturnArrivalDistance);
+                combatPosition.y = targetPos.y;
+
+                if (!Brain.AgentController.IsPathWithinHorizontalRadius(
+                        combatPosition, leaderPosition, profile.ReturnStartDistance))
+                {
+                    Brain.AgentController.StopMovement_Force();
+                    SetMovementAnimation(Vector3.zero, 0f);
+                    return;
+                }
+
+                targetPos = combatPosition;
+            }
+
             Brain.AgentController.MoveToDest(targetPos, maxMoveSpeed);
 
             SetMovementAnimation(Brain.AgentController.CurrentMoveVelocity, maxMoveSpeed);

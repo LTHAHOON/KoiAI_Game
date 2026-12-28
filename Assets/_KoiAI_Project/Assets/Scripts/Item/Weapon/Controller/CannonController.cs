@@ -82,7 +82,7 @@ namespace KoiAI.Item
             CannonBallData cannonBallData = _cannonData.CannonBallData;
             ulong id =  gameObject.GetEntityULongID();
             CannonBallItem projectilePrefab = (CannonBallItem)cannonBallData.ItemPrefab;
-            PoolManager.Instance.AddPool<CannonBallItem>(id, projectilePrefab, cannonBallData.CannonBallPoolSize, PoolName.Projectile);
+            PoolManager.Instance.AddPool<CannonBallItem>(id, projectilePrefab, cannonBallData.CannonBallPoolSize, PoolName.Projectile, ownsInstances: true);
             PoolManager.Instance.TryGetPool<CannonBallItem>(id, out _pool);
             CannonBallItem[] cannonBalls = _pool.GetAllInstanceArray();
             for (int i = 0; i < cannonBalls.Length; i++)
@@ -293,6 +293,13 @@ namespace KoiAI.Item
             {
                 NotifyReloadStateChanged(false);
             }
+        }
+
+        internal void RestoreBossAmmo(int loaded, int reserve)
+        {
+            CancelReload();
+            _curBallCount = _curBallLoadCount = loaded;
+            _remainingBallCount = _remainingBallLoadCount = reserve;
         }
 
         private void OnDisable()

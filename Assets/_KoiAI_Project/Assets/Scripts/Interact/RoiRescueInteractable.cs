@@ -143,6 +143,7 @@ namespace KoiAI.Interact
             if (clearedQuest.QuestID == _rescueKillQuest.QuestID)
             {
                 _isKillQuestCleared = true;
+                QuestSystem.Instance?.ShowStageGuidance("Roi를 구출하십시오");
                 if (_lastPromptInteractor != null)
                 {
                     _lastPromptInteractor.RefreshCurrentPrompt();
@@ -268,6 +269,7 @@ namespace KoiAI.Interact
                 _roiNavAgent.enabled = true;
                 if (navController != null)
                 {
+                    navController.SetCompanionPhysics(true);
                     navController.EnsureOnNavMesh();
                 }
             }
@@ -289,6 +291,7 @@ namespace KoiAI.Interact
                 }
             }
 
+            QuestSystem.Instance?.ShowStageGuidance("문을 통해 탈출하십시오");
             OnRoiRescued?.Invoke();
             _onRoiRescued?.Invoke();
         }

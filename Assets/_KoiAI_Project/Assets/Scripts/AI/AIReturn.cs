@@ -46,30 +46,6 @@ namespace KoiAI.AI
 
         public override void UpdateFeature()
         {
-            if (Brain.IsCompanion && Brain.FollowTarget)
-            {
-                float sqrDist = (Brain.transform.position - Brain.FollowTarget.position).sqrMagnitude;
-                float teleportDist = Brain.FollowTeleportDistance;
-                if (sqrDist > teleportDist * teleportDist &&
-                    Brain.TryGetComponent(out UnityEngine.AI.NavMeshAgent agent) &&
-                    agent.isActiveAndEnabled &&
-                    agent.isOnNavMesh)
-                {
-                    UnityEngine.AI.NavMeshQueryFilter filter = new()
-                    {
-                        agentTypeID = agent.agentTypeID,
-                        areaMask = UnityEngine.AI.NavMesh.AllAreas
-                    };
-                    if (UnityEngine.AI.NavMesh.SamplePosition(Brain.FollowTarget.position, out UnityEngine.AI.NavMeshHit hit, 5f, filter))
-                    {
-                        Vector3 warpPosition = hit.position;
-                        warpPosition.y += agent.baseOffset;
-                        agent.Warp(warpPosition);
-                        return;
-                    }
-                }
-            }
-
             float maxMoveSpeed = _valueData.MoveSpeed + _extensionData.MoveSpeedMod;
             if (Brain.IsCompanion)
             {

@@ -4,7 +4,9 @@ using UnityEngine;
 namespace KoiAI.Item
 {
     using KoiAI.Core;
+    using KoiAI.Pool;
     using KoiAI.Skin;
+    using KoiAI.Utilities;
 
     public abstract class WeaponControllerBase : MonoBehaviour
     {
@@ -21,6 +23,14 @@ namespace KoiAI.Item
 
         public event Action<bool> OnReloadStateChanged;
         public event Action<bool> AimStateChanged;
+
+        protected virtual void OnDestroy() => ReleaseProjectilePool();
+
+        internal void ReleaseProjectilePool()
+        {
+            if (PoolManager.Instance)
+                PoolManager.Instance.RemoveOwnedPool(gameObject.GetEntityULongID());
+        }
 
         protected void NotifyAimStateChanged(bool isAiming)
         {

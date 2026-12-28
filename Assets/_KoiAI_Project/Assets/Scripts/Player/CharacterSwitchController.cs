@@ -179,6 +179,39 @@ namespace KoiAI.Player
                 }
             }
 
+            public readonly Action CaptureBossItems() => _playerEquipment.CaptureBossItems();
+            public readonly void EndBossItemTracking() => _playerEquipment.EndBossItemTracking();
+
+            public readonly int LayerBit => _collider ? 1 << _collider.gameObject.layer : 0;
+
+            public readonly void ResetForBoss(Transform spawn, Vector3 offset, bool retry)
+            {
+                if (retry)
+                {
+                    _health.RestoreFullHealth();
+                    if (_collider)
+                        _collider.enabled = true;
+                }
+
+                Vector3 position = spawn.TransformPoint(offset);
+                if (_collider is CapsuleCollider capsule)
+                {
+                    float bottom = capsule.height * 0.5f - capsule.center.y;
+                    position.y += bottom * Mathf.Abs(capsule.transform.lossyScale.y);
+                }
+                _root.transform.SetPositionAndRotation(position, spawn.rotation);
+                if (_rigidbody)
+                {
+                    _rigidbody.position = position;
+                    _rigidbody.rotation = spawn.rotation;
+                }
+                if (retry && _animator && HasBoolParameter(_animator, IsDeadHash))
+                {
+                    _animator.updateMode = AnimatorUpdateMode.Normal;
+                    _animator.SetBool(IsDeadHash, false);
+                }
+            }
+
             private static bool HasBoolParameter(Animator animator, int parameterHash)
             {
                 if (!animator || !animator.runtimeAnimatorController)
@@ -333,6 +366,7 @@ namespace KoiAI.Player
 
                     if (_navigationController)
                     {
+                        _navigationController.SetCompanionPhysics(true);
                         _navigationController.EnsureOnNavMesh();
                         _navigationController.enabled = true;
                     }
@@ -364,6 +398,7 @@ namespace KoiAI.Player
                 if (_navigationController)
                 {
                     _navigationController.StopMovement_Force();
+                    _navigationController.SetCompanionPhysics(false);
                     _navigationController.enabled = false;
                 }
 
@@ -371,6 +406,7 @@ namespace KoiAI.Player
                 {
                     _navMeshAgent.enabled = false;
                 }
+
             }
 
             private readonly void SetPlayerFeatureEnabled(bool isEnabled)
@@ -450,7 +486,74 @@ namespace KoiAI.Player
         public event Action<Transform> OnCharacterSwitched;
         public event Action OnAllPlayersDead;
         public bool IsAllPlayersDead => _hasNotifiedAllDead;
+        internal bool IsRoiAvailable => _isRoiAvailable;
         public Transform CurrentPlayerTransform => _isControllingRoi ? _roi.Transform : _koi.Transform;
+        private bool _bossCheckpointControlsRoi;
+
+        internal bool IsLivingPlayerInControl(Transform player)
+        {
+            SwitchableCharacterRefs active = _isControllingRoi ? _roi : _koi;
+            return !_isGameOverControlStopped && player && active.Transform == player &&
+                !active.IsDead && active.IsPlayerControlEnabled;
+        }
+
+        internal int BossTargetLayers => _koi.LayerBit | _roi.LayerBit;
+
+        internal bool TryGetBossTarget(Health.Health health, out bool isRoi)
+        {
+            isRoi = _isRoiAvailable && health == _roi.Health;
+            return isRoi || health == _koi.Health;
+        }
+
+        internal Action CaptureBossItems()
+        {
+            _bossCheckpointControlsRoi = _isControllingRoi;
+            return _koi.CaptureBossItems();
+        }
+
+        internal void EndBossItemTracking() => _koi.EndBossItemTracking();
+
+        internal void ResetBossParty(Transform spawn, bool retry)
+        {
+            if (!retry)
+            {
+                bool placeRoiFirst = _isControllingRoi ? !_roi.IsDead : _koi.IsDead;
+                if (!_koi.IsDead)
+                    _koi.ResetForBoss(spawn, placeRoiFirst ? Vector3.right * 1.5f : Vector3.zero, false);
+                if (!_roi.IsDead)
+                    _roi.ResetForBoss(spawn, placeRoiFirst ? Vector3.zero : Vector3.right * 1.5f, false);
+                return;
+            }
+
+            _hasNotifiedAllDead = false;
+            _isControllingRoi = _bossCheckpointControlsRoi;
+            _koi.ResetForBoss(spawn, _isControllingRoi ? Vector3.right * 1.5f : Vector3.zero, retry);
+            _roi.ResetForBoss(spawn, _isControllingRoi ? Vector3.zero : Vector3.right * 1.5f, retry);
+            _savedKoiPlayerControl = !_isControllingRoi;
+            _savedRoiPlayerControl = _isControllingRoi;
+            _savedKoiAIControl = _isControllingRoi;
+            _savedRoiAIControl = !_isControllingRoi;
+            _savedKoiPendingCompanion = _savedRoiPendingCompanion = false;
+            _koi.SetAudioListenerEnabled(!_isControllingRoi);
+            _roi.SetAudioListenerEnabled(_isControllingRoi);
+            SwitchableCharacterRefs active = _isControllingRoi ? _roi : _koi;
+            _koi.SetActiveCharacter(active.PlayerController);
+            UpdateCameraTargets(active);
+            OnCharacterSwitched?.Invoke(active.Transform);
+        }
+
+        internal void FrameBossFight(Transform boss)
+        {
+            if (!_gameplayCamera)
+                return;
+
+            Transform player = CurrentPlayerTransform;
+            Vector3 forward = Vector3.ProjectOnPlane(boss.position - player.position, Vector3.up).normalized;
+            if (forward.sqrMagnitude < 0.01f)
+                forward = player.forward;
+            Vector3 eye = player.position - forward * 7f + Vector3.up * 3.3f;
+            _gameplayCamera.ForceCameraPosition(eye, Quaternion.LookRotation(player.position - eye));
+        }
 
         private void Awake()
         {
@@ -816,7 +919,8 @@ namespace KoiAI.Player
 
         public bool TrySwitchCharacter()
         {
-            if (_hasNotifiedAllDead || !_isRoiAvailable || KoiAI.UI.GameOverWindow.IsGameOverFlowActive)
+            if (_hasNotifiedAllDead || _isGameOverControlStopped || !_isRoiAvailable ||
+                KoiAI.UI.GameOverWindow.IsGameOverFlowActive)
             {
                 return false;
             }
@@ -831,9 +935,6 @@ namespace KoiAI.Player
                 return false;
             }
 
-            if (!_koi.RegisterCompanionWeapon(_roi.PlayerController, null, _roi.AIWeaponAttachPoint))
-                return false;
-
             bool nextIsRoi = !_isControllingRoi;
             SwitchableCharacterRefs nextPlayer = nextIsRoi ? _roi : _koi;
             SwitchableCharacterRefs nextCompanion = nextIsRoi ? _koi : _roi;
@@ -842,6 +943,9 @@ namespace KoiAI.Player
             {
                 return false;
             }
+
+            if (!_koi.RegisterCompanionWeapon(_roi.PlayerController, null, _roi.AIWeaponAttachPoint))
+                return false;
 
             if (_pendingCompanionActivation != null)
             {
