@@ -49,6 +49,7 @@ namespace KoiAI.Core
 
         private CancellationTokenSource _sequenceCancellation;
         private readonly List<GameObject> _hiddenObjects = new();
+        private bool _abortedByGameOver;
 
         internal static bool IsGameplayInteractionSuppressed => _interactionSuppressionOwner != null;
         public bool IsPlaying => _sequenceCancellation != null && !_sequenceCancellation.IsCancellationRequested;
@@ -74,12 +75,13 @@ namespace KoiAI.Core
                 return false;
             }
 
-            GameOverWindow.RecheckAllPlayersDead(gameObject.scene);
-            if (GameOverWindow.IsGameOverFlowActive)
+            if (GameOverWindow.RecheckAllPlayersDead(gameObject.scene) ||
+                GameOverWindow.IsGameOverFlowActive)
             {
                 return false;
             }
 
+            _abortedByGameOver = false;
             _sequenceCancellation = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
             RunAsync(_sequenceCancellation.Token).Forget();
             return true;
@@ -92,6 +94,7 @@ namespace KoiAI.Core
                 return;
             }
 
+            _abortedByGameOver = true;
             StopPresentation();
             _sequenceCancellation.Cancel();
         }
@@ -187,11 +190,13 @@ namespace KoiAI.Core
             }
             finally
             {
+                bool shouldNotifyAbort = presentationAborted || _abortedByGameOver;
+                _abortedByGameOver = false;
                 ReleaseInteractionSuppression();
                 _sequenceCancellation.Dispose();
                 _sequenceCancellation = null;
 
-                if (presentationAborted)
+                if (shouldNotifyAbort)
                 {
                     PresentationAborted?.Invoke();
                 }
@@ -316,7 +321,10 @@ namespace KoiAI.Core
             {
                 if (TryPrepareLobbyTransition())
                 {
-                    GameOverWindow.RecheckAllPlayersDead(gameObject.scene);
+                    if (GameOverWindow.RecheckAllPlayersDead(gameObject.scene))
+                    {
+                        return;
+                    }
                     token.ThrowIfCancellationRequested();
 
                     Time.timeScale = 1f;
@@ -346,7 +354,10 @@ namespace KoiAI.Core
                     LoadingScreenNavigation.Clear();
                     // AsyncSceneChanger owns the load until it commits or rolls back.
                     // On rollback, give any deferred death the scene before retrying.
-                    GameOverWindow.RecheckAllPlayersDead(gameObject.scene);
+                    if (GameOverWindow.RecheckAllPlayersDead(gameObject.scene))
+                    {
+                        return;
+                    }
                     token.ThrowIfCancellationRequested();
                     InputService.AcquireInputLock(this, InputLockMode.DisableAll);
                     Debug.LogError("[EndingSequenceController] 로비 전환에 실패했습니다. 1초 후 다시 시도합니다.", this);
