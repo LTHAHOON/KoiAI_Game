@@ -203,7 +203,14 @@ namespace KoiAI.Core
             _characters.RestoreControlAfterGameOver();
             _characters.FrameBossFight(_bossSpawn);
             InputService.ReleaseInputLock(this);
-            InputService.SetEnableActionMap(InputActionMapContext.Player);
+            if (PopUpManager.CanRestoreGameplayInput &&
+                !EndingSequenceController.IsGameplayInteractionSuppressed &&
+                InputService.CurrentInputLockMode == InputLockMode.None)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                InputService.SetEnableActionMap(InputActionMapContext.Player);
+            }
             _boss.StartFight(_characters);
             BossHealthShown?.Invoke(_boss.Health);
         }
