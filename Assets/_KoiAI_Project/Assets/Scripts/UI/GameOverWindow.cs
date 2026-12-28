@@ -68,6 +68,7 @@ namespace KoiAI.UI
         private bool _needsReopenOnEnable;
         private bool _hasStoppedCharacterControl;
         private Func<bool> _customDeathHandler;
+        private Func<bool> _customRetryHandler;
 
         public static bool IsGameOverFlowActive =>
             _activeInstance != null &&
@@ -192,6 +193,22 @@ namespace KoiAI.UI
             }
         }
 
+        /// <summary>
+        /// 게임오버 팝업에서 '다시 시작'을 선택했을 때 씬 재로드 대신 특수 재시작(예: 최종 보스전 재도전)을 수행하는 훅.
+        /// </summary>
+        public void SetCustomRetryHandler(Func<bool> customRetryHandler)
+        {
+            _customRetryHandler = customRetryHandler;
+        }
+
+        public void ClearCustomRetryHandler(Func<bool> customRetryHandler)
+        {
+            if (_customRetryHandler == customRetryHandler)
+            {
+                _customRetryHandler = null;
+            }
+        }
+
         private void CheckOrInitialize()
         {
             if (_initialized)
@@ -251,11 +268,12 @@ namespace KoiAI.UI
             PopUpManager.Instance?.CloseAllPopUps();
             RegisterCancelHandler();
 
-            if (reason == GameOverReason.AllPlayersDead)
+            if (reason == GameOverReason.AllPlayersDead && _customRetryHandler == null)
             {
                 QuestSystem.Instance?.FailCurrentQuest();
             }
-            else if (_characterSwitchController != null)
+
+            if (_characterSwitchController != null)
             {
                 _characterSwitchController.StopControlForGameOver();
                 _hasStoppedCharacterControl = true;
@@ -351,7 +369,7 @@ namespace KoiAI.UI
             Time.timeScale = 0f;
             Cursor.lockState = CursorLockMode.Confined;
             Cursor.visible = true;
-            InputService.AcquireInputLock(this, InputLockMode.GlobalOnly);
+            InputService.AcquireInputLock(this, InputLockMode.DisableAll);
             RegisterCancelHandler();
 
             SetButtonsInteractable(true);
@@ -461,6 +479,31 @@ namespace KoiAI.UI
             if (_isTransitioningScene || AsyncSceneChanger.IsTransitionInProgress)
             {
                 return;
+            }
+
+            if (_customRetryHandler != null)
+            {
+                UnbindButtons();
+                SetButtonsInteractable(false);
+                ClearCancelHandler();
+                if (PopUpManager.Instance != null)
+                {
+                    PopUpManager.Instance.ChangePopUpState(PopUpState.Close, this);
+                }
+
+                _isGameOverTriggered = false;
+                _isDeathPending = false;
+                _needsReopenOnEnable = false;
+                _hasStoppedCharacterControl = false;
+                Time.timeScale = 1f;
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                InputService.ReleaseInputLock(this);
+
+                if (_customRetryHandler())
+                {
+                    return;
+                }
             }
 
             if (_loadingSceneReference == null || string.IsNullOrEmpty(_loadingSceneReference.ScenePath) ||

@@ -1,6 +1,7 @@
 using Cysharp.Threading.Tasks;
 using System;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace KoiAI.AI
 {
@@ -9,6 +10,7 @@ namespace KoiAI.AI
     using KoiAI.Audio;
     using KoiAI.CustomPhysics;
     using KoiAI.SurroundPos;
+    using KoiAI.Utilities;
 
     [Serializable]
     public class AIMovementExtensionData : AIFeatureExtensionData
@@ -43,7 +45,7 @@ namespace KoiAI.AI
         [SerializeField]
         private CapsuleColliderData _colliderData;
         #endregion
-        
+
         public RigidbodyData RigidData => _rigidData;
         public CapsuleColliderData ColliderData => _colliderData;
         public AudioData StepAuidoData => _stepAuidoData;
@@ -113,6 +115,8 @@ namespace KoiAI.AI
             }
         }
 
+        private ulong? _reservedTargetId;
+
         public override void EnterFeature()
         {
             if (_animParamData && Brain.AIAnimator)
@@ -129,93 +133,167 @@ namespace KoiAI.AI
 
         public override void ExitFeature()
         {
-            SurroundPosManager.Instance.ReleaseSurroundPos(Brain.gameObject, _target);
+            ReleaseSlot();
+            _target = null;
+            if (Brain.CurrentAIState == AIStateType.Return && Brain.IsBossDodgeControllingMovement)
+                return;
+
             Brain.AgentController.StopMovement_Force();
             if (_animParamData && Brain.AIAnimator)
             {
                 _animParamData.StopMovementParametersAsync(Brain.AIAnimator, Brain.BeginMovementAnimationStop())
                     .SuppressCancellationThrow().Forget();
             }
-
-            _target = null;
         }
 
         public override void UpdateFeature()
         {
-            if (!Brain.TargetContext.HasTarget || !Brain.TargetContext.Target)
-            {
-                Brain.AgentController.StopMovement_Force();
-                SetMovementAnimation(Vector3.zero, 0f);
-                return;
-            }
-
-            GameObject currentTarget = Brain.TargetContext.Target.gameObject;
+            GameObject currentTarget = Brain.TargetContext.Target ? Brain.TargetContext.Target.gameObject : null;
             if (_target != currentTarget)
             {
-                if (_target)
-                {
-                    SurroundPosManager.Instance?.ReleaseSurroundPos(Brain.gameObject, _target);
-                }
+                ReleaseSlot();
                 _target = currentTarget;
             }
 
-            float stopDistance = _valueData.SizeForMoveStop + _extensionData.SizeForMoveStopMod;
-            float maxMoveSpeed =
-                (_valueData.MoveSpeed + _extensionData.MoveSpeedMod) *
+            float maxMoveSpeed = (_valueData.MoveSpeed + _extensionData.MoveSpeedMod) *
                 _extensionData.ChaseSpeedMultiplier;
-            Vector3 targetPos;
-            if (SurroundPosManager.Instance &&
-                SurroundPosManager.Instance.TryGetSurroundPos(
-                    _extensionData.SurroundPosContext,
-                    Brain.gameObject,
-                    _target,
-                    out SurroundPosSlot surroundPosSlot))
+            if (Brain.IsCompanionDefending)
             {
-                Vector3 moveDir = (surroundPosSlot.Position - _target.transform.position).normalized;
-                //약간의 랜덤 위치 분포
-                targetPos = surroundPosSlot.Position +
-                            moveDir * stopDistance * _ratioStopDistance;
+                SetMovementAnimation(Brain.AgentController.CurrentMoveVelocity, maxMoveSpeed);
+                return;
+            }
+
+            if (!_target)
+            {
+                Brain.AgentController.StopMovement_Force();
+            }
+            else if (Brain.IsCompanion && Brain.FollowTarget)
+            {
+                if (TryFindCompanionAttackGoal(_target, out Vector3 goal, out NavMeshPath path, reserve: true))
+                {
+                    Brain.AgentController.TrySetCompanionAttackPath(path, goal, maxMoveSpeed);
+                }
+                else
+                {
+                    ReleaseSlot();
+                    Brain.AgentController.StopMovement_Force();
+                }
             }
             else
             {
-                Vector3 targetToBrain = Brain.transform.position - _target.transform.position;
-                targetToBrain.y = 0f;
-                if (targetToBrain.sqrMagnitude <= 0.0001f)
-                {
-                    targetToBrain = -Brain.transform.forward;
-                }
-
-                targetPos = _target.transform.position +
-                            targetToBrain.normalized *
-                            _extensionData.SurroundPosContext.SurroundRadius;
+                Brain.AgentController.MoveToDest(GetApproachPosition(_target, reserve: true), maxMoveSpeed);
             }
-
-            if (Brain.IsCompanion && Brain.FollowTarget)
-            {
-                Vector3 leaderPosition = Brain.OriginPosition;
-                AIStateProfile profile = Brain.StateProfile;
-                Vector3 offset = targetPos - leaderPosition;
-                offset.y = 0f;
-                // Leave room inside the follow threshold for steering and braking.
-                Vector3 combatPosition = leaderPosition +
-                    Vector3.ClampMagnitude(offset, profile.ReturnArrivalDistance);
-                combatPosition.y = targetPos.y;
-
-                if (!Brain.AgentController.IsPathWithinHorizontalRadius(
-                        combatPosition, leaderPosition, profile.ReturnStartDistance))
-                {
-                    Brain.AgentController.StopMovement_Force();
-                    SetMovementAnimation(Vector3.zero, 0f);
-                    return;
-                }
-
-                targetPos = combatPosition;
-            }
-
-            Brain.AgentController.MoveToDest(targetPos, maxMoveSpeed);
 
             SetMovementAnimation(Brain.AgentController.CurrentMoveVelocity, maxMoveSpeed);
+        }
 
+        internal bool TryGetCompanionAttackPosition(GameObject target, out Vector3 goal)
+        {
+            return TryFindCompanionAttackGoal(target, out goal, out _, reserve: false);
+        }
+
+        private bool TryFindCompanionAttackGoal(GameObject target, out Vector3 goal, out NavMeshPath path,
+            bool reserve)
+        {
+            goal = default;
+            path = null;
+            AIAttack attack = Brain.GetCompanionAttackFeature();
+            if (!target || !Brain.FollowTarget || !Brain.AgentController || attack == null ||
+                !attack.TryGetCompanionAttackRadius(out float radius, out bool ranged) ||
+                !Brain.AgentController.TrySamplePosition(Brain.transform.position, 3f, out Vector3 floor))
+                return false;
+
+            // The rigidbody's standing height can differ from the baked NavMesh.
+            Vector3 heightOffset = Vector3.up * (Brain.transform.position.y - floor.y);
+            Transform targetTransform = target.transform;
+            Vector3 targetPosition = targetTransform.position;
+            Vector3 center = new(targetPosition.x, floor.y, targetPosition.z);
+            Vector3 outward = Vector3.ProjectOnPlane(floor - center, Vector3.up);
+            float distance = outward.magnitude;
+            Vector3 heading = distance > 0.001f ? outward / distance : -Brain.transform.forward;
+
+            // Holding a clear firing lane avoids movement between shots. At melee range,
+            // keep closing until the sword is at its preferred distance.
+            float minimumStandoff = radius * 0.65f;
+            bool canAttackHere = attack.CanEngageFromHere(targetTransform);
+            if (canAttackHere && (ranged ? distance >= minimumStandoff : distance <= radius))
+            {
+                goal = floor;
+                return !reserve;
+            }
+
+            bool TryAttackGoal(Vector3 desired, float minimumDistance, out Vector3 point,
+                out NavMeshPath candidatePath)
+            {
+                candidatePath = null;
+                return Brain.AgentController.TrySamplePosition(desired, 2f, out point) &&
+                    Vector3.ProjectOnPlane(point - center, Vector3.up).sqrMagnitude >=
+                        minimumDistance * minimumDistance &&
+                    Brain.IsCompanionAttackDestinationSafe(point - floor) &&
+                    attack.CanEngageFromPosition(targetTransform, point + heightOffset) &&
+                    Brain.AgentController.TryGetNavMeshPath(out candidatePath, point);
+            }
+
+            bool TryAttackRing(float searchRadius, float minimumDistance, out Vector3 point,
+                out NavMeshPath candidatePath)
+            {
+                // Try the near side first, then alternate shoulders up to the far side.
+                for (int angle = 0; angle < 8; angle++)
+                {
+                    int signedStep = (angle + 1) / 2 * (angle % 2 == 0 ? -1 : 1);
+                    Vector3 offset = Quaternion.AngleAxis(signedStep * 45f, Vector3.up) * heading * searchRadius;
+                    if (TryAttackGoal(center + offset, minimumDistance, out point, out candidatePath))
+                        return true;
+                }
+
+                point = default;
+                candidatePath = null;
+                return false;
+            }
+
+            float innerRadius = ranged ? minimumStandoff : radius * 0.5f;
+            if (TryAttackRing(radius, ranged ? radius * 0.8f : 0f, out goal, out path) ||
+                TryAttackRing(innerRadius, ranged ? innerRadius * 0.8f : 0f, out goal, out path))
+                return true;
+
+            if (canAttackHere)
+            {
+                goal = floor;
+                path = null;
+                return !reserve;
+            }
+
+            if (ranged && TryAttackRing(innerRadius * 0.5f, 0f, out goal, out path))
+                return true;
+
+            return TryAttackGoal(center, 0f, out goal, out path);
+        }
+
+        private Vector3 GetApproachPosition(GameObject target, bool reserve)
+        {
+            Vector3 center = target.transform.position;
+            Vector3 outward = Vector3.ProjectOnPlane(Brain.transform.position - center, Vector3.up);
+            if (outward.sqrMagnitude <= 0.0001f)
+                outward = -Brain.transform.forward;
+
+            if (SurroundPosManager.Instance && SurroundPosManager.Instance.TryGetSurroundPos(
+                _extensionData.SurroundPosContext, Brain.gameObject, target, out SurroundPosSlot slot, reserve))
+            {
+                if (reserve)
+                    _reservedTargetId = target.GetEntityULongID();
+                float stopDistance = _valueData.SizeForMoveStop + _extensionData.SizeForMoveStopMod;
+                return slot.Position + (slot.Position - center).normalized * stopDistance * _ratioStopDistance;
+            }
+
+            return center + outward.normalized * _extensionData.SurroundPosContext.SurroundRadius;
+        }
+
+        internal void ReleaseSlot()
+        {
+            if (_reservedTargetId is not ulong targetId)
+                return;
+            SurroundPosManager.Instance?.ReleaseSurroundPos(Brain.gameObject, targetId);
+            _reservedTargetId = null;
         }
 
         private void SetMovementAnimation(Vector3 velocity, float maxMoveSpeed)

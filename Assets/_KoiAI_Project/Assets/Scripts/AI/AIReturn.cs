@@ -31,10 +31,11 @@ namespace KoiAI.AI
 
         public override void EnterFeature()
         {
-            Brain.AgentController.StopMovement_Force();
-            if (Brain.IsCompanion)
+            if (!Brain.IsBossDodgeControllingMovement)
             {
-                Brain.AgentController.SetAutoBraking(false);
+                Brain.AgentController.StopMovement_Force();
+                if (Brain.IsCompanion)
+                    Brain.AgentController.SetAutoBraking(false);
             }
             if (_animParamData && Brain.AIAnimator)
             {
@@ -52,7 +53,8 @@ namespace KoiAI.AI
                 maxMoveSpeed = Brain.GetCompanionFollowSpeed(maxMoveSpeed);
             }
 
-            Brain.AgentController.MoveToDest(Brain.OriginPosition, maxMoveSpeed, Brain.IsCompanion);
+            if (!Brain.IsCompanionDefending)
+                Brain.AgentController.MoveToDest(Brain.OriginPosition, maxMoveSpeed, Brain.IsCompanion);
 
             Vector3 horizontalVelocity = Brain.AgentController.CurrentMoveVelocity;
             horizontalVelocity.y = 0f;
@@ -62,6 +64,9 @@ namespace KoiAI.AI
         public override void ExitFeature()
         {
             Brain.AgentController.SetAutoBraking(true);
+            if (Brain.CurrentAIState == AIStateType.Chase && Brain.IsBossDodgeControllingMovement)
+                return;
+
             Brain.AgentController.StopMovement_Force();
             if (_animParamData && Brain.AIAnimator)
             {

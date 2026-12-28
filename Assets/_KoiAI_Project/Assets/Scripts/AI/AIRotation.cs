@@ -67,7 +67,7 @@ namespace KoiAI.AI
 
             Observable.EveryUpdate(UnityFrameProvider.Update).Where(_ => _isEntered && Brain.isActiveAndEnabled).Subscribe(_ =>
             {
-                if (ShouldUseNavMeshAgentRotation() || ShouldUseCompanionRigidbodyRotation() ||
+                if (Brain.IsCompanionGuarding || ShouldUseNavMeshAgentRotation() || ShouldUseCompanionRigidbodyRotation() ||
                     (Brain.IsCompanion && !_bHasTarget && !_hasCompanionMoveDirection))
                 {
                     return;
@@ -80,7 +80,7 @@ namespace KoiAI.AI
 
             // Apply after physics so interpolated Rigidbody updates do not overwrite the rotation.
             Observable.EveryUpdate(UnityFrameProvider.PostFixedUpdate)
-                .Where(_ => _isEntered && Brain.isActiveAndEnabled && ShouldUseCompanionRigidbodyRotation() && _hasCompanionMoveDirection)
+                .Where(_ => _isEntered && Brain.isActiveAndEnabled && !Brain.IsCompanionGuarding && ShouldUseCompanionRigidbodyRotation() && _hasCompanionMoveDirection)
                 .Subscribe(_ =>
                 {
                     Rigidbody body = Brain.AgentController.Rigidbody;

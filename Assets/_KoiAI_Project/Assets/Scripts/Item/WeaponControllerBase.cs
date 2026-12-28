@@ -21,6 +21,57 @@ namespace KoiAI.Item
         protected EntityIdentity _ownerIdentity;
         private float _nextAttackTime;
 
+        private static uint _attackSequenceCounter;
+        public static event Action<EntityIdentity, Transform, uint, bool> OnAnyAttackIntent;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticAttackEvents()
+        {
+            _attackSequenceCounter = 0;
+            OnAnyAttackIntent = null;
+        }
+
+        public static uint NextAttackSequence() => ++_attackSequenceCounter;
+
+        protected internal static void NotifyAttackIntent(
+            EntityIdentity instigator,
+            Transform intendedTarget,
+            uint attackSequence,
+            bool clearWhenNull = true)
+        {
+            if (!instigator)
+            {
+                return;
+            }
+
+            OnAnyAttackIntent?.Invoke(instigator, intendedTarget, attackSequence, clearWhenNull);
+        }
+
+        protected internal static Transform ResolveEnemyHealthTransform(Collider col, EntityIdentity instigator)
+        {
+            if (!col || col.CompareTag(GameTags.Player))
+            {
+                return null;
+            }
+
+            if (!col.TryGetComponent(out Health.Health health))
+            {
+                health = col.GetComponentInParent<Health.Health>();
+            }
+
+            if (!health || health.IsDead || health.CompareTag(GameTags.Player))
+            {
+                return null;
+            }
+
+            if (instigator && health.transform.root == instigator.transform.root)
+            {
+                return null;
+            }
+
+            return health.transform;
+        }
+
         public event Action<bool> OnReloadStateChanged;
         public event Action<bool> AimStateChanged;
 
@@ -97,6 +148,26 @@ namespace KoiAI.Item
         public virtual bool ActivateWithDirection(Vector3 direction, float spreadAngle = 0f) => ActivateWithSpread(spreadAngle);
 
         public virtual Vector3 GetShotOriginPosition() => transform.position;
+
+        protected Vector3 GetAttackerOriginPosition()
+        {
+            if (!_ownerIdentity)
+            {
+                _ownerIdentity = GetComponentInParent<EntityIdentity>();
+            }
+
+            if (_ownerIdentity)
+            {
+                Vector3 pos = _ownerIdentity.transform.position;
+                if (_ownerIdentity.TryGetComponent<Collider>(out var col) && col.enabled)
+                {
+                    pos.y = col.bounds.min.y;
+                }
+                return pos;
+            }
+
+            return GetShotOriginPosition();
+        }
 
         protected static Vector3 ApplySpread(Vector3 direction, Vector3 up, float spreadAngle)
         {

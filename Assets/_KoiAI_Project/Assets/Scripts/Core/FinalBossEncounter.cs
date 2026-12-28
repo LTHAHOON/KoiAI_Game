@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using KoiAI.AI;
@@ -41,14 +42,17 @@ namespace KoiAI.Core
         private bool _finished;
         private bool _introPlaying;
         private bool _retryQueued;
+        private CancellationTokenSource _pendingDefeat;
 
         public event Action BossDefeated;
         public event Action<Health.Health> BossHealthShown;
-        public Health.Health BossHealth => _started && !_finished && !_introPlaying ? _boss.Health : null;
+        public Health.Health BossHealth => _started && !_finished && !_introPlaying &&
+            !_retryQueued && !_characters.IsAllPlayersDead && !_boss.Health.IsDead ? _boss.Health : null;
 
         private void Start()
         {
-            _gameOver.SetCustomDeathHandler(TryRetry);
+            if (_characters)
+                _characters.OnAllPlayersDead += OnAllPlayersDeadDuringBoss;
             _boss.Health.OnDeath += OnBossDeath;
             _intro.stopped += OnIntroStopped;
             _introCamera.enabled = false;
@@ -58,7 +62,9 @@ namespace KoiAI.Core
         {
             _exitTween?.Kill();
             if (_gameOver)
-                _gameOver.ClearCustomDeathHandler(TryRetry);
+                _gameOver.ClearCustomRetryHandler(TryRetry);
+            if (_characters)
+                _characters.OnAllPlayersDead -= OnAllPlayersDeadDuringBoss;
             if (_boss && _boss.Health)
                 _boss.Health.OnDeath -= OnBossDeath;
             if (_intro)
@@ -109,8 +115,27 @@ namespace KoiAI.Core
                 return;
 
             _started = true;
+            if (_gameOver)
+                _gameOver.SetCustomRetryHandler(TryRetry);
             _restoreItems = _characters.CaptureBossItems();
             BeginIntro(false);
+        }
+
+        private void OnAllPlayersDeadDuringBoss()
+        {
+            if (!_started || _finished)
+                return;
+            _pendingDefeat?.Cancel();
+
+            if (_introPlaying)
+            {
+                _introPlaying = false;
+                _introCamera.enabled = false;
+                _intro.Stop();
+            }
+            _boss.StopFight();
+            BossHealthShown?.Invoke(null);
+            InputService.ReleaseInputLock(this);
         }
 
         private bool TryRetry()
@@ -121,6 +146,7 @@ namespace KoiAI.Core
                 return true;
 
             _retryQueued = true;
+            _pendingDefeat?.Cancel();
             InputService.AcquireInputLock(this, InputLockMode.DisableAll);
             if (_introPlaying)
             {
@@ -155,13 +181,28 @@ namespace KoiAI.Core
 
             Transform player = _characters.CurrentPlayerTransform;
             Vector3 travel = Vector3.ProjectOnPlane(_bossSpawn.position - player.position, Vector3.up).normalized;
+            if (travel.sqrMagnitude < 0.0001f)
+                travel = Vector3.right;
             Bounds silhouette = player.GetComponent<CapsuleCollider>().bounds;
             float cameraDistance = Mathf.Max(7f, silhouette.size.y * 1.1f);
             _introStartEye = new Vector3(player.position.x, silhouette.max.y + 2f, player.position.z)
                 - travel * cameraDistance;
             _introStartFocus = silhouette.center + travel * 2f;
-            _introEndEye = _bossSpawn.position - travel * 8f + Vector3.up * 3.3f;
-            _introEndFocus = _bossSpawn.position + Vector3.up * 2.4f;
+
+            // Scale 3 Necromancer bounds-aware reveal framing so the full body, hood/standards, and scythe
+            // fit comfortably inside _introCamera's vertical FOV without clipping or ceiling collision.
+            float bossHeight = 10.7f;
+            if (_boss.TryGetVisualBounds(out Bounds bossBounds))
+                bossHeight = Mathf.Max(3.5f, bossBounds.max.y - _bossSpawn.position.y);
+
+            float halfFovRad = Mathf.Deg2Rad * Mathf.Max(20f, _introCamera ? _introCamera.fieldOfView * 0.5f : 22f);
+            float requiredDistance = (bossHeight * 1.28f * 0.5f) / Mathf.Tan(halfFovRad);
+            float revealDistance = Mathf.Clamp(requiredDistance, 9.5f, 20f);
+            float focusHeight = Mathf.Clamp(bossHeight * 0.50f, 2.4f, 6.2f);
+            float eyeHeight = Mathf.Clamp(bossHeight * 0.41f, 3.3f, 5.2f);
+
+            _introEndEye = _bossSpawn.position - travel * revealDistance + Vector3.up * eyeHeight;
+            _introEndFocus = _bossSpawn.position + Vector3.up * focusHeight;
             FrameIntro(0f);
             _introCamera.enabled = true;
             _intro.time = 0;
@@ -176,11 +217,11 @@ namespace KoiAI.Core
 
         private void FrameIntro(float progress)
         {
-            float move = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.89f, progress));
+            float move = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.10f, 0.82f, progress));
             Vector3 eye = Vector3.Lerp(_introStartEye, _introEndEye, move);
             Quaternion opening = Quaternion.LookRotation(_introStartFocus - _introStartEye);
             Quaternion reveal = Quaternion.LookRotation(_introEndFocus - eye);
-            float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.10f, 0.42f, progress));
+            float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.08f, 0.46f, progress));
             _introCamera.transform.SetPositionAndRotation(eye, Quaternion.Slerp(opening, reveal, turn));
         }
 
@@ -204,17 +245,42 @@ namespace KoiAI.Core
             BossHealthShown?.Invoke(_boss.Health);
         }
 
-        private UniTask OnBossDeath(EntityIdentity instigator)
+        private async UniTask OnBossDeath(EntityIdentity instigator)
         {
-            _finished = true;
-            _boss.EndFight();
+            if (!_started || _finished || _retryQueued || _pendingDefeat != null ||
+                !_characters.LivingPlayerTransform)
+                return;
+
+            using var defeat = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
+            _pendingDefeat = defeat;
+            try
+            {
+                _boss.StopFight();
+                BossHealthShown?.Invoke(null);
+                // Let every lethal hit in this frame settle before starting victory presentation.
+                if (await UniTask.NextFrame(cancellationToken: defeat.Token, cancelImmediately: true)
+                        .SuppressCancellationThrow() || !_characters.LivingPlayerTransform)
+                    return;
+
+                await _boss.PlayDefeat(defeat.Token);
+                if (defeat.IsCancellationRequested || !_characters.LivingPlayerTransform)
+                    return;
+
+                _finished = true;
+            }
+            finally
+            {
+                _pendingDefeat = null;
+            }
+
+            if (_gameOver)
+                _gameOver.ClearCustomRetryHandler(TryRetry);
+            _characters.ReviveCompanionAfterBossVictory(_partySpawn);
             _characters.EndBossItemTracking();
             _restoreItems = null;
             QuestSystem.Instance?.ShowStageGuidance("최종 보스 처치 완료");
-            BossHealthShown?.Invoke(null);
             BossDefeated?.Invoke();
             _completed?.Invoke();
-            return UniTask.CompletedTask;
         }
     }
 }

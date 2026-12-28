@@ -692,6 +692,10 @@ namespace KoiAI.Player
             if (!slot || !slot.gameObject.activeInHierarchy)
                 return false;
 
+            if (activePlayer == Owner &&
+                (slot == _companionWeaponSlot || slot.ExternalWeapon is SwordController))
+                return false;
+
             PlayerController companion = CompanionPlayer;
             bool isCompanionAlive = companion && !IsPlayerDead(companion);
             Slot companionSlot = isCompanionAlive ? GetCharacterWeaponSlot(companion) : null;
@@ -879,11 +883,26 @@ namespace KoiAI.Player
 
                 PlayerController companion = CompanionPlayer;
                 Slot companionSlot = GetCharacterWeaponSlot(companion);
+                if (companion == _roiPlayer && (!companionSlot || companionSlot.IsEmpty()) && _companionWeaponSlot)
+                {
+                    companionSlot = _companionWeaponSlot;
+                    _roiSelectedWeaponSlot = _companionWeaponSlot;
+                }
                 if (companionSlot && companionSlot != GetSelectedSlot(ItemSlotType.Equipped))
                 {
-                    companionSlot.SetItemInSlotActive(true);
-                    if (companionSlot.ExternalWeapon)
-                        companion.RegisterWeaponController(companionSlot.ExternalWeapon);
+                    if (companionSlot.ExternalWeapon is SwordController companionSword)
+                    {
+                        companionSword.CancelActiveAttack(exitAnimatorState: true);
+                        companionSlot.SetItemInSlotActive(true);
+                        if (companion)
+                            companion.RegisterWeaponController(companionSword);
+                    }
+                    else
+                    {
+                        companionSlot.SetItemInSlotActive(true);
+                        if (companionSlot.ExternalWeapon)
+                            companion.RegisterWeaponController(companionSlot.ExternalWeapon);
+                    }
                 }
             };
         }
@@ -915,9 +934,27 @@ namespace KoiAI.Player
             if (previous && previous.IsSelected())
             {
                 SetCharacterWeaponSlot(previousPlayer, previous);
-                if (previous.GetItem() is WeaponBase previousWeapon && previousPlayer != activePlayer)
-                    previousWeapon.CancelAimingIfNeeded();
-                previous.DeSelectKeepingItemActive();
+                if (previousPlayer != activePlayer)
+                {
+                    if (previous.GetItem() is WeaponBase previousWeapon)
+                        previousWeapon.CancelAimingIfNeeded();
+
+                    if (previous == _companionWeaponSlot && previous.ExternalWeapon is SwordController previousSword)
+                    {
+                        previousSword.CancelActiveAttack(exitAnimatorState: true);
+                        if (previousPlayer && previousPlayer.CurrentWeaponController != previousSword)
+                            previousPlayer.RegisterWeaponController(previousSword);
+                        previous.DeSelectKeepingItemActive();
+                    }
+                    else
+                    {
+                        previous.DeSelectKeepingItemActive();
+                    }
+                }
+                else
+                {
+                    previous.DeSelectKeepingItemActive();
+                }
             }
 
             _activePlayer = activePlayer;
@@ -934,6 +971,11 @@ namespace KoiAI.Player
             RebuildEquippedLayout(inventorySlot);
 
             Slot target = GetCharacterWeaponSlot(activePlayer);
+            if (activePlayer == Owner &&
+                target && (target == _companionWeaponSlot || target.ExternalWeapon is SwordController))
+            {
+                target = null;
+            }
             if (!target)
             {
                 target = activePlayer == Owner
@@ -1042,9 +1084,19 @@ namespace KoiAI.Player
         public void CancelCurrentWeaponAim()
         {
             Slot selectedSlot = GetSelectedSlot(ItemSlotType.Equipped);
-            if (selectedSlot && selectedSlot.GetItem() is WeaponBase selectedWeapon)
+            if (!selectedSlot)
+            {
+                return;
+            }
+
+            if (selectedSlot.GetItem() is WeaponBase selectedWeapon)
             {
                 selectedWeapon.CancelAimingIfNeeded();
+            }
+
+            if (selectedSlot.ExternalWeapon is SwordController selectedSword)
+            {
+                selectedSword.CancelActiveAttack(exitAnimatorState: true);
             }
         }
 
@@ -1232,6 +1284,10 @@ namespace KoiAI.Player
             else if (slot.ExternalWeapon is GunController gun)
             {
                 RefreshExternalGunInfo(gun);
+            }
+            else if (slot.ExternalWeapon)
+            {
+                SetWeaponInfo(0, 0);
             }
         }
 

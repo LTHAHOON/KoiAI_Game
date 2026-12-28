@@ -42,13 +42,13 @@ namespace KoiAI.AI
             _disableConditions = new AIConditionGroup(aiTransition.DisableConditions);
         }
 
-        public bool CheckEnable()
+        public virtual bool CheckEnable()
         {
             bool isEnable = _enableConditions.Check(Brain, true);
             return isEnable;
         }
 
-        public bool CheckDisable()
+        public virtual bool CheckDisable()
         {
             bool isDisable = _disableConditions.Check(Brain, false);
             return isDisable;

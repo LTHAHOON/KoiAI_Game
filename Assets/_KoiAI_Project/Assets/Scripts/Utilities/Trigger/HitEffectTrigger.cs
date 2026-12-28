@@ -25,8 +25,34 @@ namespace KoiAI.Utilities
         private float _overlapRadius = 0f;
         private Collider[] _targetColliders;
         private Action<Collider[], int> OnHit;
+        private Action<Collider, Collider[], int> OnHitWithTrigger;
+
+        internal bool CanTriggerAt(Vector3 position, float radius)
+        {
+            return Physics.CheckSphere(position, radius, _triggerTargetLayerMask);
+        }
+
+        internal static int CollectDamageTargets(Vector3 center, float radius, Collider[] results, LayerMask targetLayers)
+        {
+            return Physics.OverlapSphereNonAlloc(center, radius, results, targetLayers);
+        }
     
         public void Init(int maxOverlapCount, float overlapRadius,  Action<Collider[], int>  hitCount, int targetLayerMask = -1)
+        {
+            Init(maxOverlapCount, overlapRadius, hitCount, null, targetLayerMask);
+        }
+
+        public void Init(int maxOverlapCount, float overlapRadius, Action<Collider, Collider[], int> hitWithTrigger, int targetLayerMask = -1)
+        {
+            Init(maxOverlapCount, overlapRadius, null, hitWithTrigger, targetLayerMask);
+        }
+
+        private void Init(
+            int maxOverlapCount,
+            float overlapRadius,
+            Action<Collider[], int> hitCount,
+            Action<Collider, Collider[], int> hitWithTrigger,
+            int targetLayerMask)
         {
             if (targetLayerMask != -1)
             {
@@ -35,7 +61,14 @@ namespace KoiAI.Utilities
             _overlapRadius = overlapRadius;
             _maxOverlapCount = maxOverlapCount;
             _targetColliders = new Collider[maxOverlapCount];
-            OnHit += hitCount;
+            if (hitCount != null)
+            {
+                OnHit += hitCount;
+            }
+            if (hitWithTrigger != null)
+            {
+                OnHitWithTrigger += hitWithTrigger;
+            }
             EnsureHitEffectPool();
         }
     
@@ -50,7 +83,7 @@ namespace KoiAI.Utilities
             {
                 return;
             }
-            bool isTriggerEnter = Physics.CheckSphere(transform.position, _overlapRadius, _triggerTargetLayerMask);
+            bool isTriggerEnter = CanTriggerAt(transform.position, _overlapRadius);
             _isTriggerEnter = isTriggerEnter;
             if (!isTriggerEnter)
             {
@@ -73,9 +106,10 @@ namespace KoiAI.Utilities
                 }
             }
         
-            int hitCount = Physics.OverlapSphereNonAlloc(transform.position, _overlapRadius, _targetColliders, _damageTargetLayerMask);
+            int hitCount = CollectDamageTargets(transform.position, _overlapRadius, _targetColliders, _damageTargetLayerMask);
             hitCount = Math.Min(hitCount, _maxOverlapCount);
             OnHit?.Invoke(_targetColliders, hitCount);
+            OnHitWithTrigger?.Invoke(other, _targetColliders, hitCount);
         }
 
         private void OnDrawGizmos()

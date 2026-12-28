@@ -20,6 +20,8 @@ namespace KoiAI
         private BulletData _bulletData;
         private Pool<GameObject> _hitEffectPool;
         private EntityIdentity _instigator;
+        private Vector3? _attackOrigin;
+        private uint _attackSequence;
         public bool Init(BulletData bulletData)
         {
             _bulletData = bulletData;
@@ -46,6 +48,16 @@ namespace KoiAI
         public void SetInstigator(EntityIdentity instigator)
         {
             _instigator = instigator;
+        }
+
+        public void SetAttackOrigin(Vector3? attackOrigin)
+        {
+            _attackOrigin = attackOrigin;
+        }
+
+        public void SetAttackSequence(uint attackSequence)
+        {
+            _attackSequence = attackSequence;
         }
 
         public bool OnHit(RaycastHit hit)
@@ -77,10 +89,15 @@ namespace KoiAI
             bool didHitTarget = false;
             if (hit.collider.TryGetComponent(out Health.Health health))
             {
-                bool isValidTarget = !health.IsDead &&
+                bool canAcceptDamage = health.CanAcceptDamage(_instigator, _attackOrigin);
+                bool isValidTarget = canAcceptDamage &&
+                                     !health.IsDead &&
                                      !hit.collider.CompareTag(GameTags.Player) &&
                                      (_instigator == null || health.gameObject != _instigator.gameObject);
-                health.ChangeHealth(-_bulletData.Damage, _instigator, hitImpulseData: _bulletData.PlayerHitImpulseData);
+                if (canAcceptDamage)
+                {
+                    health.ChangeHealth(-_bulletData.Damage, _instigator, hitImpulseData: _bulletData.PlayerHitImpulseData, attackOrigin: _attackOrigin, attackSequence: _attackSequence);
+                }
                 didHitTarget = isValidTarget;
             }
 

@@ -66,6 +66,23 @@ namespace KoiAI.AI
             _aiBrains.RemoveAll(x => x == null);
         }
         
+        public void NotifyTargetDied(Transform deadTarget, Transform livingReplacement)
+        {
+            if (!deadTarget)
+            {
+                return;
+            }
+
+            for (int i = _aiBrains.Count - 1; i >= 0; i--)
+            {
+                AIBrain aiBrain = _aiBrains[i];
+                if (aiBrain)
+                {
+                    aiBrain.HandleTargetDeath(deadTarget, livingReplacement);
+                }
+            }
+        }
+
         public void RegisterBrain(AIBrain brain)
         {
             if (!brain || _aiBrains.Contains(brain))

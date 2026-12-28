@@ -22,11 +22,53 @@ namespace KoiAI.Health
         public Func<EntityIdentity,  UniTask> OnDeath;
         public event Action<float, CameraImpulseData> OnDamaged;
         public event Action<float> OnHealed;
+        public static event Action<Health, EntityIdentity> OnAnyDamaged;
+        public static event Action<Health, EntityIdentity, uint> OnAnyDamagedWithSequence;
+        public static event Action<Health, EntityIdentity> OnAnyDied;
         private bool _isDead = false;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticEvents()
+        {
+            OnAnyDamaged = null;
+            OnAnyDamagedWithSequence = null;
+            OnAnyDied = null;
+        }
 
         //체력에 영향을 주는 상대 데이터
         private EntityIdentity _lastInstigator;
         private IDisposable _delayedChange;
+        private Func<EntityIdentity, Vector3?, bool> _incomingDamageValidator;
+        private Func<EntityIdentity, Vector3?, Vector3?, bool> _incomingDamagePreview;
+        private Func<float, EntityIdentity, Vector3?, float> _incomingDamageModifier;
+
+        public void SetIncomingDamageValidator(Func<EntityIdentity, Vector3?, bool> validator,
+            Func<EntityIdentity, Vector3?, Vector3?, bool> preview = null)
+        {
+            _incomingDamageValidator = validator;
+            _incomingDamagePreview = preview;
+        }
+
+        internal bool CanPreviewDamage(EntityIdentity instigator, Vector3? attackOrigin, Vector3? sourceFloor)
+        {
+            return !_isDead && (_incomingDamagePreview?.Invoke(instigator, attackOrigin, sourceFloor) ??
+                CanAcceptDamage(instigator, attackOrigin));
+        }
+
+        public void SetIncomingDamageModifier(Func<float, EntityIdentity, Vector3?, float> modifier)
+        {
+            _incomingDamageModifier = modifier;
+        }
+
+        public bool CanAcceptDamage(EntityIdentity instigator = null, Vector3? attackOrigin = null)
+        {
+            if (_isDead)
+            {
+                return false;
+            }
+
+            return _incomingDamageValidator == null || _incomingDamageValidator(instigator, attackOrigin);
+        }
 
         public void RestoreFullHealth()
         {
@@ -68,11 +110,26 @@ namespace KoiAI.Health
             }
         }
 
-        public void ChangeHealth(float amount, EntityIdentity instigator = null, CameraImpulseData hitImpulseData = null)
+        public void ChangeHealth(float amount, EntityIdentity instigator = null, CameraImpulseData hitImpulseData = null, Vector3? attackOrigin = null, uint attackSequence = 0)
         {
             if (_isDead || Mathf.Approximately(amount, 0f))
             {
                 return;
+            }
+
+            if (amount < 0f && _incomingDamageValidator != null && !_incomingDamageValidator(instigator, attackOrigin))
+            {
+                return;
+            }
+
+            if (amount < 0f && _incomingDamageModifier != null)
+            {
+                float modifiedDamage = Mathf.Max(0f, _incomingDamageModifier(-amount, instigator, attackOrigin));
+                amount = -modifiedDamage;
+                if (Mathf.Approximately(amount, 0f))
+                {
+                    return;
+                }
             }
 
             if (amount < 0f)
@@ -89,9 +146,18 @@ namespace KoiAI.Health
 
             _currentHealth.Value = nextHealth;
 
-            if (amount < 0f && !_isDead)
+            if (amount < 0f)
             {
-                OnDamaged?.Invoke(previousHealth - nextHealth, hitImpulseData);
+                if (!_isDead)
+                {
+                    OnDamaged?.Invoke(previousHealth - nextHealth, hitImpulseData);
+                    OnAnyDamaged?.Invoke(this, instigator);
+                    OnAnyDamagedWithSequence?.Invoke(this, instigator, attackSequence);
+                }
+                else
+                {
+                    OnAnyDied?.Invoke(this, instigator);
+                }
             }
             else if (amount > 0f && !_isDead)
             {
