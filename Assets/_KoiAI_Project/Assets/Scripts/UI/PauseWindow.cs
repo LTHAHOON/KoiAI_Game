@@ -367,7 +367,7 @@ namespace KoiAI.UI
 
             LoadingScreenNavigation.Clear();
             // 전환 중 전멸 알림이 이미 소비되었을 수 있으므로 일시정지 복구보다 먼저 확인한다.
-            GameOverWindow.RecheckAllPlayersDead(source);
+            bool deathHandled = GameOverWindow.RecheckAllPlayersDead(source);
             if (!this)
             {
                 if (PopUpManager.CanRestoreGameplayInput)
@@ -381,7 +381,7 @@ namespace KoiAI.UI
 
             _isReturningToMenu = false;
             SetButtonsInteractable(true);
-            if (!GameOverWindow.IsGameOverFlowActive)
+            if (!deathHandled && !GameOverWindow.IsGameOverFlowActive)
             {
                 InputService.SetEnableActionMap(InputActionMapContext.Global);
                 _reopenOnEnable = true;

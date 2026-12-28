@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using KoiAI.Core;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
@@ -229,15 +230,31 @@ namespace KoiAI.Rendering
             return stageFloors[stageFloors.Count - 1].stageIndex;
         }
 
+        private static bool _isInteractOutlineReleased;
         private float _currentOutlineAlpha;
         private DetectMaskPass _maskPass;
         private DetectCompositePass _compositePass;
         private InteractMaskPass _interactMaskPass;
         private InteractCompositePass _interactCompositePass;
 
-        public static void SetInteractableRenderers(IEnumerable<Renderer> renderers)
+        internal static void ResetInteractionFeedback()
         {
             _interactableRenderers.Clear();
+            ClearInteractableRenderers();
+            SetDetectionProgress(0f);
+            SetScreenDissolve(1f, 0f);
+        }
+
+        public static void SetInteractableRenderers(IEnumerable<Renderer> renderers)
+        {
+            if (EndingSequenceController.IsGameplayInteractionSuppressed)
+            {
+                return;
+            }
+
+            _interactableRenderers.Clear();
+            _isInteractOutlineReleased = false;
+            _targetOutlineAlpha = 0f;
             if (renderers != null)
             {
                 _interactableRenderers.AddRange(renderers);
@@ -246,17 +263,20 @@ namespace KoiAI.Rendering
 
         public static void ClearInteractableRenderers()
         {
+            _isInteractOutlineReleased = true;
             _targetOutlineAlpha = 0f;
         }
 
         public static void SetInteractOutlineAlpha(float alpha)
         {
-            _targetOutlineAlpha = alpha;
+            _targetOutlineAlpha = _isInteractOutlineReleased || EndingSequenceController.IsGameplayInteractionSuppressed
+                ? 0f
+                : alpha;
         }
 
         public static void SetDetectionProgress(float progress)
         {
-            _detectionProgress = Mathf.Clamp01(progress);
+            _detectionProgress = EndingSequenceController.IsGameplayInteractionSuppressed ? 0f : Mathf.Clamp01(progress);
             bool shouldEnableScreenPass = _detectionProgress > 0f;
             foreach (ScriptableRendererFeature feature in _registeredScreenPassFeatures)
             {
@@ -275,8 +295,9 @@ namespace KoiAI.Rendering
 
         public static void SetScreenDissolve(float dissolve, float alpha)
         {
-            _screenDissolve = dissolve;
-            _screenAlpha = Mathf.Clamp01(alpha);
+            bool isSuppressed = EndingSequenceController.IsGameplayInteractionSuppressed;
+            _screenDissolve = isSuppressed ? 1f : dissolve;
+            _screenAlpha = isSuppressed ? 0f : Mathf.Clamp01(alpha);
         }
 
         public override void Create()
@@ -306,8 +327,17 @@ namespace KoiAI.Rendering
                 return;
             }
 
-            UpdateInteractOutlineAlpha();
+            if (EndingSequenceController.IsGameplayInteractionSuppressed)
+            {
+                _currentOutlineAlpha = 0f;
+                return;
+            }
 
+            UpdateInteractOutlineAlpha();
+            if (_isInteractOutlineReleased && _currentOutlineAlpha <= 0f)
+            {
+                _interactableRenderers.Clear();
+            }
 
             if (_detectionProgress > 0f && _maskMaterial != null && _compositeMaterial != null)
             {

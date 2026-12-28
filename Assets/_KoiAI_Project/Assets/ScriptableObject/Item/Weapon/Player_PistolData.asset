@@ -31,7 +31,11 @@ MonoBehaviour:
   _itemPrefab: {fileID: 7407635991718606596, guid: 54e3e87eb30dddb4f8f53748c4e24e2b, type: 3}
   _itemTex: {fileID: 2800000, guid: 416edc6c74cef794fb5dc50f90d8770c, type: 3}
   _itemMesh: {fileID: -6027519903683260235, guid: b27a7ef57749e604d9d67e5f4c1896de, type: 3}
-  _itemMaterials: []
+  _itemMaterials:
+  - {fileID: 2100000, guid: 5b36e1532797fb64489ace3b236ef9fa, type: 2}
+  - {fileID: 2100000, guid: 3930d9ec8c44ef94eabe41ec10d041c8, type: 2}
+  - {fileID: 2100000, guid: c5bd058df219490499ea8999662e1ef2, type: 2}
+  - {fileID: 2100000, guid: e3a271b418b58e24da5fd449cbc9359f, type: 2}
   _itemName: Gun
   _itemDescription: "\uAD8C\uCD1D\uC785\uB2C8\uB2E4."
   _isCreatableObj: 1
