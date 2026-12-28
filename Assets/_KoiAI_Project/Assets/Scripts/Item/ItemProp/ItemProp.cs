@@ -180,11 +180,11 @@ namespace KoiAI.Item
             }
             if (_meshFilter != null && itemData.ItemMesh != null)
             {
-                _meshFilter.mesh = itemData.ItemMesh;
+                _meshFilter.sharedMesh = itemData.ItemMesh;
             }
             if (_meshRenderer != null && itemData.ItemMaterials != null && itemData.ItemMaterials.Length > 0)
             {
-                _meshRenderer.materials = itemData.ItemMaterials;
+                _meshRenderer.sharedMaterials = itemData.ItemMaterials;
             }
         }
 

@@ -156,6 +156,8 @@ namespace KoiAI.Core
             }
             _boss.StopFight();
             BossHealthShown?.Invoke(null);
+            GameOverWindow.NotifyCustomDeathFlowStarted(gameObject.scene);
+            PopUpManager.Instance?.CloseAllPopUps();
             RetryNextFrame().Forget();
             return true;
         }
@@ -165,6 +167,8 @@ namespace KoiAI.Core
             if (await UniTask.NextFrame(destroyCancellationToken).SuppressCancellationThrow())
                 return;
             _retryQueued = false;
+            if (Time.timeScale == 0f)
+                Time.timeScale = 1f;
             _restoreItems();
             BeginIntro(true);
         }
@@ -240,7 +244,14 @@ namespace KoiAI.Core
             _characters.RestoreControlAfterGameOver();
             _characters.FrameBossFight(_bossSpawn);
             InputService.ReleaseInputLock(this);
-            InputService.SetEnableActionMap(InputActionMapContext.Player);
+            if (PopUpManager.CanRestoreGameplayInput &&
+                !EndingSequenceController.IsGameplayInteractionSuppressed &&
+                InputService.CurrentInputLockMode == InputLockMode.None)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                InputService.SetEnableActionMap(InputActionMapContext.Player);
+            }
             _boss.StartFight(_characters);
             BossHealthShown?.Invoke(_boss.Health);
         }

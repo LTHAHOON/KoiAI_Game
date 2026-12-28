@@ -70,6 +70,8 @@ namespace KoiAI.UI
         private Func<bool> _customDeathHandler;
         private Func<bool> _customRetryHandler;
 
+        internal static event Action<Scene> GameOverStarted;
+
         public static bool IsGameOverFlowActive =>
             _activeInstance != null &&
             (_activeInstance._isGameOverTriggered || _activeInstance._isTransitioningScene);
@@ -78,6 +80,7 @@ namespace KoiAI.UI
         private static void ResetStaticState()
         {
             _activeInstance = null;
+            GameOverStarted = null;
         }
 
         private void Awake()
@@ -102,26 +105,32 @@ namespace KoiAI.UI
             RecheckAllPlayersDead(gameObject.scene);
         }
 
-        internal static void RecheckAllPlayersDead(Scene source)
+        internal static void NotifyCustomDeathFlowStarted(Scene source)
+        {
+            GameOverStarted?.Invoke(source);
+        }
+
+        internal static bool RecheckAllPlayersDead(Scene source)
         {
             GameOverWindow window = _activeInstance;
             if (window == null || window.gameObject.scene != source)
             {
-                return;
+                return false;
             }
 
             if (window._characterSwitchController != null && window._characterSwitchController.IsAllPlayersDead)
             {
-                window.OnAllPlayersDead();
-                return;
+                return window.TriggerGameOver(GameOverReason.AllPlayersDead);
             }
 
             if (QuestSystem.Instance != null &&
                 QuestSystem.Instance.gameObject.scene == source &&
                 QuestSystem.Instance.IsCurrentQuestFailed)
             {
-                window.OnQuestFailed(null);
+                return window.TriggerGameOver(GameOverReason.QuestFailed);
             }
+
+            return false;
         }
 
         private void OnEnable()
@@ -236,11 +245,11 @@ namespace KoiAI.UI
             TriggerGameOver(GameOverReason.QuestFailed);
         }
 
-        private void TriggerGameOver(GameOverReason reason)
+        private bool TriggerGameOver(GameOverReason reason)
         {
             if (_isGameOverTriggered || _isTransitioningScene)
             {
-                return;
+                return true;
             }
 
             if (AsyncSceneChanger.IsTransitionInProgress)
@@ -250,7 +259,7 @@ namespace KoiAI.UI
                     _isDeathPending = true;
                     RecheckAfterTransitionAsync(destroyCancellationToken).Forget();
                 }
-                return;
+                return false;
             }
 
             // Pause 롤백에서 먼저 재확인한 경우 대기 중인 알림도 함께 소비한다.
@@ -259,12 +268,13 @@ namespace KoiAI.UI
                 _customDeathHandler != null &&
                 _customDeathHandler())
             {
-                return;
+                return true;
             }
 
             _isGameOverTriggered = true;
             ApplySubtitleForReason(reason);
             InputService.AcquireInputLock(this, InputLockMode.DisableAll);
+            GameOverStarted?.Invoke(gameObject.scene);
             PopUpManager.Instance?.CloseAllPopUps();
             RegisterCancelHandler();
 
@@ -280,6 +290,7 @@ namespace KoiAI.UI
             }
 
             OpenAfterDelayAsync(destroyCancellationToken).Forget();
+            return true;
         }
 
         private void ApplySubtitleForReason(GameOverReason reason)
