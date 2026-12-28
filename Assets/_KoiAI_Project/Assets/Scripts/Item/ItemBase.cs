@@ -63,6 +63,8 @@ namespace KoiAI.Item
     }
     public abstract class WeaponBase : ItemBase
     {
+        protected PlayerEquipment _equipmentFeature;
+
         private WeaponControllerBase _reloadController;
         private bool _isReloadAnimationPlaying;
         private bool _suppressDefaultAmmoCreation;
@@ -82,9 +84,17 @@ namespace KoiAI.Item
             _suppressDefaultAmmoCreation = true;
         }
 
+        internal void BindInventoryEquipment(PlayerEquipment equipment)
+        {
+            _equipmentFeature = equipment;
+        }
+
         public override void Init(PlayerController itemOwner, Renderer itemUI, ItemSlotType curSlotType)
         {
             base.Init(itemOwner, itemUI, curSlotType);
+            if (!_equipmentFeature && ItemOwner)
+                _equipmentFeature = (PlayerEquipment)ItemOwner.GetPlayerFeatureWithProperty(PlayerFeatureProperty.Equipment);
+
             if (_reloadController)
             {
                 return;

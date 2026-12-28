@@ -50,6 +50,8 @@ namespace KoiAI.AI
         private bool _bHasTarget = false;
         private bool _isEntered;
         private bool _hasCompanionMoveDirection;
+        private bool CanFaceCombatTarget =>
+            !Brain.IsCompanion || !Brain.FollowTarget || Brain.CurrentAIState == AIStateType.Chase;
 
         public override void InitFeature(AIFeatureValueData aiFeatureValueData = null,
             AIFeatureExtensionData aiFeatureExtensionData = null)
@@ -65,7 +67,7 @@ namespace KoiAI.AI
 
             Observable.EveryUpdate(UnityFrameProvider.Update).Where(_ => _isEntered && Brain.isActiveAndEnabled).Subscribe(_ =>
             {
-                if (ShouldUseNavMeshAgentRotation() || ShouldUseCompanionRigidbodyRotation() ||
+                if (Brain.IsCompanionGuarding || ShouldUseNavMeshAgentRotation() || ShouldUseCompanionRigidbodyRotation() ||
                     (Brain.IsCompanion && !_bHasTarget && !_hasCompanionMoveDirection))
                 {
                     return;
@@ -78,7 +80,7 @@ namespace KoiAI.AI
 
             // Apply after physics so interpolated Rigidbody updates do not overwrite the rotation.
             Observable.EveryUpdate(UnityFrameProvider.PostFixedUpdate)
-                .Where(_ => _isEntered && Brain.isActiveAndEnabled && ShouldUseCompanionRigidbodyRotation() && _hasCompanionMoveDirection)
+                .Where(_ => _isEntered && Brain.isActiveAndEnabled && !Brain.IsCompanionGuarding && ShouldUseCompanionRigidbodyRotation() && _hasCompanionMoveDirection)
                 .Subscribe(_ =>
                 {
                     Rigidbody body = Brain.AgentController.Rigidbody;
@@ -104,7 +106,7 @@ namespace KoiAI.AI
 
         public override void EnterFeature()
         {
-            _bHasTarget = TryGetTarget(out _target);
+            _bHasTarget = CanFaceCombatTarget && TryGetTarget(out _target);
             _hasCompanionMoveDirection = false;
             _isEntered = true;
         }
@@ -112,7 +114,7 @@ namespace KoiAI.AI
         public override void UpdateFeature()
         {
             _surfaceAngleFinder.TryGetWorldSurfaceAngle(out Vector3 surfaceAngle, Brain.transform);
-            _bHasTarget = TryGetTarget(out _target);
+            _bHasTarget = CanFaceCombatTarget && TryGetTarget(out _target);
 
             Vector3 dir;
             if (_bHasTarget)

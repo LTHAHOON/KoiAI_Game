@@ -68,6 +68,7 @@ namespace KoiAI.UI
         private bool _needsReopenOnEnable;
         private bool _hasStoppedCharacterControl;
         private Func<bool> _customDeathHandler;
+        private Func<bool> _customRetryHandler;
 
         internal static event Action<Scene> GameOverStarted;
 
@@ -104,26 +105,32 @@ namespace KoiAI.UI
             RecheckAllPlayersDead(gameObject.scene);
         }
 
-        internal static void RecheckAllPlayersDead(Scene source)
+        internal static void NotifyCustomDeathFlowStarted(Scene source)
+        {
+            GameOverStarted?.Invoke(source);
+        }
+
+        internal static bool RecheckAllPlayersDead(Scene source)
         {
             GameOverWindow window = _activeInstance;
             if (window == null || window.gameObject.scene != source)
             {
-                return;
+                return false;
             }
 
             if (window._characterSwitchController != null && window._characterSwitchController.IsAllPlayersDead)
             {
-                window.OnAllPlayersDead();
-                return;
+                return window.TriggerGameOver(GameOverReason.AllPlayersDead);
             }
 
             if (QuestSystem.Instance != null &&
                 QuestSystem.Instance.gameObject.scene == source &&
                 QuestSystem.Instance.IsCurrentQuestFailed)
             {
-                window.OnQuestFailed(null);
+                return window.TriggerGameOver(GameOverReason.QuestFailed);
             }
+
+            return false;
         }
 
         private void OnEnable()
@@ -195,6 +202,22 @@ namespace KoiAI.UI
             }
         }
 
+        /// <summary>
+        /// 게임오버 팝업에서 '다시 시작'을 선택했을 때 씬 재로드 대신 특수 재시작(예: 최종 보스전 재도전)을 수행하는 훅.
+        /// </summary>
+        public void SetCustomRetryHandler(Func<bool> customRetryHandler)
+        {
+            _customRetryHandler = customRetryHandler;
+        }
+
+        public void ClearCustomRetryHandler(Func<bool> customRetryHandler)
+        {
+            if (_customRetryHandler == customRetryHandler)
+            {
+                _customRetryHandler = null;
+            }
+        }
+
         private void CheckOrInitialize()
         {
             if (_initialized)
@@ -222,11 +245,11 @@ namespace KoiAI.UI
             TriggerGameOver(GameOverReason.QuestFailed);
         }
 
-        private void TriggerGameOver(GameOverReason reason)
+        private bool TriggerGameOver(GameOverReason reason)
         {
             if (_isGameOverTriggered || _isTransitioningScene)
             {
-                return;
+                return true;
             }
 
             if (AsyncSceneChanger.IsTransitionInProgress)
@@ -236,7 +259,7 @@ namespace KoiAI.UI
                     _isDeathPending = true;
                     RecheckAfterTransitionAsync(destroyCancellationToken).Forget();
                 }
-                return;
+                return false;
             }
 
             // Pause 롤백에서 먼저 재확인한 경우 대기 중인 알림도 함께 소비한다.
@@ -245,7 +268,7 @@ namespace KoiAI.UI
                 _customDeathHandler != null &&
                 _customDeathHandler())
             {
-                return;
+                return true;
             }
 
             _isGameOverTriggered = true;
@@ -255,17 +278,19 @@ namespace KoiAI.UI
             PopUpManager.Instance?.CloseAllPopUps();
             RegisterCancelHandler();
 
-            if (reason == GameOverReason.AllPlayersDead)
+            if (reason == GameOverReason.AllPlayersDead && _customRetryHandler == null)
             {
                 QuestSystem.Instance?.FailCurrentQuest();
             }
-            else if (_characterSwitchController != null)
+
+            if (_characterSwitchController != null)
             {
                 _characterSwitchController.StopControlForGameOver();
                 _hasStoppedCharacterControl = true;
             }
 
             OpenAfterDelayAsync(destroyCancellationToken).Forget();
+            return true;
         }
 
         private void ApplySubtitleForReason(GameOverReason reason)
@@ -355,7 +380,7 @@ namespace KoiAI.UI
             Time.timeScale = 0f;
             Cursor.lockState = CursorLockMode.Confined;
             Cursor.visible = true;
-            InputService.AcquireInputLock(this, InputLockMode.GlobalOnly);
+            InputService.AcquireInputLock(this, InputLockMode.DisableAll);
             RegisterCancelHandler();
 
             SetButtonsInteractable(true);
@@ -465,6 +490,31 @@ namespace KoiAI.UI
             if (_isTransitioningScene || AsyncSceneChanger.IsTransitionInProgress)
             {
                 return;
+            }
+
+            if (_customRetryHandler != null)
+            {
+                UnbindButtons();
+                SetButtonsInteractable(false);
+                ClearCancelHandler();
+                if (PopUpManager.Instance != null)
+                {
+                    PopUpManager.Instance.ChangePopUpState(PopUpState.Close, this);
+                }
+
+                _isGameOverTriggered = false;
+                _isDeathPending = false;
+                _needsReopenOnEnable = false;
+                _hasStoppedCharacterControl = false;
+                Time.timeScale = 1f;
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                InputService.ReleaseInputLock(this);
+
+                if (_customRetryHandler())
+                {
+                    return;
+                }
             }
 
             if (_loadingSceneReference == null || string.IsNullOrEmpty(_loadingSceneReference.ScenePath) ||

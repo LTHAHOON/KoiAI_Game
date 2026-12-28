@@ -132,11 +132,18 @@ namespace KoiAI.AI
                 return AIStateType.Dead;
             }
 
-            bool canReturn =
-                !_brain.TargetContext.HasTarget &&
-                (CurrentState == AIStateType.Return ||
-                 CurrentState == AIStateType.Chase ||
-                 _brain.IsCompanion);
+            bool hasTarget = _brain.TargetContext.HasTarget &&
+                             _brain.TargetContext.Target != null &&
+                             _brain.TargetContext.Target.gameObject.activeInHierarchy;
+
+            if (hasTarget)
+            {
+                return AIStateType.Chase;
+            }
+
+            bool canReturn = CurrentState == AIStateType.Return ||
+                             CurrentState == AIStateType.Chase ||
+                             _brain.IsCompanion;
 
             if (canReturn)
             {
@@ -151,11 +158,6 @@ namespace KoiAI.AI
                 }
             }
 
-            if (_brain.TargetContext.HasTarget)
-            {
-                return AIStateType.Chase;
-            }
-
             if (_brain.PatrolRoute && _brain.PatrolRoute.IsValid)
             {
                 return AIStateType.Patrol;
@@ -166,17 +168,20 @@ namespace KoiAI.AI
 
         private float GetOriginDistance()
         {
-            if (_brain.AgentController &&
-                _brain.AgentController.TryGetPathDistance(_brain.OriginPosition, out float pathDistance))
+            Vector3 origin = _brain.OriginPosition;
+            float pathDistance = 0f;
+            bool hasPath = _brain.AgentController &&
+                _brain.AgentController.TryGetPathDistance(origin, out pathDistance);
+            if (hasPath)
             {
                 return pathDistance;
             }
 
-            Vector3 origin = _brain.OriginPosition;
-            Vector3 position = _brain.transform.position;
-            origin.y = 0f;
-            position.y = 0f;
-            return Vector3.Distance(origin, position);
+            Vector3 offset = origin - _brain.transform.position;
+            offset.y = 0f;
+            float horizontalDistance = offset.magnitude;
+
+            return horizontalDistance;
         }
 
         public AIStateType CurrentState { get; private set; } = AIStateType.None;

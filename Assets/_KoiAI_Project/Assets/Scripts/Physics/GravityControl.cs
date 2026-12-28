@@ -171,6 +171,8 @@ namespace KoiAI.CustomPhysics
             return _isGrounded;
         }
 
+        internal LayerMask GroundLayerMask => _gravityData.GroundLayerMask;
+
         public bool TryGetGroundNormal(out Vector3 normal, LayerMask layerMask)
         {
             normal = _groundNormal;

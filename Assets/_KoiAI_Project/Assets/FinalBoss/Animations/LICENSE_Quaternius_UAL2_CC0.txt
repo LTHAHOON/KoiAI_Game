@@ -1,0 +1,15 @@
+Source: Quaternius — Universal Animation Library 2 (Standard)
+Official URLs:
+- https://quaternius.itch.io/universal-animation-library-2
+- https://quaternius.com/animviewer.html
+- https://kinemiq.app/free-sword-animations/ (re-hosted CC0 sword clips)
+
+Extracted Humanoid Clips:
+- UAL2_Sword_Regular_A.anim (from Armature|Sword_Regular_A)
+- UAL2_Sword_Regular_B.anim (from Armature|Sword_Regular_B)
+- UAL2_Sword_Regular_C.anim (from Armature|Sword_Regular_C)
+
+License:
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+Free for personal and commercial use without attribution required.

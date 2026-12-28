@@ -29,7 +29,7 @@ namespace KoiAI.SurroundPos
             _surroundPosSlots = new();
         }
 
-        public bool TryGetSurroundPos(SurroundPosContext context, GameObject owner, GameObject target, out SurroundPosSlot surroundPosSlot)
+        public bool TryGetSurroundPos(SurroundPosContext context, GameObject owner, GameObject target, out SurroundPosSlot surroundPosSlot, bool reserve = true)
         {
             surroundPosSlot = default;
             if (context == null || !target)
@@ -38,19 +38,21 @@ namespace KoiAI.SurroundPos
             }
 
             ulong targetID = target.GetEntityULongID();
-            if (!_surroundPosSlots.TryGetValue(targetID, out var surroundPosSlots))
+            if (!_surroundPosSlots.TryGetValue(targetID, out var surroundPosSlots) && reserve)
             {
                 surroundPosSlots = new();
                 _surroundPosSlots.Add(targetID, surroundPosSlots);
             }
 
             //Destroy된 Slot이 있을 경우 제거
-            surroundPosSlots.RemoveAll(x => x.Owner == null);
+            if (reserve)
+                surroundPosSlots.RemoveAll(x => x.Owner == null);
 
-            int slotIndex = surroundPosSlots.FindIndex(slot => slot.Owner == owner);
+            int count = surroundPosSlots?.Count ?? 0;
+            int slotIndex = surroundPosSlots?.FindIndex(slot => slot.Owner == owner) ?? -1;
             if (slotIndex < 0)
             {
-                slotIndex = surroundPosSlots.Count;
+                slotIndex = count;
             }
 
             Vector3 centerPos = target.transform.position;
@@ -73,7 +75,10 @@ namespace KoiAI.SurroundPos
                         Position = centerPos + direction * ringRadius
                     };
                     
-                    if (slotIndex == surroundPosSlots.Count)
+                    if (!reserve)
+                        return true;
+
+                    if (slotIndex == count)
                     {
                         surroundPosSlots.Add(surroundPosSlot);
                     }
@@ -98,8 +103,11 @@ namespace KoiAI.SurroundPos
                 return;
             }
 
-            ulong targetID = target.GetEntityULongID();
+            ReleaseSurroundPos(owner, target.GetEntityULongID());
+        }
 
+        internal void ReleaseSurroundPos(GameObject owner, ulong targetID)
+        {
             if (!_surroundPosSlots.TryGetValue(targetID, out List<SurroundPosSlot> surroundPosSlots))
             {
                 return;

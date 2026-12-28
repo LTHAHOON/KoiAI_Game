@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d052e176921cac4cab4f51de325bc7b, type: 3}
+  m_Name: Roi_MechSwordData
+  m_EditorClassIdentifier: Assembly-CSharp::KoiAI.Item.SwordData
+  _entityType: 0
+  _guidString: eca8f972-016f-4454-8645-d0bab0cba129
+  _itemPickUpCondition:
+    itemSizeCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    hpCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+    slotCountCompareCondition:
+      _isDataOnly: 0
+      _compareValue: 0
+      _comparisonType: 0
+  _itemCount: 1
+  _itemPrefab: {fileID: 0}
+  _itemTex: {fileID: 0}
+  _itemMesh: {fileID: -2590560532931785125, guid: f2b600f3deeb21f4c8429ac22b60ecc2, type: 3}
+  _itemMaterials:
+  - {fileID: 2100000, guid: b5c2d12ea6f05444c8e41665f0208d91, type: 2}
+  _itemName: Mech Sword
+  _itemDescription: "Roi \uC804\uC6A9 \uBA54\uCE74 \uAC80"
+  _isCreatableObj: 1
+  _weaponType: 2
+  _weaponDamage: 35
+  _attackDelayTime: 0.25
+  _overrideAimCameraPitch: 0
+  _aimCameraMinPitch: -35
+  _aimCameraMaxPitch: 60
+  _fireImpulseData: {fileID: 0}
+  _attackRange: 7.5
+  _attackArcAngle: 130
+  _maxVerticalDistance: 6
+  _comboDamageMultiplier: 1.35
+  _targetLayerMask:
+    serializedVersion: 2
+    m_Bits: 128
+  _attack1HitStart: 0.45
+  _attack1HitEnd: 0.68
+  _attack2HitStart: 0.55
+  _attack2HitEnd: 0.82
+  _guardDamageReduction: 0.6
+  _attack1Duration: 1.267
+  _attack2Duration: 1.867
+  _hitImpulseData: {fileID: 0}
+  _hitVfxPrefab: {fileID: 1835355836541019294, guid: 4790206eadc817b4196e071640e653af, type: 3}
+  _hitVfxScale: 1.6
+  _hitVfxLifetime: 1.5

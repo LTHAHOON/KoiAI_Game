@@ -156,6 +156,7 @@ namespace KoiAI.AI
 
             // 기존 타깃이 여전히 유효한지 확인
             if (_targetCollider &&
+                (!brain.IsCompanion || brain.CanEngageCompanionTarget(_targetCollider.transform)) &&
                 IsVisibleTarget(
                     brain,
                     _targetCollider,
@@ -177,6 +178,7 @@ namespace KoiAI.AI
 
             Collider nearestCollider = null;
             float nearestSqrDistance = float.MaxValue;
+            bool nearestReachable = false;
 
             for (int i = 0; i < count; i++)
             {
@@ -202,11 +204,14 @@ namespace KoiAI.AI
 
                 float sqrDistance = (targetPosition - eyePosition).sqrMagnitude;
 
-                if (sqrDistance >= nearestSqrDistance)
+                bool reachable = brain.IsCompanion && brain.CanEngageCompanionTarget(candidate.transform);
+                if ((nearestReachable && !reachable) ||
+                    (nearestReachable == reachable && sqrDistance >= nearestSqrDistance))
                 {
                     continue;
                 }
 
+                nearestReachable = reachable;
                 nearestSqrDistance = sqrDistance;
                 nearestCollider = candidate;
             }
@@ -217,9 +222,38 @@ namespace KoiAI.AI
             }
         }
 
+        public void ClearTargetIfMatches(Transform deadTarget)
+        {
+            if (!deadTarget)
+            {
+                return;
+            }
+
+            if ((_target && AIBrain.IsSameTargetEntity(_target.transform, deadTarget)) ||
+                (_targetCollider && AIBrain.IsSameTargetEntity(_targetCollider.transform, deadTarget)))
+            {
+                ClearTarget();
+            }
+        }
+
+        private static bool IsCandidateAlive(Collider candidate)
+        {
+            if (!candidate || !candidate.enabled || !candidate.gameObject.activeInHierarchy)
+            {
+                return false;
+            }
+
+            if (!candidate.TryGetComponent(out Health.Health health))
+            {
+                health = candidate.GetComponentInParent<Health.Health>();
+            }
+
+            return !health || !health.IsDead;
+        }
+
         private bool IsVisibleTarget(AIBrain brain, Collider candidate, float maxDistance)
         {
-            if (!candidate)
+            if (!IsCandidateAlive(candidate))
             {
                 return false;
             }
@@ -270,13 +304,19 @@ namespace KoiAI.AI
 
         private void UpdateCurrentTargetDistance(AIBrain brain)
         {
-            if (!_targetCollider)
+            if (!_targetCollider || !IsCandidateAlive(_targetCollider))
             {
                 ClearTarget();
                 return;
             }
 
             _distance = Vector3.Distance(GetEyePosition(brain), _targetCollider.bounds.center);
+        }
+
+        internal void ResetTarget()
+        {
+            ClearTarget();
+            _scanTimer = 0f;
         }
 
         private void ClearTarget()

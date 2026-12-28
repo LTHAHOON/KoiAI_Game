@@ -31,10 +31,11 @@ namespace KoiAI.AI
 
         public override void EnterFeature()
         {
-            Brain.AgentController.StopMovement_Force();
-            if (Brain.IsCompanion)
+            if (!Brain.IsBossDodgeControllingMovement)
             {
-                Brain.AgentController.SetAutoBraking(false);
+                Brain.AgentController.StopMovement_Force();
+                if (Brain.IsCompanion)
+                    Brain.AgentController.SetAutoBraking(false);
             }
             if (_animParamData && Brain.AIAnimator)
             {
@@ -46,37 +47,14 @@ namespace KoiAI.AI
 
         public override void UpdateFeature()
         {
-            if (Brain.IsCompanion && Brain.FollowTarget)
-            {
-                float sqrDist = (Brain.transform.position - Brain.FollowTarget.position).sqrMagnitude;
-                float teleportDist = Brain.FollowTeleportDistance;
-                if (sqrDist > teleportDist * teleportDist &&
-                    Brain.TryGetComponent(out UnityEngine.AI.NavMeshAgent agent) &&
-                    agent.isActiveAndEnabled &&
-                    agent.isOnNavMesh)
-                {
-                    UnityEngine.AI.NavMeshQueryFilter filter = new()
-                    {
-                        agentTypeID = agent.agentTypeID,
-                        areaMask = UnityEngine.AI.NavMesh.AllAreas
-                    };
-                    if (UnityEngine.AI.NavMesh.SamplePosition(Brain.FollowTarget.position, out UnityEngine.AI.NavMeshHit hit, 5f, filter))
-                    {
-                        Vector3 warpPosition = hit.position;
-                        warpPosition.y += agent.baseOffset;
-                        agent.Warp(warpPosition);
-                        return;
-                    }
-                }
-            }
-
             float maxMoveSpeed = _valueData.MoveSpeed + _extensionData.MoveSpeedMod;
             if (Brain.IsCompanion)
             {
                 maxMoveSpeed = Brain.GetCompanionFollowSpeed(maxMoveSpeed);
             }
 
-            Brain.AgentController.MoveToDest(Brain.OriginPosition, maxMoveSpeed, Brain.IsCompanion);
+            if (!Brain.IsCompanionDefending)
+                Brain.AgentController.MoveToDest(Brain.OriginPosition, maxMoveSpeed, Brain.IsCompanion);
 
             Vector3 horizontalVelocity = Brain.AgentController.CurrentMoveVelocity;
             horizontalVelocity.y = 0f;
@@ -86,6 +64,9 @@ namespace KoiAI.AI
         public override void ExitFeature()
         {
             Brain.AgentController.SetAutoBraking(true);
+            if (Brain.CurrentAIState == AIStateType.Chase && Brain.IsBossDodgeControllingMovement)
+                return;
+
             Brain.AgentController.StopMovement_Force();
             if (_animParamData && Brain.AIAnimator)
             {

@@ -121,7 +121,7 @@ namespace KoiAI.Health
             if(health && !_dicHealthBar.ContainsKey(health))
             {
                 HealthBarData healthBarData = health.HealthData.HealthBarData;
-                if (healthBarData)
+                if (healthBarData && healthBarData.HealthBarPrefab)
                 {
                     bool bGet = TryGetHealthBarParent(healthBarData.HealthBarType, out Transform parent);
                     if (bGet)

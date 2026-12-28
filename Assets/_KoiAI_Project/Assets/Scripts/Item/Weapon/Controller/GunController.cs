@@ -99,7 +99,7 @@ namespace KoiAI.Item
             BulletData bulletData = _gunData.BulletData;
             ulong id = gameObject.GetEntityULongID();
             BulletItem projectilePrefab = (BulletItem)bulletData.ItemPrefab;
-            PoolManager.Instance.AddPool<BulletItem>(id, projectilePrefab, bulletData.BulletPoolSize, PoolName.Projectile);
+            PoolManager.Instance.AddPool<BulletItem>(id, projectilePrefab, bulletData.BulletPoolSize, PoolName.Projectile, ownsInstances: true);
             PoolManager.Instance.TryGetPool<BulletItem>(id, out _pool);
             BulletItem[] bullets = _pool.GetAllInstanceArray();
             for (int i = 0; i < bullets.Length; i++)
@@ -196,21 +196,35 @@ namespace KoiAI.Item
                     return false;
                 }
             }
+            Vector3 attackerOrigin = GetAttackerOriginPosition();
+            uint attackSequence = NextAttackSequence();
             bulletItem.BulletController.SetInstigator(_ownerIdentity);
+            bulletItem.BulletController.SetAttackOrigin(attackerOrigin);
+            bulletItem.BulletController.SetAttackSequence(attackSequence);
             OnPlayFireEffect.Invoke();
 
             Transform shotOrigin = GetShotOrigin();
             Vector3 shotDirection;
+            Transform intendedTarget = null;
             if (overrideDirection.HasValue)
             {
                 shotDirection = overrideDirection.Value;
+                if (Physics.Raycast(shotOrigin.position, shotDirection, out RaycastHit dirHit, ShotRange, _targetLayerMask))
+                {
+                    intendedTarget = ResolveEnemyHealthTransform(dirHit.collider, _ownerIdentity);
+                }
             }
             else if (_isPlayerGun)
             {
                 Ray aimRay = _playerAimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-                Vector3 aimPoint = Physics.Raycast(aimRay, out RaycastHit aimHit, 500f, _targetLayerMask)
+                bool hasAimHit = Physics.Raycast(aimRay, out RaycastHit aimHit, ShotRange, _targetLayerMask);
+                Vector3 aimPoint = hasAimHit
                     ? aimHit.point
-                    : aimRay.GetPoint(500f);
+                    : aimRay.GetPoint(ShotRange);
+                if (hasAimHit)
+                {
+                    intendedTarget = ResolveEnemyHealthTransform(aimHit.collider, _ownerIdentity);
+                }
                 Vector3 toAimPoint = aimPoint - shotOrigin.position;
                 shotDirection = Vector3.Dot(toAimPoint, aimRay.direction) > 0f
                     ? toAimPoint.normalized
@@ -220,9 +234,10 @@ namespace KoiAI.Item
             {
                 shotDirection = shotOrigin.rotation * (Quaternion.Euler(_pitchAngle, _yawAngle, 0f) * Vector3.forward);
             }
+            NotifyAttackIntent(_ownerIdentity, intendedTarget, attackSequence, clearWhenNull: true);
             shotDirection = ApplySpread(shotDirection, shotOrigin.up, spreadAngle);
 
-            if (_isPlayerGun && _aimCameraPivot)
+            if (_isPlayerGun && !overrideDirection.HasValue && _aimCameraPivot)
             {
                 _aimCameraPivot.AddRecoil(
                     _gunData.RecoilVertical,
@@ -236,8 +251,8 @@ namespace KoiAI.Item
                 _gunData.FireImpulseData.PlayImpulse(shotOrigin.position, -shotDirection);
             }
 
-            Vector3 end = shotOrigin.position + shotDirection * 500f;
-            if(Physics.Raycast(shotOrigin.position, shotDirection, out RaycastHit hit, 500f, _targetLayerMask))
+            Vector3 end = shotOrigin.position + shotDirection * ShotRange;
+            if(Physics.Raycast(shotOrigin.position, shotDirection, out RaycastHit hit, ShotRange, _targetLayerMask))
             {
                 end = hit.point;
                 bool didHitTarget = bulletItem.BulletController.OnHit(hit);
@@ -283,6 +298,18 @@ namespace KoiAI.Item
             NotifyAimStateChanged(true);
             _pitchAngle = startPitchAngle;
             _yawAngle = startYawAngle;
+            if (_isPlayerGun && _playerAimCamera)
+            {
+                Ray aimRay = _playerAimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+                if (Physics.Raycast(aimRay, out RaycastHit aimHit, ShotRange, _targetLayerMask))
+                {
+                    Transform aimedEnemy = ResolveEnemyHealthTransform(aimHit.collider, _ownerIdentity);
+                    if (aimedEnemy)
+                    {
+                        NotifyAttackIntent(_ownerIdentity, aimedEnemy, NextAttackSequence(), clearWhenNull: false);
+                    }
+                }
+            }
         }
 
         public override void EndAiming()
@@ -376,6 +403,13 @@ namespace KoiAI.Item
             }
         }
 
+        internal void RestoreBossAmmo(int loaded, int reserve)
+        {
+            CancelReload();
+            _curBallCount = _curBallLoadCount = loaded;
+            _remainingBallCount = _remainingBallLoadCount = reserve;
+        }
+
         protected override void InitSkin()
         {
             if (_gunSkin)
@@ -415,6 +449,15 @@ namespace KoiAI.Item
         }
 
         public override bool IsFireLoading() => _isFireLoading;
+        internal const float ShotRange = 500f;
+
+        internal bool CanHitWithCompanionAim(Transform target, Vector3 aimPoint, Vector3 origin)
+        {
+            Vector3 direction = aimPoint - origin;
+            return Physics.Raycast(origin, direction.normalized, out RaycastHit hit, ShotRange, _targetLayerMask) &&
+                KoiAI.AI.AIBrain.IsSameTargetEntity(target, hit.transform);
+        }
+
         public GunData GunData => _gunData ? _gunData : GetWeaponData<GunData>();
         public int CurBallCount => _curBallCount;
         public int RemainingBallCount => _remainingBallCount;

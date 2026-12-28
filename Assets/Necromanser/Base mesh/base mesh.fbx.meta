@@ -1,0 +1,6243 @@
+fileFormatVersion: 2
+guid: 91f1429de22af07499ab3cf82c83112a
+AssetOrigin:
+  serializedVersion: 1
+  productId: 141423
+  packageName: Necromancer low
+  packageVersion: 1.0
+  assetPath: Assets/Necromanser/Base mesh/base mesh.fbx
+  uploadId: 298344
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable:
+  - first:
+      1: 100000
+    second: //RootNode
+  - first:
+      1: 100002
+    second: Body1
+  - first:
+      1: 100004
+    second: Body10
+  - first:
+      1: 100006
+    second: Body100
+  - first:
+      1: 100008
+    second: Body101
+  - first:
+      1: 100010
+    second: Body102
+  - first:
+      1: 100012
+    second: Body103
+  - first:
+      1: 100014
+    second: Body104
+  - first:
+      1: 100016
+    second: Body105
+  - first:
+      1: 100018
+    second: Body106
+  - first:
+      1: 100020
+    second: Body107
+  - first:
+      1: 100022
+    second: Body108
+  - first:
+      1: 100024
+    second: Body109
+  - first:
+      1: 100026
+    second: Body11
+  - first:
+      1: 100028
+    second: Body110
+  - first:
+      1: 100030
+    second: Body111
+  - first:
+      1: 100032
+    second: Body112
+  - first:
+      1: 100034
+    second: Body113
+  - first:
+      1: 100036
+    second: Body114
+  - first:
+      1: 100038
+    second: Body115
+  - first:
+      1: 100040
+    second: Body116
+  - first:
+      1: 100042
+    second: Body117
+  - first:
+      1: 100044
+    second: Body118
+  - first:
+      1: 100046
+    second: Body119
+  - first:
+      1: 100048
+    second: Body12
+  - first:
+      1: 100050
+    second: Body120
+  - first:
+      1: 100052
+    second: Body121
+  - first:
+      1: 100054
+    second: Body122
+  - first:
+      1: 100056
+    second: Body123
+  - first:
+      1: 100058
+    second: Body124
+  - first:
+      1: 100060
+    second: Body125
+  - first:
+      1: 100062
+    second: Body126
+  - first:
+      1: 100064
+    second: Body13
+  - first:
+      1: 100066
+    second: Body14
+  - first:
+      1: 100068
+    second: Body15
+  - first:
+      1: 100070
+    second: Body16
+  - first:
+      1: 100072
+    second: Body17
+  - first:
+      1: 100074
+    second: Body18
+  - first:
+      1: 100076
+    second: Body19
+  - first:
+      1: 100078
+    second: Body2
+  - first:
+      1: 100080
+    second: Body20
+  - first:
+      1: 100082
+    second: Body21
+  - first:
+      1: 100084
+    second: Body22
+  - first:
+      1: 100086
+    second: Body23
+  - first:
+      1: 100088
+    second: Body24
+  - first:
+      1: 100090
+    second: Body25
+  - first:
+      1: 100092
+    second: Body26
+  - first:
+      1: 100094
+    second: Body27
+  - first:
+      1: 100096
+    second: Body28
+  - first:
+      1: 100098
+    second: Body29
+  - first:
+      1: 100100
+    second: Body3
+  - first:
+      1: 100102
+    second: Body30
+  - first:
+      1: 100104
+    second: Body31
+  - first:
+      1: 100106
+    second: Body32
+  - first:
+      1: 100108
+    second: Body33
+  - first:
+      1: 100110
+    second: Body34
+  - first:
+      1: 100112
+    second: Body35
+  - first:
+      1: 100114
+    second: Body36
+  - first:
+      1: 100116
+    second: Body37
+  - first:
+      1: 100118
+    second: Body38
+  - first:
+      1: 100120
+    second: Body39
+  - first:
+      1: 100122
+    second: Body4
+  - first:
+      1: 100124
+    second: Body40
+  - first:
+      1: 100126
+    second: Body41
+  - first:
+      1: 100128
+    second: Body42
+  - first:
+      1: 100130
+    second: Body43
+  - first:
+      1: 100132
+    second: Body44
+  - first:
+      1: 100134
+    second: Body45
+  - first:
+      1: 100136
+    second: Body46
+  - first:
+      1: 100138
+    second: Body47
+  - first:
+      1: 100140
+    second: Body48
+  - first:
+      1: 100142
+    second: Body49
+  - first:
+      1: 100144
+    second: Body5
+  - first:
+      1: 100146
+    second: Body50
+  - first:
+      1: 100148
+    second: Body51
+  - first:
+      1: 100150
+    second: Body52
+  - first:
+      1: 100152
+    second: Body53
+  - first:
+      1: 100154
+    second: Body54
+  - first:
+      1: 100156
+    second: Body55
+  - first:
+      1: 100158
+    second: Body56
+  - first:
+      1: 100160
+    second: Body57
+  - first:
+      1: 100162
+    second: Body58
+  - first:
+      1: 100164
+    second: Body59
+  - first:
+      1: 100166
+    second: Body6
+  - first:
+      1: 100168
+    second: Body60
+  - first:
+      1: 100170
+    second: Body61
+  - first:
+      1: 100172
+    second: Body62
+  - first:
+      1: 100174
+    second: Body63
+  - first:
+      1: 100176
+    second: Body64
+  - first:
+      1: 100178
+    second: Body65
+  - first:
+      1: 100180
+    second: Body66
+  - first:
+      1: 100182
+    second: Body67
+  - first:
+      1: 100184
+    second: Body68
+  - first:
+      1: 100186
+    second: Body69
+  - first:
+      1: 100188
+    second: Body7
+  - first:
+      1: 100190
+    second: Body70
+  - first:
+      1: 100192
+    second: Body71
+  - first:
+      1: 100194
+    second: Body72
+  - first:
+      1: 100196
+    second: Body73
+  - first:
+      1: 100198
+    second: Body74
+  - first:
+      1: 100200
+    second: Body75
+  - first:
+      1: 100202
+    second: Body76
+  - first:
+      1: 100204
+    second: Body77
+  - first:
+      1: 100206
+    second: Body78
+  - first:
+      1: 100208
+    second: Body79
+  - first:
+      1: 100210
+    second: Body8
+  - first:
+      1: 100212
+    second: Body80
+  - first:
+      1: 100214
+    second: Body81
+  - first:
+      1: 100216
+    second: Body82
+  - first:
+      1: 100218
+    second: Body83
+  - first:
+      1: 100220
+    second: Body84
+  - first:
+      1: 100222
+    second: Body85
+  - first:
+      1: 100224
+    second: Body86
+  - first:
+      1: 100226
+    second: Body87
+  - first:
+      1: 100228
+    second: Body88
+  - first:
+      1: 100230
+    second: Body89
+  - first:
+      1: 100232
+    second: Body9
+  - first:
+      1: 100234
+    second: Body90
+  - first:
+      1: 100236
+    second: Body91
+  - first:
+      1: 100238
+    second: Body92
+  - first:
+      1: 100240
+    second: Body93
+  - first:
+      1: 100242
+    second: Body94
+  - first:
+      1: 100244
+    second: Body95
+  - first:
+      1: 100246
+    second: Body96
+  - first:
+      1: 100248
+    second: Body97
+  - first:
+      1: 100250
+    second: Body98
+  - first:
+      1: 100252
+    second: Body99
+  - first:
+      1: 100254
+    second: group1
+  - first:
+      1: 100256
+    second: ikHandle1
+  - first:
+      1: 100258
+    second: ikHandle2
+  - first:
+      1: 100260
+    second: ikHandle4
+  - first:
+      1: 100262
+    second: ikHandle5
+  - first:
+      1: 100264
+    second: Necromancer_chain_left_1
+  - first:
+      1: 100266
+    second: Necromancer_chain_left_2
+  - first:
+      1: 100268
+    second: Necromancer_chain_left_3
+  - first:
+      1: 100270
+    second: Necromancer_chain_left_4
+  - first:
+      1: 100272
+    second: Necromancer_chain_left_5
+  - first:
+      1: 100274
+    second: Necromancer_chain_left_6
+  - first:
+      1: 100276
+    second: Necromancer_chain_left_7
+  - first:
+      1: 100278
+    second: Necromancer_chain_left_long_1
+  - first:
+      1: 100280
+    second: Necromancer_chain_left_long_10
+  - first:
+      1: 100282
+    second: Necromancer_chain_left_long_11
+  - first:
+      1: 100284
+    second: Necromancer_chain_left_long_12
+  - first:
+      1: 100286
+    second: Necromancer_chain_left_long_13
+  - first:
+      1: 100288
+    second: Necromancer_chain_left_long_14
+  - first:
+      1: 100290
+    second: Necromancer_chain_left_long_15
+  - first:
+      1: 100292
+    second: Necromancer_chain_left_long_16
+  - first:
+      1: 100294
+    second: Necromancer_chain_left_long_17
+  - first:
+      1: 100296
+    second: Necromancer_chain_left_long_18
+  - first:
+      1: 100298
+    second: Necromancer_chain_left_long_19
+  - first:
+      1: 100300
+    second: Necromancer_chain_left_long_2
+  - first:
+      1: 100302
+    second: Necromancer_chain_left_long_20
+  - first:
+      1: 100304
+    second: Necromancer_chain_left_long_21
+  - first:
+      1: 100306
+    second: Necromancer_chain_left_long_22
+  - first:
+      1: 100308
+    second: Necromancer_chain_left_long_3
+  - first:
+      1: 100310
+    second: Necromancer_chain_left_long_4
+  - first:
+      1: 100312
+    second: Necromancer_chain_left_long_5
+  - first:
+      1: 100314
+    second: Necromancer_chain_left_long_6
+  - first:
+      1: 100316
+    second: Necromancer_chain_left_long_7
+  - first:
+      1: 100318
+    second: Necromancer_chain_left_long_8
+  - first:
+      1: 100320
+    second: Necromancer_chain_left_long_9
+  - first:
+      1: 100322
+    second: Necromancer_chain_right_1
+  - first:
+      1: 100324
+    second: Necromancer_chain_right_2
+  - first:
+      1: 100326
+    second: Necromancer_chain_right_3
+  - first:
+      1: 100328
+    second: Necromancer_chain_right_4
+  - first:
+      1: 100330
+    second: Necromancer_chain_right_5
+  - first:
+      1: 100332
+    second: Necromancer_chain_right_6
+  - first:
+      1: 100334
+    second: Necromancer_chain_right_7
+  - first:
+      1: 100336
+    second: Necromancer_chain_right_long_1
+  - first:
+      1: 100338
+    second: Necromancer_chain_right_long_10
+  - first:
+      1: 100340
+    second: Necromancer_chain_right_long_11
+  - first:
+      1: 100342
+    second: Necromancer_chain_right_long_12
+  - first:
+      1: 100344
+    second: Necromancer_chain_right_long_13
+  - first:
+      1: 100346
+    second: Necromancer_chain_right_long_14
+  - first:
+      1: 100348
+    second: Necromancer_chain_right_long_15
+  - first:
+      1: 100350
+    second: Necromancer_chain_right_long_16
+  - first:
+      1: 100352
+    second: Necromancer_chain_right_long_17
+  - first:
+      1: 100354
+    second: Necromancer_chain_right_long_18
+  - first:
+      1: 100356
+    second: Necromancer_chain_right_long_19
+  - first:
+      1: 100358
+    second: Necromancer_chain_right_long_2
+  - first:
+      1: 100360
+    second: Necromancer_chain_right_long_20
+  - first:
+      1: 100362
+    second: Necromancer_chain_right_long_21
+  - first:
+      1: 100364
+    second: Necromancer_chain_right_long_22
+  - first:
+      1: 100366
+    second: Necromancer_chain_right_long_3
+  - first:
+      1: 100368
+    second: Necromancer_chain_right_long_4
+  - first:
+      1: 100370
+    second: Necromancer_chain_right_long_5
+  - first:
+      1: 100372
+    second: Necromancer_chain_right_long_6
+  - first:
+      1: 100374
+    second: Necromancer_chain_right_long_7
+  - first:
+      1: 100376
+    second: Necromancer_chain_right_long_8
+  - first:
+      1: 100378
+    second: Necromancer_chain_right_long_9
+  - first:
+      1: 100380
+    second: Necromancer_chain_scull_left_1
+  - first:
+      1: 100382
+    second: Necromancer_chain_scull_left_10
+  - first:
+      1: 100384
+    second: Necromancer_chain_scull_left_11
+  - first:
+      1: 100386
+    second: Necromancer_chain_scull_left_12
+  - first:
+      1: 100388
+    second: Necromancer_chain_scull_left_13
+  - first:
+      1: 100390
+    second: Necromancer_chain_scull_left_14
+  - first:
+      1: 100392
+    second: Necromancer_chain_scull_left_15
+  - first:
+      1: 100394
+    second: Necromancer_chain_scull_left_16
+  - first:
+      1: 100396
+    second: Necromancer_chain_scull_left_17
+  - first:
+      1: 100398
+    second: Necromancer_chain_scull_left_2
+  - first:
+      1: 100400
+    second: Necromancer_chain_scull_left_3
+  - first:
+      1: 100402
+    second: Necromancer_chain_scull_left_4
+  - first:
+      1: 100404
+    second: Necromancer_chain_scull_left_5
+  - first:
+      1: 100406
+    second: Necromancer_chain_scull_left_6
+  - first:
+      1: 100408
+    second: Necromancer_chain_scull_left_7
+  - first:
+      1: 100410
+    second: Necromancer_chain_scull_left_8
+  - first:
+      1: 100412
+    second: Necromancer_chain_scull_left_9
+  - first:
+      1: 100414
+    second: Necromancer_chain_scull_right_1
+  - first:
+      1: 100416
+    second: Necromancer_chain_scull_right_10
+  - first:
+      1: 100418
+    second: Necromancer_chain_scull_right_11
+  - first:
+      1: 100420
+    second: Necromancer_chain_scull_right_12
+  - first:
+      1: 100422
+    second: Necromancer_chain_scull_right_13
+  - first:
+      1: 100424
+    second: Necromancer_chain_scull_right_14
+  - first:
+      1: 100426
+    second: Necromancer_chain_scull_right_15
+  - first:
+      1: 100428
+    second: Necromancer_chain_scull_right_16
+  - first:
+      1: 100430
+    second: Necromancer_chain_scull_right_2
+  - first:
+      1: 100432
+    second: Necromancer_chain_scull_right_3
+  - first:
+      1: 100434
+    second: Necromancer_chain_scull_right_4
+  - first:
+      1: 100436
+    second: Necromancer_chain_scull_right_5
+  - first:
+      1: 100438
+    second: Necromancer_chain_scull_right_6
+  - first:
+      1: 100440
+    second: Necromancer_chain_scull_right_7
+  - first:
+      1: 100442
+    second: Necromancer_chain_scull_right_8
+  - first:
+      1: 100444
+    second: Necromancer_chain_scull_right_9
+  - first:
+      1: 100446
+    second: Necromancer_Ctrl_ChestEndEffector
+  - first:
+      1: 100448
+    second: Necromancer_Ctrl_ChestOriginEffector
+  - first:
+      1: 100450
+    second: Necromancer_Ctrl_Head
+  - first:
+      1: 100452
+    second: Necromancer_Ctrl_HeadEffector
+  - first:
+      1: 100454
+    second: Necromancer_Ctrl_Hips
+  - first:
+      1: 100456
+    second: Necromancer_Ctrl_HipsEffector
+  - first:
+      1: 100458
+    second: Necromancer_Ctrl_LeftAnkleEffector
+  - first:
+      1: 100460
+    second: Necromancer_Ctrl_LeftArm
+  - first:
+      1: 100462
+    second: Necromancer_Ctrl_LeftElbowEffector
+  - first:
+      1: 100464
+    second: Necromancer_Ctrl_LeftFoot
+  - first:
+      1: 100466
+    second: Necromancer_Ctrl_LeftFootEffector
+  - first:
+      1: 100468
+    second: Necromancer_Ctrl_LeftForeArm
+  - first:
+      1: 100470
+    second: Necromancer_Ctrl_LeftHand
+  - first:
+      1: 100472
+    second: Necromancer_Ctrl_LeftHandIndex1
+  - first:
+      1: 100474
+    second: Necromancer_Ctrl_LeftHandIndex2
+  - first:
+      1: 100476
+    second: Necromancer_Ctrl_LeftHandIndex3
+  - first:
+      1: 100478
+    second: Necromancer_Ctrl_LeftHandIndex4
+  - first:
+      1: 100480
+    second: Necromancer_Ctrl_LeftHandIndexEffector
+  - first:
+      1: 100482
+    second: Necromancer_Ctrl_LeftHandMiddle1
+  - first:
+      1: 100484
+    second: Necromancer_Ctrl_LeftHandMiddle2
+  - first:
+      1: 100486
+    second: Necromancer_Ctrl_LeftHandMiddle3
+  - first:
+      1: 100488
+    second: Necromancer_Ctrl_LeftHandMiddle4
+  - first:
+      1: 100490
+    second: Necromancer_Ctrl_LeftHandMiddleEffector
+  - first:
+      1: 100492
+    second: Necromancer_Ctrl_LeftHandPinky1
+  - first:
+      1: 100494
+    second: Necromancer_Ctrl_LeftHandPinky2
+  - first:
+      1: 100496
+    second: Necromancer_Ctrl_LeftHandPinky3
+  - first:
+      1: 100498
+    second: Necromancer_Ctrl_LeftHandPinky4
+  - first:
+      1: 100500
+    second: Necromancer_Ctrl_LeftHandPinkyEffector
+  - first:
+      1: 100502
+    second: Necromancer_Ctrl_LeftHandRing1
+  - first:
+      1: 100504
+    second: Necromancer_Ctrl_LeftHandRing2
+  - first:
+      1: 100506
+    second: Necromancer_Ctrl_LeftHandRing3
+  - first:
+      1: 100508
+    second: Necromancer_Ctrl_LeftHandRing4
+  - first:
+      1: 100510
+    second: Necromancer_Ctrl_LeftHandRingEffector
+  - first:
+      1: 100512
+    second: Necromancer_Ctrl_LeftHandThumb1
+  - first:
+      1: 100514
+    second: Necromancer_Ctrl_LeftHandThumb2
+  - first:
+      1: 100516
+    second: Necromancer_Ctrl_LeftHandThumb3
+  - first:
+      1: 100518
+    second: Necromancer_Ctrl_LeftHandThumb4
+  - first:
+      1: 100520
+    second: Necromancer_Ctrl_LeftHandThumbEffector
+  - first:
+      1: 100522
+    second: Necromancer_Ctrl_LeftHipEffector
+  - first:
+      1: 100524
+    second: Necromancer_Ctrl_LeftKneeEffector
+  - first:
+      1: 100526
+    second: Necromancer_Ctrl_LeftLeg
+  - first:
+      1: 100528
+    second: Necromancer_Ctrl_LeftShoulder
+  - first:
+      1: 100530
+    second: Necromancer_Ctrl_LeftShoulderEffector
+  - first:
+      1: 100532
+    second: Necromancer_Ctrl_LeftToeBase
+  - first:
+      1: 100534
+    second: Necromancer_Ctrl_LeftUpLeg
+  - first:
+      1: 100536
+    second: Necromancer_Ctrl_LeftWristEffector
+  - first:
+      1: 100538
+    second: Necromancer_Ctrl_Neck
+  - first:
+      1: 100540
+    second: Necromancer_Ctrl_Reference
+  - first:
+      1: 100542
+    second: Necromancer_Ctrl_RightAnkleEffector
+  - first:
+      1: 100544
+    second: Necromancer_Ctrl_RightArm
+  - first:
+      1: 100546
+    second: Necromancer_Ctrl_RightElbowEffector
+  - first:
+      1: 100548
+    second: Necromancer_Ctrl_RightFoot
+  - first:
+      1: 100550
+    second: Necromancer_Ctrl_RightFootEffector
+  - first:
+      1: 100552
+    second: Necromancer_Ctrl_RightForeArm
+  - first:
+      1: 100554
+    second: Necromancer_Ctrl_RightHand
+  - first:
+      1: 100556
+    second: Necromancer_Ctrl_RightHandIndex1
+  - first:
+      1: 100558
+    second: Necromancer_Ctrl_RightHandIndex2
+  - first:
+      1: 100560
+    second: Necromancer_Ctrl_RightHandIndex3
+  - first:
+      1: 100562
+    second: Necromancer_Ctrl_RightHandIndex4
+  - first:
+      1: 100564
+    second: Necromancer_Ctrl_RightHandIndexEffector
+  - first:
+      1: 100566
+    second: Necromancer_Ctrl_RightHandMiddle1
+  - first:
+      1: 100568
+    second: Necromancer_Ctrl_RightHandMiddle2
+  - first:
+      1: 100570
+    second: Necromancer_Ctrl_RightHandMiddle3
+  - first:
+      1: 100572
+    second: Necromancer_Ctrl_RightHandMiddle4
+  - first:
+      1: 100574
+    second: Necromancer_Ctrl_RightHandMiddleEffector
+  - first:
+      1: 100576
+    second: Necromancer_Ctrl_RightHandPinky1
+  - first:
+      1: 100578
+    second: Necromancer_Ctrl_RightHandPinky2
+  - first:
+      1: 100580
+    second: Necromancer_Ctrl_RightHandPinky3
+  - first:
+      1: 100582
+    second: Necromancer_Ctrl_RightHandPinky4
+  - first:
+      1: 100584
+    second: Necromancer_Ctrl_RightHandPinkyEffector
+  - first:
+      1: 100586
+    second: Necromancer_Ctrl_RightHandRing1
+  - first:
+      1: 100588
+    second: Necromancer_Ctrl_RightHandRing2
+  - first:
+      1: 100590
+    second: Necromancer_Ctrl_RightHandRing3
+  - first:
+      1: 100592
+    second: Necromancer_Ctrl_RightHandRing4
+  - first:
+      1: 100594
+    second: Necromancer_Ctrl_RightHandRingEffector
+  - first:
+      1: 100596
+    second: Necromancer_Ctrl_RightHandThumb1
+  - first:
+      1: 100598
+    second: Necromancer_Ctrl_RightHandThumb2
+  - first:
+      1: 100600
+    second: Necromancer_Ctrl_RightHandThumb3
+  - first:
+      1: 100602
+    second: Necromancer_Ctrl_RightHandThumb4
+  - first:
+      1: 100604
+    second: Necromancer_Ctrl_RightHandThumbEffector
+  - first:
+      1: 100606
+    second: Necromancer_Ctrl_RightHipEffector
+  - first:
+      1: 100608
+    second: Necromancer_Ctrl_RightKneeEffector
+  - first:
+      1: 100610
+    second: Necromancer_Ctrl_RightLeg
+  - first:
+      1: 100612
+    second: Necromancer_Ctrl_RightShoulder
+  - first:
+      1: 100614
+    second: Necromancer_Ctrl_RightShoulderEffector
+  - first:
+      1: 100616
+    second: Necromancer_Ctrl_RightToeBase
+  - first:
+      1: 100618
+    second: Necromancer_Ctrl_RightUpLeg
+  - first:
+      1: 100620
+    second: Necromancer_Ctrl_RightWristEffector
+  - first:
+      1: 100622
+    second: Necromancer_Ctrl_Spine
+  - first:
+      1: 100624
+    second: Necromancer_Ctrl_Spine1
+  - first:
+      1: 100626
+    second: Necromancer_Ctrl_Spine2
+  - first:
+      1: 100628
+    second: Necromancer_front_shield_1
+  - first:
+      1: 100630
+    second: Necromancer_front_shield_2
+  - first:
+      1: 100632
+    second: Necromancer_Head
+  - first:
+      1: 100634
+    second: Necromancer_Head_back_colchuga_1
+  - first:
+      1: 100636
+    second: Necromancer_Head_back_colchuga_2
+  - first:
+      1: 100638
+    second: Necromancer_Head_back_colchuga_3
+  - first:
+      1: 100640
+    second: Necromancer_Head_left_colchuga_1
+  - first:
+      1: 100642
+    second: Necromancer_Head_left_colchuga_2
+  - first:
+      1: 100644
+    second: Necromancer_Head_left_colchuga_3
+  - first:
+      1: 100646
+    second: Necromancer_Head_right_colchuga_1
+  - first:
+      1: 100648
+    second: Necromancer_Head_right_colchuga_2
+  - first:
+      1: 100650
+    second: Necromancer_Head_right_colchuga_3
+  - first:
+      1: 100652
+    second: Necromancer_Head_sceleton_1
+  - first:
+      1: 100654
+    second: Necromancer_Head_sceleton_10
+  - first:
+      1: 100656
+    second: Necromancer_Head_sceleton_11
+  - first:
+      1: 100658
+    second: Necromancer_Head_sceleton_12
+  - first:
+      1: 100660
+    second: Necromancer_Head_sceleton_13
+  - first:
+      1: 100662
+    second: Necromancer_Head_sceleton_14
+  - first:
+      1: 100664
+    second: Necromancer_Head_sceleton_15
+  - first:
+      1: 100666
+    second: Necromancer_Head_sceleton_16
+  - first:
+      1: 100668
+    second: Necromancer_Head_sceleton_17
+  - first:
+      1: 100670
+    second: Necromancer_Head_sceleton_18
+  - first:
+      1: 100672
+    second: Necromancer_Head_sceleton_19
+  - first:
+      1: 100674
+    second: Necromancer_Head_sceleton_2
+  - first:
+      1: 100676
+    second: Necromancer_Head_sceleton_20
+  - first:
+      1: 100678
+    second: Necromancer_Head_sceleton_21
+  - first:
+      1: 100680
+    second: Necromancer_Head_sceleton_3
+  - first:
+      1: 100682
+    second: Necromancer_Head_sceleton_4
+  - first:
+      1: 100684
+    second: Necromancer_Head_sceleton_5
+  - first:
+      1: 100686
+    second: Necromancer_Head_sceleton_6
+  - first:
+      1: 100688
+    second: Necromancer_Head_sceleton_7
+  - first:
+      1: 100690
+    second: Necromancer_Head_sceleton_8
+  - first:
+      1: 100692
+    second: Necromancer_Head_sceleton_9
+  - first:
+      1: 100694
+    second: Necromancer_Hips
+  - first:
+      1: 100696
+    second: Necromancer_LeftArm
+  - first:
+      1: 100698
+    second: Necromancer_LeftFoot
+  - first:
+      1: 100700
+    second: Necromancer_LeftForeArm
+  - first:
+      1: 100702
+    second: Necromancer_LeftHand
+  - first:
+      1: 100704
+    second: Necromancer_LeftHandIndex1
+  - first:
+      1: 100706
+    second: Necromancer_LeftHandIndex2
+  - first:
+      1: 100708
+    second: Necromancer_LeftHandIndex3
+  - first:
+      1: 100710
+    second: Necromancer_LeftHandIndex4
+  - first:
+      1: 100712
+    second: Necromancer_LeftHandMiddle1
+  - first:
+      1: 100714
+    second: Necromancer_LeftHandMiddle2
+  - first:
+      1: 100716
+    second: Necromancer_LeftHandMiddle3
+  - first:
+      1: 100718
+    second: Necromancer_LeftHandMiddle4
+  - first:
+      1: 100720
+    second: Necromancer_LeftHandPinky1
+  - first:
+      1: 100722
+    second: Necromancer_LeftHandPinky2
+  - first:
+      1: 100724
+    second: Necromancer_LeftHandPinky3
+  - first:
+      1: 100726
+    second: Necromancer_LeftHandPinky4
+  - first:
+      1: 100728
+    second: Necromancer_LeftHandRing1
+  - first:
+      1: 100730
+    second: Necromancer_LeftHandRing2
+  - first:
+      1: 100732
+    second: Necromancer_LeftHandRing3
+  - first:
+      1: 100734
+    second: Necromancer_LeftHandRing4
+  - first:
+      1: 100736
+    second: Necromancer_LeftHandThumb1
+  - first:
+      1: 100738
+    second: Necromancer_LeftHandThumb2
+  - first:
+      1: 100740
+    second: Necromancer_LeftHandThumb3
+  - first:
+      1: 100742
+    second: Necromancer_LeftHandThumb4
+  - first:
+      1: 100744
+    second: Necromancer_LeftLeg
+  - first:
+      1: 100746
+    second: Necromancer_LeftShoulder
+  - first:
+      1: 100748
+    second: Necromancer_LeftToeBase
+  - first:
+      1: 100750
+    second: Necromancer_LeftUpLeg
+  - first:
+      1: 100752
+    second: Necromancer_Neck
+  - first:
+      1: 100754
+    second: Necromancer_Reference
+  - first:
+      1: 100756
+    second: Necromancer_RightArm
+  - first:
+      1: 100758
+    second: Necromancer_RightFoot
+  - first:
+      1: 100760
+    second: Necromancer_RightForeArm
+  - first:
+      1: 100762
+    second: Necromancer_RightHand
+  - first:
+      1: 100764
+    second: Necromancer_RightHandIndex1
+  - first:
+      1: 100766
+    second: Necromancer_RightHandIndex2
+  - first:
+      1: 100768
+    second: Necromancer_RightHandIndex3
+  - first:
+      1: 100770
+    second: Necromancer_RightHandIndex4
+  - first:
+      1: 100772
+    second: Necromancer_RightHandMiddle1
+  - first:
+      1: 100774
+    second: Necromancer_RightHandMiddle2
+  - first:
+      1: 100776
+    second: Necromancer_RightHandMiddle3
+  - first:
+      1: 100778
+    second: Necromancer_RightHandMiddle4
+  - first:
+      1: 100780
+    second: Necromancer_RightHandPinky1
+  - first:
+      1: 100782
+    second: Necromancer_RightHandPinky2
+  - first:
+      1: 100784
+    second: Necromancer_RightHandPinky3
+  - first:
+      1: 100786
+    second: Necromancer_RightHandPinky4
+  - first:
+      1: 100788
+    second: Necromancer_RightHandRing1
+  - first:
+      1: 100790
+    second: Necromancer_RightHandRing2
+  - first:
+      1: 100792
+    second: Necromancer_RightHandRing3
+  - first:
+      1: 100794
+    second: Necromancer_RightHandRing4
+  - first:
+      1: 100796
+    second: Necromancer_RightHandThumb1
+  - first:
+      1: 100798
+    second: Necromancer_RightHandThumb2
+  - first:
+      1: 100800
+    second: Necromancer_RightHandThumb3
+  - first:
+      1: 100802
+    second: Necromancer_RightHandThumb4
+  - first:
+      1: 100804
+    second: Necromancer_RightLeg
+  - first:
+      1: 100806
+    second: Necromancer_RightShoulder
+  - first:
+      1: 100808
+    second: Necromancer_RightToeBase
+  - first:
+      1: 100810
+    second: Necromancer_RightUpLeg
+  - first:
+      1: 100812
+    second: Necromancer_scull_left_1
+  - first:
+      1: 100814
+    second: Necromancer_scull_left_2
+  - first:
+      1: 100816
+    second: Necromancer_scull_mid_1
+  - first:
+      1: 100818
+    second: Necromancer_scull_mid_2
+  - first:
+      1: 100820
+    second: Necromancer_scull_right_1
+  - first:
+      1: 100822
+    second: Necromancer_scull_right_2
+  - first:
+      1: 100824
+    second: Necromancer_shtandart_centre
+  - first:
+      1: 100826
+    second: Necromancer_shtandart_left
+  - first:
+      1: 100828
+    second: Necromancer_shtandart_right
+  - first:
+      1: 100830
+    second: Necromancer_Spine
+  - first:
+      1: 100832
+    second: Necromancer_Spine1
+  - first:
+      1: 100834
+    second: Necromancer_Spine2
+  - first:
+      1: 100836
+    second: Necromancer_toga_centre_back_1
+  - first:
+      1: 100838
+    second: Necromancer_toga_centre_back_2
+  - first:
+      1: 100840
+    second: Necromancer_toga_centre_back_3
+  - first:
+      1: 100842
+    second: Necromancer_toga_front_1
+  - first:
+      1: 100844
+    second: Necromancer_toga_front_2
+  - first:
+      1: 100846
+    second: Necromancer_toga_front_3
+  - first:
+      1: 100848
+    second: Necromancer_toga_left_1
+  - first:
+      1: 100850
+    second: Necromancer_toga_left_2
+  - first:
+      1: 100852
+    second: Necromancer_toga_left_3
+  - first:
+      1: 100854
+    second: Necromancer_toga_left_4
+  - first:
+      1: 100856
+    second: Necromancer_toga_left_back_1
+  - first:
+      1: 100858
+    second: Necromancer_toga_left_back_2
+  - first:
+      1: 100860
+    second: Necromancer_toga_left_back_3
+  - first:
+      1: 100862
+    second: Necromancer_toga_left_back_4
+  - first:
+      1: 100864
+    second: Necromancer_toga_left_front_1
+  - first:
+      1: 100866
+    second: Necromancer_toga_left_front_2
+  - first:
+      1: 100868
+    second: Necromancer_toga_left_front_3
+  - first:
+      1: 100870
+    second: Necromancer_toga_right_1
+  - first:
+      1: 100872
+    second: Necromancer_toga_right_2
+  - first:
+      1: 100874
+    second: Necromancer_toga_right_3
+  - first:
+      1: 100876
+    second: Necromancer_toga_right_back_1
+  - first:
+      1: 100878
+    second: Necromancer_toga_right_back_2
+  - first:
+      1: 100880
+    second: Necromancer_toga_right_back_3
+  - first:
+      1: 100882
+    second: Necromancer_toga_right_front_1
+  - first:
+      1: 100884
+    second: Necromancer_toga_right_front_2
+  - first:
+      1: 100886
+    second: Necromancer_toga_right_front_3
+  - first:
+      1: 100888
+    second: scythe_1
+  - first:
+      1: 100890
+    second: scythe_2
+  - first:
+      1: 100892
+    second: transform1
+  - first:
+      1: 100894
+    second: Weapon1
+  - first:
+      4: 400000
+    second: //RootNode
+  - first:
+      4: 400002
+    second: Body1
+  - first:
+      4: 400004
+    second: Body10
+  - first:
+      4: 400006
+    second: Body100
+  - first:
+      4: 400008
+    second: Body101
+  - first:
+      4: 400010
+    second: Body102
+  - first:
+      4: 400012
+    second: Body103
+  - first:
+      4: 400014
+    second: Body104
+  - first:
+      4: 400016
+    second: Body105
+  - first:
+      4: 400018
+    second: Body106
+  - first:
+      4: 400020
+    second: Body107
+  - first:
+      4: 400022
+    second: Body108
+  - first:
+      4: 400024
+    second: Body109
+  - first:
+      4: 400026
+    second: Body11
+  - first:
+      4: 400028
+    second: Body110
+  - first:
+      4: 400030
+    second: Body111
+  - first:
+      4: 400032
+    second: Body112
+  - first:
+      4: 400034
+    second: Body113
+  - first:
+      4: 400036
+    second: Body114
+  - first:
+      4: 400038
+    second: Body115
+  - first:
+      4: 400040
+    second: Body116
+  - first:
+      4: 400042
+    second: Body117
+  - first:
+      4: 400044
+    second: Body118
+  - first:
+      4: 400046
+    second: Body119
+  - first:
+      4: 400048
+    second: Body12
+  - first:
+      4: 400050
+    second: Body120
+  - first:
+      4: 400052
+    second: Body121
+  - first:
+      4: 400054
+    second: Body122
+  - first:
+      4: 400056
+    second: Body123
+  - first:
+      4: 400058
+    second: Body124
+  - first:
+      4: 400060
+    second: Body125
+  - first:
+      4: 400062
+    second: Body126
+  - first:
+      4: 400064
+    second: Body13
+  - first:
+      4: 400066
+    second: Body14
+  - first:
+      4: 400068
+    second: Body15
+  - first:
+      4: 400070
+    second: Body16
+  - first:
+      4: 400072
+    second: Body17
+  - first:
+      4: 400074
+    second: Body18
+  - first:
+      4: 400076
+    second: Body19
+  - first:
+      4: 400078
+    second: Body2
+  - first:
+      4: 400080
+    second: Body20
+  - first:
+      4: 400082
+    second: Body21
+  - first:
+      4: 400084
+    second: Body22
+  - first:
+      4: 400086
+    second: Body23
+  - first:
+      4: 400088
+    second: Body24
+  - first:
+      4: 400090
+    second: Body25
+  - first:
+      4: 400092
+    second: Body26
+  - first:
+      4: 400094
+    second: Body27
+  - first:
+      4: 400096
+    second: Body28
+  - first:
+      4: 400098
+    second: Body29
+  - first:
+      4: 400100
+    second: Body3
+  - first:
+      4: 400102
+    second: Body30
+  - first:
+      4: 400104
+    second: Body31
+  - first:
+      4: 400106
+    second: Body32
+  - first:
+      4: 400108
+    second: Body33
+  - first:
+      4: 400110
+    second: Body34
+  - first:
+      4: 400112
+    second: Body35
+  - first:
+      4: 400114
+    second: Body36
+  - first:
+      4: 400116
+    second: Body37
+  - first:
+      4: 400118
+    second: Body38
+  - first:
+      4: 400120
+    second: Body39
+  - first:
+      4: 400122
+    second: Body4
+  - first:
+      4: 400124
+    second: Body40
+  - first:
+      4: 400126
+    second: Body41
+  - first:
+      4: 400128
+    second: Body42
+  - first:
+      4: 400130
+    second: Body43
+  - first:
+      4: 400132
+    second: Body44
+  - first:
+      4: 400134
+    second: Body45
+  - first:
+      4: 400136
+    second: Body46
+  - first:
+      4: 400138
+    second: Body47
+  - first:
+      4: 400140
+    second: Body48
+  - first:
+      4: 400142
+    second: Body49
+  - first:
+      4: 400144
+    second: Body5
+  - first:
+      4: 400146
+    second: Body50
+  - first:
+      4: 400148
+    second: Body51
+  - first:
+      4: 400150
+    second: Body52
+  - first:
+      4: 400152
+    second: Body53
+  - first:
+      4: 400154
+    second: Body54
+  - first:
+      4: 400156
+    second: Body55
+  - first:
+      4: 400158
+    second: Body56
+  - first:
+      4: 400160
+    second: Body57
+  - first:
+      4: 400162
+    second: Body58
+  - first:
+      4: 400164
+    second: Body59
+  - first:
+      4: 400166
+    second: Body6
+  - first:
+      4: 400168
+    second: Body60
+  - first:
+      4: 400170
+    second: Body61
+  - first:
+      4: 400172
+    second: Body62
+  - first:
+      4: 400174
+    second: Body63
+  - first:
+      4: 400176
+    second: Body64
+  - first:
+      4: 400178
+    second: Body65
+  - first:
+      4: 400180
+    second: Body66
+  - first:
+      4: 400182
+    second: Body67
+  - first:
+      4: 400184
+    second: Body68
+  - first:
+      4: 400186
+    second: Body69
+  - first:
+      4: 400188
+    second: Body7
+  - first:
+      4: 400190
+    second: Body70
+  - first:
+      4: 400192
+    second: Body71
+  - first:
+      4: 400194
+    second: Body72
+  - first:
+      4: 400196
+    second: Body73
+  - first:
+      4: 400198
+    second: Body74
+  - first:
+      4: 400200
+    second: Body75
+  - first:
+      4: 400202
+    second: Body76
+  - first:
+      4: 400204
+    second: Body77
+  - first:
+      4: 400206
+    second: Body78
+  - first:
+      4: 400208
+    second: Body79
+  - first:
+      4: 400210
+    second: Body8
+  - first:
+      4: 400212
+    second: Body80
+  - first:
+      4: 400214
+    second: Body81
+  - first:
+      4: 400216
+    second: Body82
+  - first:
+      4: 400218
+    second: Body83
+  - first:
+      4: 400220
+    second: Body84
+  - first:
+      4: 400222
+    second: Body85
+  - first:
+      4: 400224
+    second: Body86
+  - first:
+      4: 400226
+    second: Body87
+  - first:
+      4: 400228
+    second: Body88
+  - first:
+      4: 400230
+    second: Body89
+  - first:
+      4: 400232
+    second: Body9
+  - first:
+      4: 400234
+    second: Body90
+  - first:
+      4: 400236
+    second: Body91
+  - first:
+      4: 400238
+    second: Body92
+  - first:
+      4: 400240
+    second: Body93
+  - first:
+      4: 400242
+    second: Body94
+  - first:
+      4: 400244
+    second: Body95
+  - first:
+      4: 400246
+    second: Body96
+  - first:
+      4: 400248
+    second: Body97
+  - first:
+      4: 400250
+    second: Body98
+  - first:
+      4: 400252
+    second: Body99
+  - first:
+      4: 400254
+    second: group1
+  - first:
+      4: 400256
+    second: ikHandle1
+  - first:
+      4: 400258
+    second: ikHandle2
+  - first:
+      4: 400260
+    second: ikHandle4
+  - first:
+      4: 400262
+    second: ikHandle5
+  - first:
+      4: 400264
+    second: Necromancer_chain_left_1
+  - first:
+      4: 400266
+    second: Necromancer_chain_left_2
+  - first:
+      4: 400268
+    second: Necromancer_chain_left_3
+  - first:
+      4: 400270
+    second: Necromancer_chain_left_4
+  - first:
+      4: 400272
+    second: Necromancer_chain_left_5
+  - first:
+      4: 400274
+    second: Necromancer_chain_left_6
+  - first:
+      4: 400276
+    second: Necromancer_chain_left_7
+  - first:
+      4: 400278
+    second: Necromancer_chain_left_long_1
+  - first:
+      4: 400280
+    second: Necromancer_chain_left_long_10
+  - first:
+      4: 400282
+    second: Necromancer_chain_left_long_11
+  - first:
+      4: 400284
+    second: Necromancer_chain_left_long_12
+  - first:
+      4: 400286
+    second: Necromancer_chain_left_long_13
+  - first:
+      4: 400288
+    second: Necromancer_chain_left_long_14
+  - first:
+      4: 400290
+    second: Necromancer_chain_left_long_15
+  - first:
+      4: 400292
+    second: Necromancer_chain_left_long_16
+  - first:
+      4: 400294
+    second: Necromancer_chain_left_long_17
+  - first:
+      4: 400296
+    second: Necromancer_chain_left_long_18
+  - first:
+      4: 400298
+    second: Necromancer_chain_left_long_19
+  - first:
+      4: 400300
+    second: Necromancer_chain_left_long_2
+  - first:
+      4: 400302
+    second: Necromancer_chain_left_long_20
+  - first:
+      4: 400304
+    second: Necromancer_chain_left_long_21
+  - first:
+      4: 400306
+    second: Necromancer_chain_left_long_22
+  - first:
+      4: 400308
+    second: Necromancer_chain_left_long_3
+  - first:
+      4: 400310
+    second: Necromancer_chain_left_long_4
+  - first:
+      4: 400312
+    second: Necromancer_chain_left_long_5
+  - first:
+      4: 400314
+    second: Necromancer_chain_left_long_6
+  - first:
+      4: 400316
+    second: Necromancer_chain_left_long_7
+  - first:
+      4: 400318
+    second: Necromancer_chain_left_long_8
+  - first:
+      4: 400320
+    second: Necromancer_chain_left_long_9
+  - first:
+      4: 400322
+    second: Necromancer_chain_right_1
+  - first:
+      4: 400324
+    second: Necromancer_chain_right_2
+  - first:
+      4: 400326
+    second: Necromancer_chain_right_3
+  - first:
+      4: 400328
+    second: Necromancer_chain_right_4
+  - first:
+      4: 400330
+    second: Necromancer_chain_right_5
+  - first:
+      4: 400332
+    second: Necromancer_chain_right_6
+  - first:
+      4: 400334
+    second: Necromancer_chain_right_7
+  - first:
+      4: 400336
+    second: Necromancer_chain_right_long_1
+  - first:
+      4: 400338
+    second: Necromancer_chain_right_long_10
+  - first:
+      4: 400340
+    second: Necromancer_chain_right_long_11
+  - first:
+      4: 400342
+    second: Necromancer_chain_right_long_12
+  - first:
+      4: 400344
+    second: Necromancer_chain_right_long_13
+  - first:
+      4: 400346
+    second: Necromancer_chain_right_long_14
+  - first:
+      4: 400348
+    second: Necromancer_chain_right_long_15
+  - first:
+      4: 400350
+    second: Necromancer_chain_right_long_16
+  - first:
+      4: 400352
+    second: Necromancer_chain_right_long_17
+  - first:
+      4: 400354
+    second: Necromancer_chain_right_long_18
+  - first:
+      4: 400356
+    second: Necromancer_chain_right_long_19
+  - first:
+      4: 400358
+    second: Necromancer_chain_right_long_2
+  - first:
+      4: 400360
+    second: Necromancer_chain_right_long_20
+  - first:
+      4: 400362
+    second: Necromancer_chain_right_long_21
+  - first:
+      4: 400364
+    second: Necromancer_chain_right_long_22
+  - first:
+      4: 400366
+    second: Necromancer_chain_right_long_3
+  - first:
+      4: 400368
+    second: Necromancer_chain_right_long_4
+  - first:
+      4: 400370
+    second: Necromancer_chain_right_long_5
+  - first:
+      4: 400372
+    second: Necromancer_chain_right_long_6
+  - first:
+      4: 400374
+    second: Necromancer_chain_right_long_7
+  - first:
+      4: 400376
+    second: Necromancer_chain_right_long_8
+  - first:
+      4: 400378
+    second: Necromancer_chain_right_long_9
+  - first:
+      4: 400380
+    second: Necromancer_chain_scull_left_1
+  - first:
+      4: 400382
+    second: Necromancer_chain_scull_left_10
+  - first:
+      4: 400384
+    second: Necromancer_chain_scull_left_11
+  - first:
+      4: 400386
+    second: Necromancer_chain_scull_left_12
+  - first:
+      4: 400388
+    second: Necromancer_chain_scull_left_13
+  - first:
+      4: 400390
+    second: Necromancer_chain_scull_left_14
+  - first:
+      4: 400392
+    second: Necromancer_chain_scull_left_15
+  - first:
+      4: 400394
+    second: Necromancer_chain_scull_left_16
+  - first:
+      4: 400396
+    second: Necromancer_chain_scull_left_17
+  - first:
+      4: 400398
+    second: Necromancer_chain_scull_left_2
+  - first:
+      4: 400400
+    second: Necromancer_chain_scull_left_3
+  - first:
+      4: 400402
+    second: Necromancer_chain_scull_left_4
+  - first:
+      4: 400404
+    second: Necromancer_chain_scull_left_5
+  - first:
+      4: 400406
+    second: Necromancer_chain_scull_left_6
+  - first:
+      4: 400408
+    second: Necromancer_chain_scull_left_7
+  - first:
+      4: 400410
+    second: Necromancer_chain_scull_left_8
+  - first:
+      4: 400412
+    second: Necromancer_chain_scull_left_9
+  - first:
+      4: 400414
+    second: Necromancer_chain_scull_right_1
+  - first:
+      4: 400416
+    second: Necromancer_chain_scull_right_10
+  - first:
+      4: 400418
+    second: Necromancer_chain_scull_right_11
+  - first:
+      4: 400420
+    second: Necromancer_chain_scull_right_12
+  - first:
+      4: 400422
+    second: Necromancer_chain_scull_right_13
+  - first:
+      4: 400424
+    second: Necromancer_chain_scull_right_14
+  - first:
+      4: 400426
+    second: Necromancer_chain_scull_right_15
+  - first:
+      4: 400428
+    second: Necromancer_chain_scull_right_16
+  - first:
+      4: 400430
+    second: Necromancer_chain_scull_right_2
+  - first:
+      4: 400432
+    second: Necromancer_chain_scull_right_3
+  - first:
+      4: 400434
+    second: Necromancer_chain_scull_right_4
+  - first:
+      4: 400436
+    second: Necromancer_chain_scull_right_5
+  - first:
+      4: 400438
+    second: Necromancer_chain_scull_right_6
+  - first:
+      4: 400440
+    second: Necromancer_chain_scull_right_7
+  - first:
+      4: 400442
+    second: Necromancer_chain_scull_right_8
+  - first:
+      4: 400444
+    second: Necromancer_chain_scull_right_9
+  - first:
+      4: 400446
+    second: Necromancer_Ctrl_ChestEndEffector
+  - first:
+      4: 400448
+    second: Necromancer_Ctrl_ChestOriginEffector
+  - first:
+      4: 400450
+    second: Necromancer_Ctrl_Head
+  - first:
+      4: 400452
+    second: Necromancer_Ctrl_HeadEffector
+  - first:
+      4: 400454
+    second: Necromancer_Ctrl_Hips
+  - first:
+      4: 400456
+    second: Necromancer_Ctrl_HipsEffector
+  - first:
+      4: 400458
+    second: Necromancer_Ctrl_LeftAnkleEffector
+  - first:
+      4: 400460
+    second: Necromancer_Ctrl_LeftArm
+  - first:
+      4: 400462
+    second: Necromancer_Ctrl_LeftElbowEffector
+  - first:
+      4: 400464
+    second: Necromancer_Ctrl_LeftFoot
+  - first:
+      4: 400466
+    second: Necromancer_Ctrl_LeftFootEffector
+  - first:
+      4: 400468
+    second: Necromancer_Ctrl_LeftForeArm
+  - first:
+      4: 400470
+    second: Necromancer_Ctrl_LeftHand
+  - first:
+      4: 400472
+    second: Necromancer_Ctrl_LeftHandIndex1
+  - first:
+      4: 400474
+    second: Necromancer_Ctrl_LeftHandIndex2
+  - first:
+      4: 400476
+    second: Necromancer_Ctrl_LeftHandIndex3
+  - first:
+      4: 400478
+    second: Necromancer_Ctrl_LeftHandIndex4
+  - first:
+      4: 400480
+    second: Necromancer_Ctrl_LeftHandIndexEffector
+  - first:
+      4: 400482
+    second: Necromancer_Ctrl_LeftHandMiddle1
+  - first:
+      4: 400484
+    second: Necromancer_Ctrl_LeftHandMiddle2
+  - first:
+      4: 400486
+    second: Necromancer_Ctrl_LeftHandMiddle3
+  - first:
+      4: 400488
+    second: Necromancer_Ctrl_LeftHandMiddle4
+  - first:
+      4: 400490
+    second: Necromancer_Ctrl_LeftHandMiddleEffector
+  - first:
+      4: 400492
+    second: Necromancer_Ctrl_LeftHandPinky1
+  - first:
+      4: 400494
+    second: Necromancer_Ctrl_LeftHandPinky2
+  - first:
+      4: 400496
+    second: Necromancer_Ctrl_LeftHandPinky3
+  - first:
+      4: 400498
+    second: Necromancer_Ctrl_LeftHandPinky4
+  - first:
+      4: 400500
+    second: Necromancer_Ctrl_LeftHandPinkyEffector
+  - first:
+      4: 400502
+    second: Necromancer_Ctrl_LeftHandRing1
+  - first:
+      4: 400504
+    second: Necromancer_Ctrl_LeftHandRing2
+  - first:
+      4: 400506
+    second: Necromancer_Ctrl_LeftHandRing3
+  - first:
+      4: 400508
+    second: Necromancer_Ctrl_LeftHandRing4
+  - first:
+      4: 400510
+    second: Necromancer_Ctrl_LeftHandRingEffector
+  - first:
+      4: 400512
+    second: Necromancer_Ctrl_LeftHandThumb1
+  - first:
+      4: 400514
+    second: Necromancer_Ctrl_LeftHandThumb2
+  - first:
+      4: 400516
+    second: Necromancer_Ctrl_LeftHandThumb3
+  - first:
+      4: 400518
+    second: Necromancer_Ctrl_LeftHandThumb4
+  - first:
+      4: 400520
+    second: Necromancer_Ctrl_LeftHandThumbEffector
+  - first:
+      4: 400522
+    second: Necromancer_Ctrl_LeftHipEffector
+  - first:
+      4: 400524
+    second: Necromancer_Ctrl_LeftKneeEffector
+  - first:
+      4: 400526
+    second: Necromancer_Ctrl_LeftLeg
+  - first:
+      4: 400528
+    second: Necromancer_Ctrl_LeftShoulder
+  - first:
+      4: 400530
+    second: Necromancer_Ctrl_LeftShoulderEffector
+  - first:
+      4: 400532
+    second: Necromancer_Ctrl_LeftToeBase
+  - first:
+      4: 400534
+    second: Necromancer_Ctrl_LeftUpLeg
+  - first:
+      4: 400536
+    second: Necromancer_Ctrl_LeftWristEffector
+  - first:
+      4: 400538
+    second: Necromancer_Ctrl_Neck
+  - first:
+      4: 400540
+    second: Necromancer_Ctrl_Reference
+  - first:
+      4: 400542
+    second: Necromancer_Ctrl_RightAnkleEffector
+  - first:
+      4: 400544
+    second: Necromancer_Ctrl_RightArm
+  - first:
+      4: 400546
+    second: Necromancer_Ctrl_RightElbowEffector
+  - first:
+      4: 400548
+    second: Necromancer_Ctrl_RightFoot
+  - first:
+      4: 400550
+    second: Necromancer_Ctrl_RightFootEffector
+  - first:
+      4: 400552
+    second: Necromancer_Ctrl_RightForeArm
+  - first:
+      4: 400554
+    second: Necromancer_Ctrl_RightHand
+  - first:
+      4: 400556
+    second: Necromancer_Ctrl_RightHandIndex1
+  - first:
+      4: 400558
+    second: Necromancer_Ctrl_RightHandIndex2
+  - first:
+      4: 400560
+    second: Necromancer_Ctrl_RightHandIndex3
+  - first:
+      4: 400562
+    second: Necromancer_Ctrl_RightHandIndex4
+  - first:
+      4: 400564
+    second: Necromancer_Ctrl_RightHandIndexEffector
+  - first:
+      4: 400566
+    second: Necromancer_Ctrl_RightHandMiddle1
+  - first:
+      4: 400568
+    second: Necromancer_Ctrl_RightHandMiddle2
+  - first:
+      4: 400570
+    second: Necromancer_Ctrl_RightHandMiddle3
+  - first:
+      4: 400572
+    second: Necromancer_Ctrl_RightHandMiddle4
+  - first:
+      4: 400574
+    second: Necromancer_Ctrl_RightHandMiddleEffector
+  - first:
+      4: 400576
+    second: Necromancer_Ctrl_RightHandPinky1
+  - first:
+      4: 400578
+    second: Necromancer_Ctrl_RightHandPinky2
+  - first:
+      4: 400580
+    second: Necromancer_Ctrl_RightHandPinky3
+  - first:
+      4: 400582
+    second: Necromancer_Ctrl_RightHandPinky4
+  - first:
+      4: 400584
+    second: Necromancer_Ctrl_RightHandPinkyEffector
+  - first:
+      4: 400586
+    second: Necromancer_Ctrl_RightHandRing1
+  - first:
+      4: 400588
+    second: Necromancer_Ctrl_RightHandRing2
+  - first:
+      4: 400590
+    second: Necromancer_Ctrl_RightHandRing3
+  - first:
+      4: 400592
+    second: Necromancer_Ctrl_RightHandRing4
+  - first:
+      4: 400594
+    second: Necromancer_Ctrl_RightHandRingEffector
+  - first:
+      4: 400596
+    second: Necromancer_Ctrl_RightHandThumb1
+  - first:
+      4: 400598
+    second: Necromancer_Ctrl_RightHandThumb2
+  - first:
+      4: 400600
+    second: Necromancer_Ctrl_RightHandThumb3
+  - first:
+      4: 400602
+    second: Necromancer_Ctrl_RightHandThumb4
+  - first:
+      4: 400604
+    second: Necromancer_Ctrl_RightHandThumbEffector
+  - first:
+      4: 400606
+    second: Necromancer_Ctrl_RightHipEffector
+  - first:
+      4: 400608
+    second: Necromancer_Ctrl_RightKneeEffector
+  - first:
+      4: 400610
+    second: Necromancer_Ctrl_RightLeg
+  - first:
+      4: 400612
+    second: Necromancer_Ctrl_RightShoulder
+  - first:
+      4: 400614
+    second: Necromancer_Ctrl_RightShoulderEffector
+  - first:
+      4: 400616
+    second: Necromancer_Ctrl_RightToeBase
+  - first:
+      4: 400618
+    second: Necromancer_Ctrl_RightUpLeg
+  - first:
+      4: 400620
+    second: Necromancer_Ctrl_RightWristEffector
+  - first:
+      4: 400622
+    second: Necromancer_Ctrl_Spine
+  - first:
+      4: 400624
+    second: Necromancer_Ctrl_Spine1
+  - first:
+      4: 400626
+    second: Necromancer_Ctrl_Spine2
+  - first:
+      4: 400628
+    second: Necromancer_front_shield_1
+  - first:
+      4: 400630
+    second: Necromancer_front_shield_2
+  - first:
+      4: 400632
+    second: Necromancer_Head
+  - first:
+      4: 400634
+    second: Necromancer_Head_back_colchuga_1
+  - first:
+      4: 400636
+    second: Necromancer_Head_back_colchuga_2
+  - first:
+      4: 400638
+    second: Necromancer_Head_back_colchuga_3
+  - first:
+      4: 400640
+    second: Necromancer_Head_left_colchuga_1
+  - first:
+      4: 400642
+    second: Necromancer_Head_left_colchuga_2
+  - first:
+      4: 400644
+    second: Necromancer_Head_left_colchuga_3
+  - first:
+      4: 400646
+    second: Necromancer_Head_right_colchuga_1
+  - first:
+      4: 400648
+    second: Necromancer_Head_right_colchuga_2
+  - first:
+      4: 400650
+    second: Necromancer_Head_right_colchuga_3
+  - first:
+      4: 400652
+    second: Necromancer_Head_sceleton_1
+  - first:
+      4: 400654
+    second: Necromancer_Head_sceleton_10
+  - first:
+      4: 400656
+    second: Necromancer_Head_sceleton_11
+  - first:
+      4: 400658
+    second: Necromancer_Head_sceleton_12
+  - first:
+      4: 400660
+    second: Necromancer_Head_sceleton_13
+  - first:
+      4: 400662
+    second: Necromancer_Head_sceleton_14
+  - first:
+      4: 400664
+    second: Necromancer_Head_sceleton_15
+  - first:
+      4: 400666
+    second: Necromancer_Head_sceleton_16
+  - first:
+      4: 400668
+    second: Necromancer_Head_sceleton_17
+  - first:
+      4: 400670
+    second: Necromancer_Head_sceleton_18
+  - first:
+      4: 400672
+    second: Necromancer_Head_sceleton_19
+  - first:
+      4: 400674
+    second: Necromancer_Head_sceleton_2
+  - first:
+      4: 400676
+    second: Necromancer_Head_sceleton_20
+  - first:
+      4: 400678
+    second: Necromancer_Head_sceleton_21
+  - first:
+      4: 400680
+    second: Necromancer_Head_sceleton_3
+  - first:
+      4: 400682
+    second: Necromancer_Head_sceleton_4
+  - first:
+      4: 400684
+    second: Necromancer_Head_sceleton_5
+  - first:
+      4: 400686
+    second: Necromancer_Head_sceleton_6
+  - first:
+      4: 400688
+    second: Necromancer_Head_sceleton_7
+  - first:
+      4: 400690
+    second: Necromancer_Head_sceleton_8
+  - first:
+      4: 400692
+    second: Necromancer_Head_sceleton_9
+  - first:
+      4: 400694
+    second: Necromancer_Hips
+  - first:
+      4: 400696
+    second: Necromancer_LeftArm
+  - first:
+      4: 400698
+    second: Necromancer_LeftFoot
+  - first:
+      4: 400700
+    second: Necromancer_LeftForeArm
+  - first:
+      4: 400702
+    second: Necromancer_LeftHand
+  - first:
+      4: 400704
+    second: Necromancer_LeftHandIndex1
+  - first:
+      4: 400706
+    second: Necromancer_LeftHandIndex2
+  - first:
+      4: 400708
+    second: Necromancer_LeftHandIndex3
+  - first:
+      4: 400710
+    second: Necromancer_LeftHandIndex4
+  - first:
+      4: 400712
+    second: Necromancer_LeftHandMiddle1
+  - first:
+      4: 400714
+    second: Necromancer_LeftHandMiddle2
+  - first:
+      4: 400716
+    second: Necromancer_LeftHandMiddle3
+  - first:
+      4: 400718
+    second: Necromancer_LeftHandMiddle4
+  - first:
+      4: 400720
+    second: Necromancer_LeftHandPinky1
+  - first:
+      4: 400722
+    second: Necromancer_LeftHandPinky2
+  - first:
+      4: 400724
+    second: Necromancer_LeftHandPinky3
+  - first:
+      4: 400726
+    second: Necromancer_LeftHandPinky4
+  - first:
+      4: 400728
+    second: Necromancer_LeftHandRing1
+  - first:
+      4: 400730
+    second: Necromancer_LeftHandRing2
+  - first:
+      4: 400732
+    second: Necromancer_LeftHandRing3
+  - first:
+      4: 400734
+    second: Necromancer_LeftHandRing4
+  - first:
+      4: 400736
+    second: Necromancer_LeftHandThumb1
+  - first:
+      4: 400738
+    second: Necromancer_LeftHandThumb2
+  - first:
+      4: 400740
+    second: Necromancer_LeftHandThumb3
+  - first:
+      4: 400742
+    second: Necromancer_LeftHandThumb4
+  - first:
+      4: 400744
+    second: Necromancer_LeftLeg
+  - first:
+      4: 400746
+    second: Necromancer_LeftShoulder
+  - first:
+      4: 400748
+    second: Necromancer_LeftToeBase
+  - first:
+      4: 400750
+    second: Necromancer_LeftUpLeg
+  - first:
+      4: 400752
+    second: Necromancer_Neck
+  - first:
+      4: 400754
+    second: Necromancer_Reference
+  - first:
+      4: 400756
+    second: Necromancer_RightArm
+  - first:
+      4: 400758
+    second: Necromancer_RightFoot
+  - first:
+      4: 400760
+    second: Necromancer_RightForeArm
+  - first:
+      4: 400762
+    second: Necromancer_RightHand
+  - first:
+      4: 400764
+    second: Necromancer_RightHandIndex1
+  - first:
+      4: 400766
+    second: Necromancer_RightHandIndex2
+  - first:
+      4: 400768
+    second: Necromancer_RightHandIndex3
+  - first:
+      4: 400770
+    second: Necromancer_RightHandIndex4
+  - first:
+      4: 400772
+    second: Necromancer_RightHandMiddle1
+  - first:
+      4: 400774
+    second: Necromancer_RightHandMiddle2
+  - first:
+      4: 400776
+    second: Necromancer_RightHandMiddle3
+  - first:
+      4: 400778
+    second: Necromancer_RightHandMiddle4
+  - first:
+      4: 400780
+    second: Necromancer_RightHandPinky1
+  - first:
+      4: 400782
+    second: Necromancer_RightHandPinky2
+  - first:
+      4: 400784
+    second: Necromancer_RightHandPinky3
+  - first:
+      4: 400786
+    second: Necromancer_RightHandPinky4
+  - first:
+      4: 400788
+    second: Necromancer_RightHandRing1
+  - first:
+      4: 400790
+    second: Necromancer_RightHandRing2
+  - first:
+      4: 400792
+    second: Necromancer_RightHandRing3
+  - first:
+      4: 400794
+    second: Necromancer_RightHandRing4
+  - first:
+      4: 400796
+    second: Necromancer_RightHandThumb1
+  - first:
+      4: 400798
+    second: Necromancer_RightHandThumb2
+  - first:
+      4: 400800
+    second: Necromancer_RightHandThumb3
+  - first:
+      4: 400802
+    second: Necromancer_RightHandThumb4
+  - first:
+      4: 400804
+    second: Necromancer_RightLeg
+  - first:
+      4: 400806
+    second: Necromancer_RightShoulder
+  - first:
+      4: 400808
+    second: Necromancer_RightToeBase
+  - first:
+      4: 400810
+    second: Necromancer_RightUpLeg
+  - first:
+      4: 400812
+    second: Necromancer_scull_left_1
+  - first:
+      4: 400814
+    second: Necromancer_scull_left_2
+  - first:
+      4: 400816
+    second: Necromancer_scull_mid_1
+  - first:
+      4: 400818
+    second: Necromancer_scull_mid_2
+  - first:
+      4: 400820
+    second: Necromancer_scull_right_1
+  - first:
+      4: 400822
+    second: Necromancer_scull_right_2
+  - first:
+      4: 400824
+    second: Necromancer_shtandart_centre
+  - first:
+      4: 400826
+    second: Necromancer_shtandart_left
+  - first:
+      4: 400828
+    second: Necromancer_shtandart_right
+  - first:
+      4: 400830
+    second: Necromancer_Spine
+  - first:
+      4: 400832
+    second: Necromancer_Spine1
+  - first:
+      4: 400834
+    second: Necromancer_Spine2
+  - first:
+      4: 400836
+    second: Necromancer_toga_centre_back_1
+  - first:
+      4: 400838
+    second: Necromancer_toga_centre_back_2
+  - first:
+      4: 400840
+    second: Necromancer_toga_centre_back_3
+  - first:
+      4: 400842
+    second: Necromancer_toga_front_1
+  - first:
+      4: 400844
+    second: Necromancer_toga_front_2
+  - first:
+      4: 400846
+    second: Necromancer_toga_front_3
+  - first:
+      4: 400848
+    second: Necromancer_toga_left_1
+  - first:
+      4: 400850
+    second: Necromancer_toga_left_2
+  - first:
+      4: 400852
+    second: Necromancer_toga_left_3
+  - first:
+      4: 400854
+    second: Necromancer_toga_left_4
+  - first:
+      4: 400856
+    second: Necromancer_toga_left_back_1
+  - first:
+      4: 400858
+    second: Necromancer_toga_left_back_2
+  - first:
+      4: 400860
+    second: Necromancer_toga_left_back_3
+  - first:
+      4: 400862
+    second: Necromancer_toga_left_back_4
+  - first:
+      4: 400864
+    second: Necromancer_toga_left_front_1
+  - first:
+      4: 400866
+    second: Necromancer_toga_left_front_2
+  - first:
+      4: 400868
+    second: Necromancer_toga_left_front_3
+  - first:
+      4: 400870
+    second: Necromancer_toga_right_1
+  - first:
+      4: 400872
+    second: Necromancer_toga_right_2
+  - first:
+      4: 400874
+    second: Necromancer_toga_right_3
+  - first:
+      4: 400876
+    second: Necromancer_toga_right_back_1
+  - first:
+      4: 400878
+    second: Necromancer_toga_right_back_2
+  - first:
+      4: 400880
+    second: Necromancer_toga_right_back_3
+  - first:
+      4: 400882
+    second: Necromancer_toga_right_front_1
+  - first:
+      4: 400884
+    second: Necromancer_toga_right_front_2
+  - first:
+      4: 400886
+    second: Necromancer_toga_right_front_3
+  - first:
+      4: 400888
+    second: scythe_1
+  - first:
+      4: 400890
+    second: scythe_2
+  - first:
+      4: 400892
+    second: transform1
+  - first:
+      4: 400894
+    second: Weapon1
+  - first:
+      21: 2100000
+    second: Mat_Necromanser_Body
+  - first:
+      21: 2100002
+    second: Mat_Necromanser_Weapon
+  - first:
+      43: 4300000
+    second: Body116
+  - first:
+      43: 4300002
+    second: Body115
+  - first:
+      43: 4300004
+    second: Body114
+  - first:
+      43: 4300006
+    second: Body113
+  - first:
+      43: 4300008
+    second: Body112
+  - first:
+      43: 4300010
+    second: Body117
+  - first:
+      43: 4300012
+    second: Body118
+  - first:
+      43: 4300014
+    second: Body119
+  - first:
+      43: 4300016
+    second: Body121
+  - first:
+      43: 4300018
+    second: Body125
+  - first:
+      43: 4300020
+    second: Body123
+  - first:
+      43: 4300022
+    second: Body120
+  - first:
+      43: 4300024
+    second: Body122
+  - first:
+      43: 4300026
+    second: Body126
+  - first:
+      43: 4300028
+    second: Body124
+  - first:
+      43: 4300030
+    second: Body111
+  - first:
+      43: 4300032
+    second: Body110
+  - first:
+      43: 4300034
+    second: Body109
+  - first:
+      43: 4300036
+    second: Body108
+  - first:
+      43: 4300038
+    second: Body107
+  - first:
+      43: 4300040
+    second: Body106
+  - first:
+      43: 4300042
+    second: Body105
+  - first:
+      43: 4300044
+    second: Body104
+  - first:
+      43: 4300046
+    second: Body103
+  - first:
+      43: 4300048
+    second: Body102
+  - first:
+      43: 4300050
+    second: Body101
+  - first:
+      43: 4300052
+    second: Body100
+  - first:
+      43: 4300054
+    second: Body99
+  - first:
+      43: 4300056
+    second: Body98
+  - first:
+      43: 4300058
+    second: Body97
+  - first:
+      43: 4300060
+    second: Body96
+  - first:
+      43: 4300062
+    second: Body95
+  - first:
+      43: 4300064
+    second: Body94
+  - first:
+      43: 4300066
+    second: Body93
+  - first:
+      43: 4300068
+    second: Body92
+  - first:
+      43: 4300070
+    second: Body91
+  - first:
+      43: 4300072
+    second: Body90
+  - first:
+      43: 4300074
+    second: Body89
+  - first:
+      43: 4300076
+    second: Body88
+  - first:
+      43: 4300078
+    second: Body87
+  - first:
+      43: 4300080
+    second: Body86
+  - first:
+      43: 4300082
+    second: Body85
+  - first:
+      43: 4300084
+    second: Body84
+  - first:
+      43: 4300086
+    second: Body83
+  - first:
+      43: 4300088
+    second: Body82
+  - first:
+      43: 4300090
+    second: Body81
+  - first:
+      43: 4300092
+    second: Body80
+  - first:
+      43: 4300094
+    second: Body79
+  - first:
+      43: 4300096
+    second: Body69
+  - first:
+      43: 4300098
+    second: Body68
+  - first:
+      43: 4300100
+    second: Body67
+  - first:
+      43: 4300102
+    second: Body66
+  - first:
+      43: 4300104
+    second: Body65
+  - first:
+      43: 4300106
+    second: Body64
+  - first:
+      43: 4300108
+    second: Body63
+  - first:
+      43: 4300110
+    second: Body62
+  - first:
+      43: 4300112
+    second: Body78
+  - first:
+      43: 4300114
+    second: Body77
+  - first:
+      43: 4300116
+    second: Body76
+  - first:
+      43: 4300118
+    second: Body75
+  - first:
+      43: 4300120
+    second: Body74
+  - first:
+      43: 4300122
+    second: Body73
+  - first:
+      43: 4300124
+    second: Body72
+  - first:
+      43: 4300126
+    second: Body71
+  - first:
+      43: 4300128
+    second: Body70
+  - first:
+      43: 4300130
+    second: Body53
+  - first:
+      43: 4300132
+    second: Body52
+  - first:
+      43: 4300134
+    second: Body51
+  - first:
+      43: 4300136
+    second: Body50
+  - first:
+      43: 4300138
+    second: Body49
+  - first:
+      43: 4300140
+    second: Body48
+  - first:
+      43: 4300142
+    second: Body47
+  - first:
+      43: 4300144
+    second: Body46
+  - first:
+      43: 4300146
+    second: Body61
+  - first:
+      43: 4300148
+    second: Body60
+  - first:
+      43: 4300150
+    second: Body59
+  - first:
+      43: 4300152
+    second: Body58
+  - first:
+      43: 4300154
+    second: Body57
+  - first:
+      43: 4300156
+    second: Body56
+  - first:
+      43: 4300158
+    second: Body55
+  - first:
+      43: 4300160
+    second: Body54
+  - first:
+      43: 4300162
+    second: Body45
+  - first:
+      43: 4300164
+    second: Body44
+  - first:
+      43: 4300166
+    second: Body43
+  - first:
+      43: 4300168
+    second: Body42
+  - first:
+      43: 4300170
+    second: Body41
+  - first:
+      43: 4300172
+    second: Body40
+  - first:
+      43: 4300174
+    second: Body39
+  - first:
+      43: 4300176
+    second: Body38
+  - first:
+      43: 4300178
+    second: Body37
+  - first:
+      43: 4300180
+    second: Body36
+  - first:
+      43: 4300182
+    second: Body35
+  - first:
+      43: 4300184
+    second: Body34
+  - first:
+      43: 4300186
+    second: Body33
+  - first:
+      43: 4300188
+    second: Body32
+  - first:
+      43: 4300190
+    second: Body31
+  - first:
+      43: 4300192
+    second: Body30
+  - first:
+      43: 4300194
+    second: Body29
+  - first:
+      43: 4300196
+    second: Body28
+  - first:
+      43: 4300198
+    second: Body27
+  - first:
+      43: 4300200
+    second: Body26
+  - first:
+      43: 4300202
+    second: Body25
+  - first:
+      43: 4300204
+    second: Body24
+  - first:
+      43: 4300206
+    second: Body23
+  - first:
+      43: 4300208
+    second: Body22
+  - first:
+      43: 4300210
+    second: Body21
+  - first:
+      43: 4300212
+    second: Body12
+  - first:
+      43: 4300214
+    second: Body11
+  - first:
+      43: 4300216
+    second: Body10
+  - first:
+      43: 4300218
+    second: Body9
+  - first:
+      43: 4300220
+    second: Body8
+  - first:
+      43: 4300222
+    second: Body7
+  - first:
+      43: 4300224
+    second: Body6
+  - first:
+      43: 4300226
+    second: Weapon1
+  - first:
+      43: 4300228
+    second: Body5
+  - first:
+      43: 4300230
+    second: Body20
+  - first:
+      43: 4300232
+    second: Body19
+  - first:
+      43: 4300234
+    second: Body18
+  - first:
+      43: 4300236
+    second: Body17
+  - first:
+      43: 4300238
+    second: Body16
+  - first:
+      43: 4300240
+    second: Body15
+  - first:
+      43: 4300242
+    second: Body14
+  - first:
+      43: 4300244
+    second: Body13
+  - first:
+      43: 4300246
+    second: Body4
+  - first:
+      43: 4300248
+    second: Body3
+  - first:
+      43: 4300250
+    second: Body2
+  - first:
+      43: 4300252
+    second: Body1
+  - first:
+      74: 7400000
+    second: Take 001
+  - first:
+      95: 9500000
+    second: //RootNode
+  - first:
+      137: 13700000
+    second: Body1
+  - first:
+      137: 13700002
+    second: Body10
+  - first:
+      137: 13700004
+    second: Body100
+  - first:
+      137: 13700006
+    second: Body101
+  - first:
+      137: 13700008
+    second: Body102
+  - first:
+      137: 13700010
+    second: Body103
+  - first:
+      137: 13700012
+    second: Body104
+  - first:
+      137: 13700014
+    second: Body105
+  - first:
+      137: 13700016
+    second: Body106
+  - first:
+      137: 13700018
+    second: Body107
+  - first:
+      137: 13700020
+    second: Body108
+  - first:
+      137: 13700022
+    second: Body109
+  - first:
+      137: 13700024
+    second: Body11
+  - first:
+      137: 13700026
+    second: Body110
+  - first:
+      137: 13700028
+    second: Body111
+  - first:
+      137: 13700030
+    second: Body112
+  - first:
+      137: 13700032
+    second: Body113
+  - first:
+      137: 13700034
+    second: Body114
+  - first:
+      137: 13700036
+    second: Body115
+  - first:
+      137: 13700038
+    second: Body116
+  - first:
+      137: 13700040
+    second: Body117
+  - first:
+      137: 13700042
+    second: Body118
+  - first:
+      137: 13700044
+    second: Body119
+  - first:
+      137: 13700046
+    second: Body12
+  - first:
+      137: 13700048
+    second: Body120
+  - first:
+      137: 13700050
+    second: Body121
+  - first:
+      137: 13700052
+    second: Body122
+  - first:
+      137: 13700054
+    second: Body123
+  - first:
+      137: 13700056
+    second: Body124
+  - first:
+      137: 13700058
+    second: Body125
+  - first:
+      137: 13700060
+    second: Body126
+  - first:
+      137: 13700062
+    second: Body13
+  - first:
+      137: 13700064
+    second: Body14
+  - first:
+      137: 13700066
+    second: Body15
+  - first:
+      137: 13700068
+    second: Body16
+  - first:
+      137: 13700070
+    second: Body17
+  - first:
+      137: 13700072
+    second: Body18
+  - first:
+      137: 13700074
+    second: Body19
+  - first:
+      137: 13700076
+    second: Body2
+  - first:
+      137: 13700078
+    second: Body20
+  - first:
+      137: 13700080
+    second: Body21
+  - first:
+      137: 13700082
+    second: Body22
+  - first:
+      137: 13700084
+    second: Body23
+  - first:
+      137: 13700086
+    second: Body24
+  - first:
+      137: 13700088
+    second: Body25
+  - first:
+      137: 13700090
+    second: Body26
+  - first:
+      137: 13700092
+    second: Body27
+  - first:
+      137: 13700094
+    second: Body28
+  - first:
+      137: 13700096
+    second: Body29
+  - first:
+      137: 13700098
+    second: Body3
+  - first:
+      137: 13700100
+    second: Body30
+  - first:
+      137: 13700102
+    second: Body31
+  - first:
+      137: 13700104
+    second: Body32
+  - first:
+      137: 13700106
+    second: Body33
+  - first:
+      137: 13700108
+    second: Body34
+  - first:
+      137: 13700110
+    second: Body35
+  - first:
+      137: 13700112
+    second: Body36
+  - first:
+      137: 13700114
+    second: Body37
+  - first:
+      137: 13700116
+    second: Body38
+  - first:
+      137: 13700118
+    second: Body39
+  - first:
+      137: 13700120
+    second: Body4
+  - first:
+      137: 13700122
+    second: Body40
+  - first:
+      137: 13700124
+    second: Body41
+  - first:
+      137: 13700126
+    second: Body42
+  - first:
+      137: 13700128
+    second: Body43
+  - first:
+      137: 13700130
+    second: Body44
+  - first:
+      137: 13700132
+    second: Body45
+  - first:
+      137: 13700134
+    second: Body46
+  - first:
+      137: 13700136
+    second: Body47
+  - first:
+      137: 13700138
+    second: Body48
+  - first:
+      137: 13700140
+    second: Body49
+  - first:
+      137: 13700142
+    second: Body5
+  - first:
+      137: 13700144
+    second: Body50
+  - first:
+      137: 13700146
+    second: Body51
+  - first:
+      137: 13700148
+    second: Body52
+  - first:
+      137: 13700150
+    second: Body53
+  - first:
+      137: 13700152
+    second: Body54
+  - first:
+      137: 13700154
+    second: Body55
+  - first:
+      137: 13700156
+    second: Body56
+  - first:
+      137: 13700158
+    second: Body57
+  - first:
+      137: 13700160
+    second: Body58
+  - first:
+      137: 13700162
+    second: Body59
+  - first:
+      137: 13700164
+    second: Body6
+  - first:
+      137: 13700166
+    second: Body60
+  - first:
+      137: 13700168
+    second: Body61
+  - first:
+      137: 13700170
+    second: Body62
+  - first:
+      137: 13700172
+    second: Body63
+  - first:
+      137: 13700174
+    second: Body64
+  - first:
+      137: 13700176
+    second: Body65
+  - first:
+      137: 13700178
+    second: Body66
+  - first:
+      137: 13700180
+    second: Body67
+  - first:
+      137: 13700182
+    second: Body68
+  - first:
+      137: 13700184
+    second: Body69
+  - first:
+      137: 13700186
+    second: Body7
+  - first:
+      137: 13700188
+    second: Body70
+  - first:
+      137: 13700190
+    second: Body71
+  - first:
+      137: 13700192
+    second: Body72
+  - first:
+      137: 13700194
+    second: Body73
+  - first:
+      137: 13700196
+    second: Body74
+  - first:
+      137: 13700198
+    second: Body75
+  - first:
+      137: 13700200
+    second: Body76
+  - first:
+      137: 13700202
+    second: Body77
+  - first:
+      137: 13700204
+    second: Body78
+  - first:
+      137: 13700206
+    second: Body79
+  - first:
+      137: 13700208
+    second: Body8
+  - first:
+      137: 13700210
+    second: Body80
+  - first:
+      137: 13700212
+    second: Body81
+  - first:
+      137: 13700214
+    second: Body82
+  - first:
+      137: 13700216
+    second: Body83
+  - first:
+      137: 13700218
+    second: Body84
+  - first:
+      137: 13700220
+    second: Body85
+  - first:
+      137: 13700222
+    second: Body86
+  - first:
+      137: 13700224
+    second: Body87
+  - first:
+      137: 13700226
+    second: Body88
+  - first:
+      137: 13700228
+    second: Body89
+  - first:
+      137: 13700230
+    second: Body9
+  - first:
+      137: 13700232
+    second: Body90
+  - first:
+      137: 13700234
+    second: Body91
+  - first:
+      137: 13700236
+    second: Body92
+  - first:
+      137: 13700238
+    second: Body93
+  - first:
+      137: 13700240
+    second: Body94
+  - first:
+      137: 13700242
+    second: Body95
+  - first:
+      137: 13700244
+    second: Body96
+  - first:
+      137: 13700246
+    second: Body97
+  - first:
+      137: 13700248
+    second: Body98
+  - first:
+      137: 13700250
+    second: Body99
+  - first:
+      137: 13700252
+    second: Weapon1
+  externalObjects: {}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 0
+    fileIdsGeneration: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 0
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human:
+    - boneName: Necromancer_Hips
+      humanName: Hips
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftUpLeg
+      humanName: LeftUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightUpLeg
+      humanName: RightUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftLeg
+      humanName: LeftLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightLeg
+      humanName: RightLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftFoot
+      humanName: LeftFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightFoot
+      humanName: RightFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_Spine
+      humanName: Spine
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_Spine1
+      humanName: Chest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_Neck
+      humanName: Neck
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_Head
+      humanName: Head
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftShoulder
+      humanName: LeftShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightShoulder
+      humanName: RightShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftArm
+      humanName: LeftUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightArm
+      humanName: RightUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftForeArm
+      humanName: LeftLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightForeArm
+      humanName: RightLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHand
+      humanName: LeftHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHand
+      humanName: RightHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_Head_sceleton_7
+      humanName: LeftEye
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_Head_right_colchuga_1
+      humanName: RightEye
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_Head_sceleton_2
+      humanName: Jaw
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandThumb1
+      humanName: Left Thumb Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandThumb2
+      humanName: Left Thumb Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandThumb3
+      humanName: Left Thumb Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandIndex1
+      humanName: Left Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandIndex2
+      humanName: Left Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandIndex3
+      humanName: Left Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandMiddle1
+      humanName: Left Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandMiddle2
+      humanName: Left Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandMiddle3
+      humanName: Left Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandRing1
+      humanName: Left Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandRing2
+      humanName: Left Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandRing3
+      humanName: Left Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandPinky1
+      humanName: Left Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandPinky2
+      humanName: Left Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_LeftHandPinky3
+      humanName: Left Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandThumb1
+      humanName: Right Thumb Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandThumb2
+      humanName: Right Thumb Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandThumb3
+      humanName: Right Thumb Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandIndex1
+      humanName: Right Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandIndex2
+      humanName: Right Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandIndex3
+      humanName: Right Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandMiddle1
+      humanName: Right Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandMiddle2
+      humanName: Right Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandMiddle3
+      humanName: Right Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandRing1
+      humanName: Right Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandRing2
+      humanName: Right Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandRing3
+      humanName: Right Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandPinky1
+      humanName: Right Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandPinky2
+      humanName: Right Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_RightHandPinky3
+      humanName: Right Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Necromancer_Spine2
+      humanName: UpperChest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    skeleton:
+    - name: base mesh(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: group1
+      parentName: base mesh(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body116
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body115
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body114
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body113
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body112
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body117
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body118
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body119
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body121
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body125
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body123
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body120
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body122
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body126
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body124
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body111
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body110
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body109
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body108
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body107
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body106
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body105
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body104
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body103
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body102
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body101
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body100
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body99
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body98
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body97
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body96
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body95
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body94
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body93
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body92
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body91
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body90
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body89
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body88
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body87
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body86
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body85
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body84
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body83
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body82
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body81
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body80
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body79
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body69
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body68
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body67
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body66
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body65
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body64
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body63
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body62
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body78
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body77
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body76
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body75
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body74
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body73
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body72
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body71
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body70
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body53
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body52
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body51
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body50
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body49
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body48
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body47
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body46
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body61
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body60
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body59
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body58
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body57
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body56
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body55
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body54
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body45
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body44
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body43
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body42
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body41
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body40
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body39
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body38
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body37
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body36
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body35
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body34
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body33
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body32
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body31
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body30
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body29
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body28
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body27
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body26
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body25
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body24
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body23
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body22
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body21
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body12
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body11
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body10
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body9
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body8
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body7
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body6
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Weapon1
+      parentName: group1
+      position: {x: 0.01324861, y: -0.0013136121, z: 0.0012651526}
+      rotation: {x: 0.14809808, y: 0.7371797, z: 0.026065206, w: 0.6587516}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body5
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body20
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body19
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body18
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body17
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body16
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body15
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body14
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body13
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body4
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body3
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body2
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body1
+      parentName: group1
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Reference
+      parentName: base mesh(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Hips
+      parentName: Necromancer_Reference
+      position: {x: 1.7856292e-19, y: 0.01, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_LeftUpLeg
+      parentName: Necromancer_Hips
+      position: {x: -0.0010467039, y: -0.0007178451, z: -0.00008633084}
+      rotation: {x: 0.0000013906975, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_LeftLeg
+      parentName: Necromancer_LeftUpLeg
+      position: {x: -0.00028711173, y: -0.0036575017, z: 0.000029910367}
+      rotation: {x: -0.0000022646932, y: 0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_LeftFoot
+      parentName: Necromancer_LeftLeg
+      position: {x: -0.00052838546, y: -0.0046805656, z: -0.00060080254}
+      rotation: {x: 0.0000008739957, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_LeftToeBase
+      parentName: Necromancer_LeftFoot
+      position: {x: -0.00059596705, y: -0.0010020297, z: 0.0018255158}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightUpLeg
+      parentName: Necromancer_Hips
+      position: {x: 0.0010467039, y: -0.0007178451, z: -0.00008633084}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightLeg
+      parentName: Necromancer_RightUpLeg
+      position: {x: 0.0002871121, y: -0.0036575017, z: 0.000029894612}
+      rotation: {x: -0.00000071266805, y: 0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightFoot
+      parentName: Necromancer_RightLeg
+      position: {x: 0.00052838586, y: -0.0046805656, z: -0.00060080265}
+      rotation: {x: 0.00000071266805, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightToeBase
+      parentName: Necromancer_RightFoot
+      position: {x: 0.00059596705, y: -0.0010020297, z: 0.0018255158}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Spine
+      parentName: Necromancer_Hips
+      position: {x: 1.5543122e-19, y: 0.0007, z: 3.1086244e-19}
+      rotation: {x: -0.7071068, y: 0.7071068, z: -8.659561e-17, w: -8.7157646e-33}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1}
+    - name: Necromancer_chain_right_long_1
+      parentName: Necromancer_Spine
+      position: {x: 0.0004985367, y: -0.0007196378, z: -0.0011521647}
+      rotation: {x: 0.089545816, y: 0.98777914, z: -0.09460767, w: -0.08557679}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_2
+      parentName: Necromancer_chain_right_long_1
+      position: {x: -0.0009801205, y: -1.065814e-18, z: 3.5527133e-19}
+      rotation: {x: -0.003086055, y: -0.0062793447, z: 0.32444763, w: 0.9458778}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_3
+      parentName: Necromancer_chain_right_long_2
+      position: {x: -0.00054802204, y: -4.263256e-18, z: 3.5527133e-19}
+      rotation: {x: -0.12731151, y: -0.105306566, z: 0.09077099, w: 0.98207074}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_4
+      parentName: Necromancer_chain_right_long_3
+      position: {x: -0.00041209647, y: 4.263256e-18, z: 3.5527133e-19}
+      rotation: {x: -0.07783118, y: -0.086556174, z: -0.23555644, w: 0.9648645}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_5
+      parentName: Necromancer_chain_right_long_4
+      position: {x: -0.0008998039, y: -2.8421707e-18, z: -1.065814e-18}
+      rotation: {x: 0.008273117, y: 0.018379144, z: -0.070649095, w: 0.9972976}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_6
+      parentName: Necromancer_chain_right_long_5
+      position: {x: -0.0004885173, y: 1.4210853e-18, z: -1.4210853e-18}
+      rotation: {x: 0.033138327, y: 0.07699583, z: 0.054415442, w: 0.99499375}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_7
+      parentName: Necromancer_chain_right_long_6
+      position: {x: -0.000606596, y: -7.1054267e-19, z: 1.4210853e-18}
+      rotation: {x: 0.06973208, y: 0.14357613, z: -0.008773706, w: 0.98714054}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_8
+      parentName: Necromancer_chain_right_long_7
+      position: {x: -0.00067214, y: -7.1054267e-19, z: 0}
+      rotation: {x: 0.053683855, y: 0.12810914, z: -0.046003815, w: 0.98923695}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_9
+      parentName: Necromancer_chain_right_long_8
+      position: {x: -0.0004638984, y: 0, z: 0}
+      rotation: {x: 0.017038468, y: 0.056888785, z: -0.05943816, w: 0.996464}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_10
+      parentName: Necromancer_chain_right_long_9
+      position: {x: -0.00047150807, y: 2.131628e-18, z: -1.4210853e-18}
+      rotation: {x: -0.0077219657, y: -0.035461273, z: -0.015809713, w: 0.9992162}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_11
+      parentName: Necromancer_chain_right_long_10
+      position: {x: -0.00049254677, y: -7.1054267e-19, z: 0}
+      rotation: {x: -0.013543397, y: -0.07176522, z: -0.012275417, w: 0.9972541}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_12
+      parentName: Necromancer_chain_right_long_11
+      position: {x: -0.0005439609, y: 0, z: 1.4210853e-18}
+      rotation: {x: -0.0035710323, y: -0.020419117, z: 0.00042200004, w: 0.99978507}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_13
+      parentName: Necromancer_chain_right_long_12
+      position: {x: -0.0005197767, y: -3.5527134e-18, z: -1.7763567e-18}
+      rotation: {x: -0.01717891, y: -0.1023459, z: -0.008587263, w: 0.99456346}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_14
+      parentName: Necromancer_chain_right_long_13
+      position: {x: -0.0008654466, y: 2.8421707e-18, z: -5.32907e-19}
+      rotation: {x: 0.011867043, y: 0.06911548, z: 0.011280173, w: 0.9974743}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_15
+      parentName: Necromancer_chain_right_long_14
+      position: {x: -0.0009965494, y: -7.1054267e-19, z: 1.4210853e-18}
+      rotation: {x: -0.011542144, y: -0.066876255, z: -0.008783932, w: 0.99765587}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_16
+      parentName: Necromancer_chain_right_long_15
+      position: {x: -0.00095571164, y: -2.131628e-18, z: -1.4210853e-18}
+      rotation: {x: -0.02515875, y: -0.28604865, z: -0.071538866, w: 0.9552097}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_17
+      parentName: Necromancer_chain_right_long_16
+      position: {x: -0.0009970481, y: 0, z: 2.8865794e-19}
+      rotation: {x: -0.007857688, y: -0.2230098, z: 0.021981753, w: 0.97453666}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_18
+      parentName: Necromancer_chain_right_long_17
+      position: {x: -0.000950315, y: 7.1054267e-19, z: 4.4408917e-20}
+      rotation: {x: -0.027994027, y: -0.15943004, z: 0.11454666, w: 0.9801416}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_19
+      parentName: Necromancer_chain_right_long_18
+      position: {x: -0.0009326544, y: 3.5527134e-18, z: 0}
+      rotation: {x: -0.033189014, y: -0.084632516, z: 0.083603956, w: 0.99234384}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_20
+      parentName: Necromancer_chain_right_long_19
+      position: {x: -0.00095926825, y: 1.065814e-18, z: -6.661338e-20}
+      rotation: {x: 0.0054571945, y: 0.010763084, z: 0.0031298609, w: 0.9999223}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_21
+      parentName: Necromancer_chain_right_long_20
+      position: {x: -0.0010128211, y: -3.1974418e-18, z: 3.2418509e-18}
+      rotation: {x: -0.0072848727, y: -0.015404438, z: -0.019650143, w: 0.99966174}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_long_22
+      parentName: Necromancer_chain_right_long_21
+      position: {x: -0.0002174278, y: -0.0010222665, z: -0.0005008565}
+      rotation: {x: 4.87891e-19, y: -2.439455e-19, z: 3.469447e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_1
+      parentName: Necromancer_Spine
+      position: {x: 0.0006211999, y: -0.0016732999, z: 0.00015253799}
+      rotation: {x: 0.048426405, y: -0.8288045, z: -0.032515265, w: 0.55648977}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_2
+      parentName: Necromancer_chain_right_1
+      position: {x: -0.00065008964, y: 1.065814e-18, z: 0}
+      rotation: {x: 0.11237992, y: -0.021270774, z: 0.07539269, w: 0.9905727}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_3
+      parentName: Necromancer_chain_right_2
+      position: {x: -0.0007751094, y: -3.5527133e-19, z: 1.4210853e-18}
+      rotation: {x: 0.045829892, y: -0.23049954, z: -0.4524976, w: 0.86024153}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_4
+      parentName: Necromancer_chain_right_3
+      position: {x: -0.000618577, y: -2.131628e-18, z: -1.4210853e-18}
+      rotation: {x: -0.113108866, y: 0.058900084, z: -0.3426151, w: 0.93078035}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_5
+      parentName: Necromancer_chain_right_4
+      position: {x: -0.0005532124, y: 7.105427e-18, z: -4.263256e-18}
+      rotation: {x: 0.7966505, y: -0.5694502, z: -0.02594447, w: 0.20100074}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_6
+      parentName: Necromancer_chain_right_5
+      position: {x: -0.00033470165, y: 3.9079846e-18, z: 0}
+      rotation: {x: 0.097316995, y: -0.19843699, z: 0.6097487, w: 0.76115614}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_right_7
+      parentName: Necromancer_chain_right_6
+      position: {x: -0.0002673516, y: -3.5527133e-19, z: 1.4210853e-18}
+      rotation: {x: 2.7755576e-17, y: 4.8572257e-17, z: 1.110223e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Spine1
+      parentName: Necromancer_Spine
+      position: {x: -0.0014815099, y: 0, z: -1.3158452e-18}
+      rotation: {x: -0.7071068, y: 0.7071068, z: -8.659561e-17, w: -8.7157646e-33}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Spine2
+      parentName: Necromancer_Spine1
+      position: {x: 3.289613e-19, y: 0.00148151, z: 2.1552005e-18}
+      rotation: {x: 0, y: -0, z: -0.301575, w: 0.95344245}
+      scale: {x: 0.99999994, y: 0.99999994, z: 0.99999994}
+    - name: Necromancer_LeftShoulder
+      parentName: Necromancer_Spine2
+      position: {x: -0.0011453468, y: 0.00041214886, z: 6.3966555e-18}
+      rotation: {x: -0.6737291, y: 0.3525633, z: 0.094154045, w: 0.642591}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_LeftArm
+      parentName: Necromancer_LeftShoulder
+      position: {x: -0.0001985185, y: 0.00070036337, z: -0.0007372595}
+      rotation: {x: 0.1265868, y: 0.0058982074, z: 0.057123065, w: 0.9902919}
+      scale: {x: 1.0000001, y: 1, z: 1}
+    - name: Necromancer_LeftForeArm
+      parentName: Necromancer_LeftArm
+      position: {x: -0.0009468679, y: 0.00068283, z: -0.0027422544}
+      rotation: {x: 0.455409, y: -0.3366526, z: -0.06331768, w: 0.82174116}
+      scale: {x: 1.0000002, y: 1.0000002, z: 1.0000002}
+    - name: Necromancer_LeftHand
+      parentName: Necromancer_LeftForeArm
+      position: {x: -0.0018732217, y: -0.0011496602, z: -0.00055150245}
+      rotation: {x: 0.040046047, y: 0.0073225764, z: 0.29400358, w: 0.954937}
+      scale: {x: 0.99999994, y: 0.99999994, z: 0.99999994}
+    - name: Necromancer_LeftHandThumb1
+      parentName: Necromancer_LeftHand
+      position: {x: -0.00046153102, y: -0.00008443039, z: 0.00037170143}
+      rotation: {x: -0.12997654, y: -0.49497315, z: -0.32912597, w: 0.7935892}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_LeftHandThumb2
+      parentName: Necromancer_LeftHandThumb1
+      position: {x: 0.0002433416, y: -0.0004905336, z: 0.0005053426}
+      rotation: {x: -0.2356897, y: -0.009597297, z: 0.012293985, w: 0.97170323}
+      scale: {x: 1.0000004, y: 1.0000004, z: 1.0000004}
+    - name: Necromancer_LeftHandThumb3
+      parentName: Necromancer_LeftHandThumb2
+      position: {x: 0.00020329584, y: -0.0006768744, z: 0.00018914629}
+      rotation: {x: -0.00044910592, y: 0.24024506, z: 0.0660549, w: 0.9684621}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
+    - name: Necromancer_LeftHandThumb4
+      parentName: Necromancer_LeftHandThumb3
+      position: {x: -0.000020203082, y: -0.00044355038, z: 0.00012179797}
+      rotation: {x: -0.004095428, y: 0.04397949, z: 0.0281335, w: 0.99862784}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_LeftHandIndex1
+      parentName: Necromancer_LeftHand
+      position: {x: -0.0017292037, y: -0.00004753643, z: -0.000017019496}
+      rotation: {x: 0.049792755, y: -0.62757015, z: -0.47520941, w: 0.6146969}
+      scale: {x: 1.0000002, y: 1.0000002, z: 1.0000002}
+    - name: Necromancer_LeftHandIndex2
+      parentName: Necromancer_LeftHandIndex1
+      position: {x: 0.00016614582, y: -0.000350183, z: 0.0003066918}
+      rotation: {x: -0.030607123, y: 0.31462866, z: 0.077857494, w: 0.9455212}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
+    - name: Necromancer_LeftHandIndex3
+      parentName: Necromancer_LeftHandIndex2
+      position: {x: -0.00003982678, y: -0.00025846553, z: 0.00020019208}
+      rotation: {x: -0.01579601, y: -0.030946538, z: -0.08266164, w: 0.99597186}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_LeftHandIndex4
+      parentName: Necromancer_LeftHandIndex3
+      position: {x: 0.0000016334457, y: -0.00044356563, z: 0.00027677996}
+      rotation: {x: -0.0035600828, y: 0.050185483, z: 0.03017983, w: 0.9982775}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_LeftHandMiddle1
+      parentName: Necromancer_LeftHand
+      position: {x: -0.0016834872, y: -0.00024021056, z: -0.00029436272}
+      rotation: {x: -0.027367644, y: -0.643025, z: -0.4839146, w: 0.59295577}
+      scale: {x: 1.0000004, y: 1.0000005, z: 1.0000004}
+    - name: Necromancer_LeftHandMiddle2
+      parentName: Necromancer_LeftHandMiddle1
+      position: {x: 0.00013132063, y: -0.00029801624, z: 0.00019628849}
+      rotation: {x: -0.01316011, y: 0.32382774, z: -0.058391348, w: 0.9442208}
+      scale: {x: 1.0000002, y: 1.0000002, z: 1.0000002}
+    - name: Necromancer_LeftHandMiddle3
+      parentName: Necromancer_LeftHandMiddle2
+      position: {x: 0.000016956268, y: -0.0003115907, z: 0.00021631258}
+      rotation: {x: 0.013891814, y: -0.01981752, z: 0.09758518, w: 0.9949329}
+      scale: {x: 1.0000004, y: 1.0000004, z: 1.0000002}
+    - name: Necromancer_LeftHandMiddle4
+      parentName: Necromancer_LeftHandMiddle3
+      position: {x: -0.000013368682, y: -0.0005048184, z: 0.0003730986}
+      rotation: {x: -0.002606924, y: -0.023706874, z: -0.16876456, w: 0.98536783}
+      scale: {x: 0.99999994, y: 0.99999994, z: 0.99999994}
+    - name: Necromancer_LeftHandRing1
+      parentName: Necromancer_LeftHand
+      position: {x: -0.0014291599, y: -0.00041297692, z: -0.0004671586}
+      rotation: {x: -0.19521795, y: -0.6302729, z: -0.50959384, w: 0.55223197}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
+    - name: Necromancer_LeftHandRing2
+      parentName: Necromancer_LeftHandRing1
+      position: {x: 0.000102006525, y: -0.00036347998, z: 0.0000880877}
+      rotation: {x: 0.026202248, y: 0.45720595, z: -0.1354975, w: 0.87858784}
+      scale: {x: 0.9999999, y: 0.99999994, z: 0.9999999}
+    - name: Necromancer_LeftHandRing3
+      parentName: Necromancer_LeftHandRing2
+      position: {x: 0.00006160534, y: -0.00033800682, z: 0.00023135768}
+      rotation: {x: 0.019201675, y: -0.02347683, z: 0.079070866, w: 0.99640757}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_LeftHandRing4
+      parentName: Necromancer_LeftHandRing3
+      position: {x: 0.00007317423, y: -0.00048102744, z: 0.00036690076}
+      rotation: {x: -0.007409136, y: -0.03424829, z: -0.08624169, w: 0.99565786}
+      scale: {x: 0.9999999, y: 0.9999999, z: 0.9999999}
+    - name: Necromancer_LeftHandPinky1
+      parentName: Necromancer_LeftHand
+      position: {x: -0.0011869704, y: -0.00049851293, z: -0.0006367348}
+      rotation: {x: -0.16649748, y: -0.6338786, z: -0.50731885, w: 0.5595571}
+      scale: {x: 1.0000001, y: 1, z: 1.0000001}
+    - name: Necromancer_LeftHandPinky2
+      parentName: Necromancer_LeftHandPinky1
+      position: {x: 0.00008642685, y: -0.000270592, z: 0.000083832725}
+      rotation: {x: 0.07026169, y: 0.37460855, z: -0.1176646, w: 0.91699886}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: Necromancer_LeftHandPinky3
+      parentName: Necromancer_LeftHandPinky2
+      position: {x: 0.00007123665, y: -0.0002424845, z: 0.00019202482}
+      rotation: {x: 0.02948663, y: -0.019279562, z: -0.04814855, w: 0.9982187}
+      scale: {x: 1.0000004, y: 1.0000004, z: 1.0000004}
+    - name: Necromancer_LeftHandPinky4
+      parentName: Necromancer_LeftHandPinky3
+      position: {x: 0.00016870035, y: -0.00028871172, z: 0.00028192165}
+      rotation: {x: -0.021167614, y: -0.04007146, z: -0.077726565, w: 0.9959442}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightShoulder
+      parentName: Necromancer_Spine2
+      position: {x: 2.6571872e-10, y: 0.0012172454, z: 5.013795e-18}
+      rotation: {x: -0.094150186, y: 0.64257073, z: 0.6737441, w: 0.3525727}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+    - name: Necromancer_RightArm
+      parentName: Necromancer_RightShoulder
+      position: {x: -0.00019847938, y: -0.0007003867, z: 0.00073724776}
+      rotation: {x: 0.33171523, y: -0.392885, z: -0.026241025, w: 0.8572735}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightForeArm
+      parentName: Necromancer_RightArm
+      position: {x: 0.0010236616, y: 0.0005823715, z: 0.0027378323}
+      rotation: {x: -0.2305233, y: -0.05955685, z: -0.083277166, w: 0.96766573}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Necromancer_RightHand
+      parentName: Necromancer_RightForeArm
+      position: {x: 0.0010087034, y: -0.00022111069, z: 0.002017043}
+      rotation: {x: -0.059604563, y: 0.014171545, z: -0.31021872, w: 0.9486889}
+      scale: {x: 1.0000004, y: 1.0000005, z: 1.0000005}
+    - name: transform1
+      parentName: Necromancer_RightHand
+      position: {x: 0.0027847947, y: -0.012352155, z: 0.0026771592}
+      rotation: {x: -0.14842182, y: -0.30334696, z: 0.33690867, w: 0.8788881}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+    - name: scythe_1
+      parentName: transform1
+      position: {x: 0.0058753565, y: 0.010114677, z: 0.0004996259}
+      rotation: {x: 0.7346411, y: -0.081099086, z: 0.65616804, w: -0.15221348}
+      scale: {x: 1, y: 1, z: 1}
+    - name: scythe_2
+      parentName: scythe_1
+      position: {x: -0.0013929213, y: 0.0034620382, z: -0.0008804325}
+      rotation: {x: 0, y: 0, z: 0.6604503, w: 0.75086975}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightHandThumb1
+      parentName: Necromancer_RightHand
+      position: {x: -0.00027800037, y: -0.000018454755, z: 0.00052978884}
+      rotation: {x: -0.20796378, y: -0.48612818, z: 0.28895625, w: 0.79808193}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
+    - name: Necromancer_RightHandThumb2
+      parentName: Necromancer_RightHandThumb1
+      position: {x: 0.00026861092, y: -0.00043125713, z: 0.0005450456}
+      rotation: {x: -0.20481907, y: -0.0986857, z: 0.2353988, w: 0.9449326}
+      scale: {x: 1.0000004, y: 1.0000005, z: 1.0000005}
+    - name: Necromancer_RightHandThumb3
+      parentName: Necromancer_RightHandThumb2
+      position: {x: 0.000060267277, y: -0.00069394766, z: 0.00022376039}
+      rotation: {x: -0.017808659, y: 0.23731129, z: -0.059916265, w: 0.9694206}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
+    - name: Necromancer_RightHandThumb4
+      parentName: Necromancer_RightHandThumb3
+      position: {x: 0.000040321975, y: -0.00044599714, z: 0.00010696019}
+      rotation: {x: 0.004095428, y: 0.04397949, z: -0.0281335, w: 0.99862784}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightHandIndex1
+      parentName: Necromancer_RightHand
+      position: {x: 0.0003557085, y: 0.00007499733, z: 0.0016913128}
+      rotation: {x: -0.089886375, y: -0.49492344, z: 0.47913125, w: 0.7193083}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
+    - name: Necromancer_RightHandIndex2
+      parentName: Necromancer_RightHandIndex1
+      position: {x: 0.00021801883, y: -0.0004128915, z: 0.00016211413}
+      rotation: {x: 0.021807136, y: 0.33805624, z: -0.07321639, w: 0.93802017}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
+    - name: Necromancer_RightHandIndex3
+      parentName: Necromancer_RightHandIndex2
+      position: {x: 0.000050083705, y: -0.00025888212, z: 0.00019733001}
+      rotation: {x: -0.014327703, y: -0.04405777, z: 0.084488064, w: 0.9953469}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Necromancer_RightHandIndex4
+      parentName: Necromancer_RightHandIndex3
+      position: {x: 0.000052566706, y: -0.00044906078, z: 0.00026256655}
+      rotation: {x: 0.0035600828, y: 0.050185483, z: -0.03017983, w: 0.9982775}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightHandMiddle1
+      parentName: Necromancer_RightHand
+      position: {x: 0.00060399383, y: -0.00014390552, z: 0.0016102667}
+      rotation: {x: -0.06519423, y: -0.43177515, z: 0.47486567, w: 0.7640828}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
+    - name: Necromancer_RightHandMiddle2
+      parentName: Necromancer_RightHandMiddle1
+      position: {x: 0.00017204304, y: -0.00029273232, z: 0.0001711637}
+      rotation: {x: 0.016568523, y: 0.2836883, z: 0.057179276, w: 0.95706683}
+      scale: {x: 1.0000002, y: 1.0000002, z: 1.0000002}
+    - name: Necromancer_RightHandMiddle3
+      parentName: Necromancer_RightHandMiddle2
+      position: {x: 0.000014065621, y: -0.00031345733, z: 0.00021380845}
+      rotation: {x: 0.0026152881, y: 0.13836274, z: -0.096423425, w: 0.98567307}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightHandMiddle4
+      parentName: Necromancer_RightHandMiddle3
+      position: {x: -0.000020246105, y: -0.0005144537, z: 0.00035937518}
+      rotation: {x: 0.002606924, y: -0.023706874, z: 0.16876456, w: 0.98536783}
+      scale: {x: 1.0000002, y: 1.0000002, z: 1.0000001}
+    - name: Necromancer_RightHandRing1
+      parentName: Necromancer_RightHand
+      position: {x: 0.0007101846, y: -0.0003488347, z: 0.0013435902}
+      rotation: {x: -0.038571276, y: -0.45916325, z: 0.5026462, w: 0.7314563}
+      scale: {x: 1.0000004, y: 1.0000005, z: 1.0000005}
+    - name: Necromancer_RightHandRing2
+      parentName: Necromancer_RightHandRing1
+      position: {x: 0.00017417943, y: -0.00030862202, z: 0.00015715059}
+      rotation: {x: -0.027731054, y: 0.42593792, z: 0.13874573, w: 0.8936205}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: Necromancer_RightHandRing3
+      parentName: Necromancer_RightHandRing2
+      position: {x: -0.000090068475, y: -0.00034163104, z: 0.00021620838}
+      rotation: {x: 0.016767113, y: 0.02916138, z: -0.07596306, w: 0.99654305}
+      scale: {x: 1.0000004, y: 1.0000004, z: 1.0000004}
+    - name: Necromancer_RightHandRing4
+      parentName: Necromancer_RightHandRing3
+      position: {x: -0.00012017519, y: -0.0004955383, z: 0.00033370295}
+      rotation: {x: 0.007409136, y: -0.03424829, z: 0.08624169, w: 0.99565786}
+      scale: {x: 0.9999999, y: 0.9999999, z: 0.9999999}
+    - name: Necromancer_RightHandPinky1
+      parentName: Necromancer_RightHand
+      position: {x: 0.0008218729, y: -0.00046594127, z: 0.0010817886}
+      rotation: {x: -0.043943517, y: -0.40262517, z: 0.48036438, w: 0.7779538}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_RightHandPinky2
+      parentName: Necromancer_RightHandPinky1
+      position: {x: 0.00013333121, y: -0.00021918892, z: 0.00014797499}
+      rotation: {x: -0.047576312, y: 0.42951372, z: 0.10534771, w: 0.8956318}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: Necromancer_RightHandPinky3
+      parentName: Necromancer_RightHandPinky2
+      position: {x: -0.00009465513, y: -0.0002526102, z: 0.00016725852}
+      rotation: {x: 0.0020511071, y: 0.02695706, z: 0.05216204, w: 0.99827266}
+      scale: {x: 1.0000004, y: 1.0000004, z: 1.0000004}
+    - name: Necromancer_RightHandPinky4
+      parentName: Necromancer_RightHandPinky3
+      position: {x: -0.00020755838, y: -0.00031328388, z: 0.00022375632}
+      rotation: {x: 0.021167614, y: -0.04007146, z: 0.077726565, w: 0.9959442}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Neck
+      parentName: Necromancer_Spine2
+      position: {x: -0.0009562367, y: 0.0011387381, z: -0.00028985774}
+      rotation: {x: 0.049270656, y: -0.07341412, z: 0.59028345, w: 0.80233926}
+      scale: {x: 1.0000004, y: 1.0000004, z: 1.0000004}
+    - name: Necromancer_Head
+      parentName: Necromancer_Neck
+      position: {x: 0.0014157088, y: 0.0016241939, z: 0.00014551623}
+      rotation: {x: -0.004552321, y: 0.1364724, z: -0.3211861, w: 0.9371201}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_10
+      parentName: Necromancer_Head
+      position: {x: -0.00069852365, y: 0.00069764187, z: -0.0003077529}
+      rotation: {x: 0.029238615, y: 0.12804635, z: 0.17720501, w: 0.9753705}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_11
+      parentName: Necromancer_Head_sceleton_10
+      position: {x: 0.000010005316, y: 0.0002541692, z: 0.00013907652}
+      rotation: {x: 3.469447e-18, y: -1.5612511e-17, z: 1.3010426e-18, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_1
+      parentName: Necromancer_Head
+      position: {x: -0.00002013084, y: 0.0011352893, z: 0.00010603999}
+      rotation: {x: -0.67562085, y: 0.67582524, z: 0.23465674, w: 0.17813769}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_2
+      parentName: Necromancer_Head_sceleton_1
+      position: {x: -0.0005712879, y: -0.000011478936, z: -0.00000065077484}
+      rotation: {x: -0.0018036547, y: -0.054339435, z: 0.014843698, w: 0.9984106}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_3
+      parentName: Necromancer_Head_sceleton_2
+      position: {x: -0.0003257028, y: 2.664535e-19, z: 0}
+      rotation: {x: -1.7347235e-18, y: 1.3904893e-17, z: 3.6185248e-18, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_4
+      parentName: Necromancer_Head_sceleton_1
+      position: {x: -0.000035916222, y: -0.00046537386, z: -0.00010958681}
+      rotation: {x: -0.20220853, y: -0.5409973, z: 0.18974698, w: 0.79399604}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_5
+      parentName: Necromancer_Head_sceleton_4
+      position: {x: -0.0007464905, y: 0.00016964853, z: 0.000037460315}
+      rotation: {x: 0.017333405, y: 0.32613817, z: -0.4630161, w: 0.82398397}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_6
+      parentName: Necromancer_Head_sceleton_5
+      position: {x: -0.00084687927, y: 0.000119036566, z: 0.0001061708}
+      rotation: {x: -2.7755576e-17, y: -5.3776428e-17, z: 1.1188966e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_7
+      parentName: Necromancer_Head_sceleton_1
+      position: {x: 0.000017440852, y: 0.00033959304, z: 0.00006328972}
+      rotation: {x: -0.38677704, y: 0.81498086, z: 0.12054375, w: -0.4143416}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_8
+      parentName: Necromancer_Head_sceleton_7
+      position: {x: -0.0006819745, y: -2.8421707e-18, z: 0}
+      rotation: {x: -0.42197728, y: 0.8344595, z: 0.13120902, w: 0.32923663}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_9
+      parentName: Necromancer_Head_sceleton_8
+      position: {x: -0.0007826993, y: 0.000037023852, z: 0.0000064192245}
+      rotation: {x: 4.1633363e-17, y: 4.8572257e-17, z: 1.110223e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_20
+      parentName: Necromancer_Head
+      position: {x: 0.0005590187, y: 0.0005313622, z: -0.00024813297}
+      rotation: {x: 0.0023824968, y: -0.030610265, z: -0.12208888, w: 0.9920442}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_21
+      parentName: Necromancer_Head_sceleton_20
+      position: {x: 0.00006292081, y: 0.00044378536, z: -0.000017514596}
+      rotation: {x: 0, y: -7.101524e-18, z: 4.171468e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_12
+      parentName: Necromancer_Head
+      position: {x: 0.00013801234, y: 0.00065778015, z: -0.0005399238}
+      rotation: {x: 0.6171223, y: -0.43263382, z: 0.4850245, w: 0.44355306}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_13
+      parentName: Necromancer_Head_sceleton_12
+      position: {x: -0.00055431406, y: 0, z: 0}
+      rotation: {x: 5.551115e-17, y: -1.6306401e-16, z: 5.551115e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_17
+      parentName: Necromancer_Head_sceleton_12
+      position: {x: -0.00004421922, y: 0.000092481205, z: -0.00013952203}
+      rotation: {x: 0.72399795, y: -0.67635494, z: -0.07593132, w: 0.11227402}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_18
+      parentName: Necromancer_Head_sceleton_17
+      position: {x: -0.00050149893, y: -0.000037076377, z: 0.00013346234}
+      rotation: {x: 0.7560949, y: -0.59077877, z: 0.1366178, w: 0.24624519}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_19
+      parentName: Necromancer_Head_sceleton_18
+      position: {x: -0.00067827763, y: -0.000013671808, z: -0.000117042124}
+      rotation: {x: 1.3877788e-17, y: 9.7144515e-17, z: -1.110223e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_14
+      parentName: Necromancer_Head_sceleton_12
+      position: {x: -0.000031472846, y: -0.00023834234, z: 0.00012290892}
+      rotation: {x: -0.077548504, y: 0.8117686, z: 0.074758425, w: 0.57395923}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_15
+      parentName: Necromancer_Head_sceleton_14
+      position: {x: -0.0005836509, y: 0.00006841554, z: -0.0000067184124}
+      rotation: {x: 0.052073374, y: 0.965796, z: -0.004974795, w: -0.25397196}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_sceleton_16
+      parentName: Necromancer_Head_sceleton_15
+      position: {x: -0.00062707264, y: -0.000059578044, z: -0.000022076129}
+      rotation: {x: 2.3418767e-17, y: -1.1357018e-16, z: 1.179612e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_right_colchuga_1
+      parentName: Necromancer_Head
+      position: {x: 0.0007895258, y: 0.000025364621, z: -0.0005615427}
+      rotation: {x: 0.06351563, y: 0.9978344, z: -0.00032125448, w: -0.017093144}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_right_colchuga_2
+      parentName: Necromancer_Head_right_colchuga_1
+      position: {x: -0.00026625418, y: -0.0015146073, z: 0.00000060250494}
+      rotation: {x: 0.024774497, y: 0.04271998, z: 0.42828202, w: 0.90229475}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_right_colchuga_3
+      parentName: Necromancer_Head_right_colchuga_2
+      position: {x: -0.0005812695, y: 0.00045375733, z: -0.0002618003}
+      rotation: {x: -3.469447e-18, y: 8.673617e-18, z: -5.594483e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_back_colchuga_1
+      parentName: Necromancer_Head
+      position: {x: 0.00012189959, y: 0.000011429745, z: -0.0011068925}
+      rotation: {x: 0.019298246, y: 0.99974966, z: -0.00028853506, w: 0.011323795}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_back_colchuga_2
+      parentName: Necromancer_Head_back_colchuga_1
+      position: {x: -0.0000353019, y: -0.0012281096, z: 0.000032171014}
+      rotation: {x: -0.000641776, y: -0.08997432, z: 0.0132526215, w: 0.99585575}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_back_colchuga_3
+      parentName: Necromancer_Head_back_colchuga_2
+      position: {x: -0.000016083877, y: -0.0008611965, z: 0.00034725718}
+      rotation: {x: 6.505213e-19, y: -6.7762636e-21, z: -4.065758e-20, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_left_colchuga_1
+      parentName: Necromancer_Head
+      position: {x: -0.00061937555, y: -0.0000929664, z: -0.0007531646}
+      rotation: {x: -0.099454604, y: 0.99315274, z: 0.008830644, w: -0.060650405}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_left_colchuga_2
+      parentName: Necromancer_Head_left_colchuga_1
+      position: {x: 0.00044478133, y: -0.0010396602, z: -0.00027565312}
+      rotation: {x: -0.007917465, y: 0.010345351, z: -0.39751232, w: 0.9175044}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Head_left_colchuga_3
+      parentName: Necromancer_Head_left_colchuga_2
+      position: {x: 0.00073522795, y: 0.00012473222, z: 0.00020863563}
+      rotation: {x: -0.0000026444945, y: 0.0024039855, z: -0.009783564, w: 0.9999493}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_shtandart_centre
+      parentName: Necromancer_Spine2
+      position: {x: -0.0003651127, y: 0.0004948529, z: -0.0017749949}
+      rotation: {x: 0.94789386, y: -0.31766227, z: 0.019448126, w: -0.014484039}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_scull_mid_1
+      parentName: Necromancer_shtandart_centre
+      position: {x: -0.0060818954, y: -1.4210853e-18, z: 0}
+      rotation: {x: -0.0072399634, y: 0.025043983, z: 0.03052359, w: 0.999194}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_scull_mid_2
+      parentName: Necromancer_scull_mid_1
+      position: {x: -0.0009003343, y: 0, z: 1.7763567e-19}
+      rotation: {x: -4.8789098e-18, y: 0, z: 2.0708261e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_shtandart_left
+      parentName: Necromancer_shtandart_centre
+      position: {x: -0.00027685476, y: 0.00021717559, z: -0.00003966877}
+      rotation: {x: 0.015542892, y: -0.028764065, z: -0.18232907, w: 0.98269385}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_scull_left_1
+      parentName: Necromancer_shtandart_left
+      position: {x: -0.0058436682, y: 7.105427e-18, z: -1.065814e-18}
+      rotation: {x: -0.010556675, y: 0.013561676, z: 0.017417876, w: 0.9997006}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_scull_left_2
+      parentName: Necromancer_scull_left_1
+      position: {x: -0.0005569263, y: -1.4210853e-18, z: 1.7763567e-18}
+      rotation: {x: 1.7076184e-18, y: 6.8033686e-18, z: 1.0516761e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_shtandart_right
+      parentName: Necromancer_shtandart_centre
+      position: {x: -0.00023831431, y: -0.0002506267, z: -0.00005773341}
+      rotation: {x: -0.0012180519, y: 0.007122346, z: 0.1420905, w: 0.98982733}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_scull_right_1
+      parentName: Necromancer_shtandart_right
+      position: {x: -0.0058633573, y: -8.8817833e-20, z: 1.065814e-18}
+      rotation: {x: 0.00008483896, y: -0.011298705, z: 0.019291943, w: 0.9997501}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_scull_right_2
+      parentName: Necromancer_scull_right_1
+      position: {x: -0.0008013484, y: -1.4432898e-18, z: -2.4868995e-18}
+      rotation: {x: -8.131516e-20, y: 1.4823077e-21, z: 8.4703295e-22, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_front_1
+      parentName: Necromancer_Spine
+      position: {x: 0.001002695, y: 0.0013039572, z: -0.0009993037}
+      rotation: {x: -0.025700716, y: 0.99398315, z: 0.0027521362, w: -0.10643972}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_front_2
+      parentName: Necromancer_toga_left_front_1
+      position: {x: -0.001259164, y: 0.00013679126, z: 0.00032239297}
+      rotation: {x: -0.0037551725, y: 0.085106306, z: 0.0075786193, w: 0.996336}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_front_3
+      parentName: Necromancer_toga_left_front_2
+      position: {x: -0.0016510601, y: 7.1054267e-19, z: 2.131628e-18}
+      rotation: {x: 1.0842022e-19, y: 3.3881318e-21, z: -8.6736174e-19, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_1
+      parentName: Necromancer_Spine
+      position: {x: 0.0010703598, y: 0.0020006502, z: 0.00009188794}
+      rotation: {x: -0.011026975, y: 0.89140487, z: -0.056078997, w: -0.44958982}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_2
+      parentName: Necromancer_chain_scull_left_1
+      position: {x: -0.0006672736, y: -7.1054267e-19, z: 0}
+      rotation: {x: 0.041940413, y: -0.2869716, z: -0.017756652, w: 0.9568558}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_3
+      parentName: Necromancer_chain_scull_left_2
+      position: {x: -0.00042667237, y: 0, z: 0}
+      rotation: {x: 0.004745328, y: -0.016766887, z: -0.11210852, w: 0.9935432}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_4
+      parentName: Necromancer_chain_scull_left_3
+      position: {x: -0.00046866178, y: 7.1054267e-19, z: -7.1054267e-19}
+      rotation: {x: -0.0053641177, y: 0.008548433, z: -0.17010774, w: 0.9853738}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_5
+      parentName: Necromancer_chain_scull_left_4
+      position: {x: -0.00039670832, y: 2.8421707e-18, z: 1.4210853e-18}
+      rotation: {x: 0.18377069, y: -0.32084, z: 0.19378547, w: 0.9087008}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_6
+      parentName: Necromancer_chain_scull_left_5
+      position: {x: -0.0004156845, y: -5.6843413e-18, z: 0}
+      rotation: {x: 0.046619445, y: -0.12468634, z: -0.047332715, w: 0.9899695}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_7
+      parentName: Necromancer_chain_scull_left_6
+      position: {x: -0.0008295069, y: 7.1054267e-19, z: -3.5527134e-18}
+      rotation: {x: -0.005684912, y: -0.38665116, z: 0.37640685, w: 0.84189457}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_8
+      parentName: Necromancer_chain_scull_left_7
+      position: {x: -0.00037699245, y: 7.1054267e-19, z: -1.4210853e-18}
+      rotation: {x: -0.0047260397, y: -0.33678576, z: -0.3847632, w: 0.85936624}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_9
+      parentName: Necromancer_chain_scull_left_8
+      position: {x: -0.00030534648, y: 3.5527133e-19, z: 1.4210853e-18}
+      rotation: {x: 0.12738742, y: 0.42465913, z: 0.57630014, w: 0.68652403}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_10
+      parentName: Necromancer_chain_scull_left_9
+      position: {x: -0.0005455653, y: -1.7763567e-19, z: -4.263256e-18}
+      rotation: {x: -0.08086426, y: -0.1682147, z: -0.50638604, w: 0.8418658}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_11
+      parentName: Necromancer_chain_scull_left_10
+      position: {x: -0.00026121322, y: 2.131628e-18, z: 4.263256e-18}
+      rotation: {x: -0.019830102, y: -0.48840606, z: 0.11658634, w: 0.8645658}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_12
+      parentName: Necromancer_chain_scull_left_11
+      position: {x: -0.00059556076, y: -1.4210853e-18, z: -3.5527134e-18}
+      rotation: {x: -0.06268756, y: -0.18048744, z: 0.15614294, w: 0.9690789}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_13
+      parentName: Necromancer_chain_scull_left_12
+      position: {x: -0.00057056366, y: -2.131628e-18, z: -5.32907e-19}
+      rotation: {x: -0.029286748, y: -0.1521448, z: -0.2956549, w: 0.94264656}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_14
+      parentName: Necromancer_chain_scull_left_13
+      position: {x: -0.0006525669, y: -7.1054267e-19, z: -7.1054267e-19}
+      rotation: {x: 0.0016419385, y: -0.25844437, z: 0.10351455, w: 0.9604627}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_15
+      parentName: Necromancer_chain_scull_left_14
+      position: {x: -0.00046076212, y: 7.1054267e-19, z: 2.8421707e-18}
+      rotation: {x: -0.01904455, y: -0.061040692, z: 0.19968022, w: 0.97777253}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_16
+      parentName: Necromancer_chain_scull_left_15
+      position: {x: -0.0004544766, y: 0, z: 2.8421707e-18}
+      rotation: {x: -0.050880525, y: -0.1597714, z: -0.1916695, w: 0.96703005}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_left_17
+      parentName: Necromancer_chain_scull_left_16
+      position: {x: -0.0003247352, y: -1.4210853e-18, z: 0}
+      rotation: {x: 1.0408341e-17, y: -8.84709e-17, z: 5.3776428e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_1
+      parentName: Necromancer_Spine
+      position: {x: 0.00062117487, y: 0.001673297, z: 0.00015253802}
+      rotation: {x: -0.04842421, y: -0.82881564, z: 0.0325124, w: 0.55647343}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_2
+      parentName: Necromancer_chain_left_1
+      position: {x: -0.00065009936, y: 3.5527133e-19, z: 0}
+      rotation: {x: -0.1612177, y: -0.0699732, z: -0.108794585, w: 0.978405}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_3
+      parentName: Necromancer_chain_left_2
+      position: {x: -0.0007751122, y: 0, z: 5.6843413e-18}
+      rotation: {x: -0.05013059, y: -0.21999471, z: 0.43001932, w: 0.8741697}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_4
+      parentName: Necromancer_chain_left_3
+      position: {x: -0.00061857246, y: 2.131628e-18, z: -3.5527134e-18}
+      rotation: {x: 0.12163238, y: 0.09377646, z: 0.28807393, w: 0.94521165}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_5
+      parentName: Necromancer_chain_left_4
+      position: {x: -0.00055321597, y: -1.4210853e-18, z: 1.4210853e-18}
+      rotation: {x: 0.83854663, y: 0.4868621, z: -0.028789517, w: -0.24284977}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_6
+      parentName: Necromancer_chain_left_5
+      position: {x: -0.00033470028, y: 8.881784e-19, z: 2.8421707e-18}
+      rotation: {x: -0.08259134, y: -0.16490808, z: -0.52951175, w: 0.82801044}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_7
+      parentName: Necromancer_chain_left_6
+      position: {x: -0.000049291866, y: 0.0002317921, z: -0.00011926149}
+      rotation: {x: 4.1633363e-17, y: 2.0816682e-17, z: -6.938894e-18, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_1
+      parentName: Necromancer_Spine
+      position: {x: 0.0005906803, y: 0.00083473726, z: -0.0011985705}
+      rotation: {x: -0.04551593, y: 0.99556935, z: 0.0037578042, w: -0.08219459}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_2
+      parentName: Necromancer_chain_left_long_1
+      position: {x: -0.0008661536, y: -3.5527133e-19, z: -7.1054267e-19}
+      rotation: {x: 0.052202336, y: -0.14889316, z: -0.2403211, w: 0.9577847}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_3
+      parentName: Necromancer_chain_left_long_2
+      position: {x: -0.0005666068, y: 3.5527134e-18, z: 5.107025e-19}
+      rotation: {x: 0.081028186, y: -0.09664407, z: -0.113517076, w: 0.98549896}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_4
+      parentName: Necromancer_chain_left_long_3
+      position: {x: -0.0007247407, y: -1.4210853e-18, z: -1.065814e-18}
+      rotation: {x: -0.035545114, y: 0.04064601, z: 0.09359003, w: 0.9941456}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_5
+      parentName: Necromancer_chain_left_long_4
+      position: {x: -0.00066730543, y: 2.8421707e-18, z: 7.1054267e-19}
+      rotation: {x: 0.045785166, y: -0.07468128, z: 0.074350856, w: 0.99337727}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_6
+      parentName: Necromancer_chain_left_long_5
+      position: {x: -0.00050734525, y: -7.1054267e-19, z: 1.7763567e-18}
+      rotation: {x: 0.00545564, y: -0.012287461, z: 0.05737984, w: 0.9982619}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_7
+      parentName: Necromancer_chain_left_long_6
+      position: {x: -0.0004967433, y: 0, z: -2.131628e-18}
+      rotation: {x: -0.08023486, y: 0.20958304, z: -0.0050491192, w: 0.97448033}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_8
+      parentName: Necromancer_chain_left_long_7
+      position: {x: -0.0006226468, y: -5.6843413e-18, z: 9.103829e-19}
+      rotation: {x: -0.121706836, y: 0.24124914, z: -0.09269945, w: 0.9583283}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_9
+      parentName: Necromancer_chain_left_long_8
+      position: {x: -0.0005834611, y: 1.4210853e-18, z: 7.1054267e-19}
+      rotation: {x: -0.003805054, y: 0.0074892906, z: 0.09344101, w: 0.9955894}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_10
+      parentName: Necromancer_chain_left_long_9
+      position: {x: -0.0005187587, y: 7.1054267e-19, z: 0}
+      rotation: {x: 0.028551087, y: -0.09539318, z: 0.085154995, w: 0.9913797}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_11
+      parentName: Necromancer_chain_left_long_10
+      position: {x: -0.00044195144, y: 7.1054267e-19, z: 3.5527133e-19}
+      rotation: {x: 0.008933155, y: -0.10641737, z: 0.12039005, w: 0.98696595}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_12
+      parentName: Necromancer_chain_left_long_11
+      position: {x: -0.0005607752, y: -1.7763567e-18, z: 0}
+      rotation: {x: -0.0028932802, y: -0.07046876, z: 0.003393973, w: 0.99750406}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_13
+      parentName: Necromancer_chain_left_long_12
+      position: {x: -0.00051405275, y: 1.7763567e-18, z: -5.32907e-19}
+      rotation: {x: 0.00016580692, y: -0.0060387747, z: -0.071823984, w: 0.9973991}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_14
+      parentName: Necromancer_chain_left_long_13
+      position: {x: -0.00087740674, y: -1.4210853e-18, z: -7.1054267e-19}
+      rotation: {x: -0.009840419, y: 0.06984658, z: -0.040515315, w: 0.9966861}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_15
+      parentName: Necromancer_chain_left_long_14
+      position: {x: -0.0009965419, y: 0, z: 7.1054267e-19}
+      rotation: {x: 0.011569621, y: -0.06671349, z: 0.00885751, w: 0.9976658}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_16
+      parentName: Necromancer_chain_left_long_15
+      position: {x: -0.0009557123, y: 2.131628e-18, z: -5.32907e-19}
+      rotation: {x: 0.025228297, y: -0.28587517, z: 0.07160137, w: 0.95525503}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_17
+      parentName: Necromancer_chain_left_long_16
+      position: {x: -0.0009970486, y: -2.131628e-18, z: -2.664535e-19}
+      rotation: {x: 0.007962583, y: -0.22285151, z: -0.021940632, w: 0.97457296}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_18
+      parentName: Necromancer_chain_left_long_17
+      position: {x: -0.00095031504, y: 7.1054267e-19, z: -3.1086244e-19}
+      rotation: {x: 0.028088326, y: -0.15928568, z: -0.11453008, w: 0.9801643}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_19
+      parentName: Necromancer_chain_left_long_18
+      position: {x: -0.0009326498, y: 0, z: -1.110223e-19}
+      rotation: {x: 0.03325825, y: -0.08451346, z: -0.083601885, w: 0.99235183}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_20
+      parentName: Necromancer_chain_left_long_19
+      position: {x: -0.00095927005, y: -1.065814e-18, z: -1.110223e-19}
+      rotation: {x: -0.005398864, y: 0.010840278, z: -0.0031153392, w: 0.99992186}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_21
+      parentName: Necromancer_chain_left_long_20
+      position: {x: -0.0010128258, y: 7.1054267e-19, z: -3.3750774e-18}
+      rotation: {x: 0.007343934, y: -0.015378758, z: 0.019671068, w: 0.99966127}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_left_long_22
+      parentName: Necromancer_chain_left_long_21
+      position: {x: -0.00084416324, y: -1.4210853e-18, z: -1.9984012e-19}
+      rotation: {x: 3.035766e-18, y: -1.978669e-18, z: -2.7796233e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_1
+      parentName: Necromancer_Spine
+      position: {x: 0.00107036, y: -0.00200065, z: 0.00009188789}
+      rotation: {x: 0.057461932, y: 0.90678555, z: -0.026413508, w: -0.4168218}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_2
+      parentName: Necromancer_chain_scull_right_1
+      position: {x: -0.00066727, y: 0, z: 0}
+      rotation: {x: -0.041940577, y: -0.28695777, z: 0.017761314, w: 0.9568599}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_3
+      parentName: Necromancer_chain_scull_right_2
+      position: {x: -0.00042667353, y: 0, z: 2.131628e-18}
+      rotation: {x: -0.0047412086, y: -0.01673683, z: 0.11210606, w: 0.993544}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_4
+      parentName: Necromancer_chain_scull_right_3
+      position: {x: -0.00046866434, y: 2.131628e-18, z: -2.131628e-18}
+      rotation: {x: 0.005379092, y: 0.008591979, z: 0.17011395, w: 0.9853723}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_5
+      parentName: Necromancer_chain_scull_right_4
+      position: {x: -0.00039671443, y: -2.8421707e-18, z: 1.7763567e-18}
+      rotation: {x: -0.18375894, y: -0.32078442, z: -0.1937861, w: 0.90872276}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_6
+      parentName: Necromancer_chain_scull_right_5
+      position: {x: -0.00041568224, y: 2.131628e-18, z: 3.5527134e-18}
+      rotation: {x: -0.046608254, y: -0.12461603, z: 0.047356356, w: 0.9899777}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_7
+      parentName: Necromancer_chain_scull_right_6
+      position: {x: -0.00082950795, y: 1.4210853e-18, z: -7.1054267e-19}
+      rotation: {x: 0.0056800772, y: -0.38657945, z: -0.37638775, w: 0.84193605}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_8
+      parentName: Necromancer_chain_scull_right_7
+      position: {x: -0.00037699376, y: -1.7763567e-18, z: 0}
+      rotation: {x: 0.004743341, y: -0.33669558, z: 0.38481036, w: 0.85938036}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_9
+      parentName: Necromancer_chain_scull_right_8
+      position: {x: -0.00030534685, y: 7.9936046e-19, z: -2.131628e-18}
+      rotation: {x: -0.12738676, y: 0.4247227, z: -0.57626235, w: 0.6865166}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_10
+      parentName: Necromancer_chain_scull_right_9
+      position: {x: -0.0005455688, y: -5.32907e-19, z: -1.4210853e-18}
+      rotation: {x: 0.08083126, y: -0.16813383, z: 0.5064294, w: 0.84185904}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_11
+      parentName: Necromancer_chain_scull_right_10
+      position: {x: -0.00026120976, y: 2.4868995e-18, z: 5.6843413e-18}
+      rotation: {x: 0.019842831, y: -0.488333, z: -0.11659435, w: 0.86460567}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_12
+      parentName: Necromancer_chain_scull_right_11
+      position: {x: -0.0005955611, y: -1.4210853e-18, z: 2.131628e-18}
+      rotation: {x: 0.06269391, y: -0.18043804, z: -0.15614165, w: 0.9690879}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_13
+      parentName: Necromancer_chain_scull_right_12
+      position: {x: -0.00057056145, y: 7.1054267e-19, z: -3.1974418e-18}
+      rotation: {x: 0.029287733, y: -0.15209557, z: 0.29565242, w: 0.9426552}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_14
+      parentName: Necromancer_chain_scull_right_13
+      position: {x: -0.00065257103, y: -1.7763567e-18, z: -2.131628e-18}
+      rotation: {x: -0.001630307, y: -0.25842482, z: -0.10353285, w: 0.96046597}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_15
+      parentName: Necromancer_chain_scull_right_14
+      position: {x: -0.0004607567, y: -3.5527133e-19, z: 0}
+      rotation: {x: 0.0190466, y: -0.061027262, z: -0.19967999, w: 0.9777734}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_chain_scull_right_16
+      parentName: Necromancer_chain_scull_right_15
+      position: {x: -0.0004544784, y: 3.5527134e-18, z: -2.8421707e-18}
+      rotation: {x: -1.0408341e-17, y: 1.994932e-17, z: 2.7972416e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_front_shield_1
+      parentName: Necromancer_Spine
+      position: {x: 0.00084028905, y: 0.000017207924, z: -0.001504753}
+      rotation: {x: -0.013555802, y: 0.9951064, z: -0.00017516312, w: -0.09787473}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_front_shield_2
+      parentName: Necromancer_front_shield_1
+      position: {x: -0.003745721, y: 1.7763567e-19, z: 3.5527133e-19}
+      rotation: {x: 6.8304737e-18, y: 7.0320675e-18, z: 9.367507e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_back_1
+      parentName: Necromancer_Spine
+      position: {x: 0.00066238944, y: 0.001133832, z: 0.0010583281}
+      rotation: {x: -0.20437947, y: 0.9642341, z: -0.034994107, w: 0.16509736}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_back_2
+      parentName: Necromancer_toga_left_back_1
+      position: {x: -0.0013138952, y: 2.131628e-18, z: -2.131628e-18}
+      rotation: {x: -0.02970014, y: 0.101181075, z: 0.1311035, w: 0.9857445}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_back_3
+      parentName: Necromancer_toga_left_back_2
+      position: {x: -0.001550761, y: -1.065814e-18, z: 3.5527133e-19}
+      rotation: {x: 0.01128901, y: -0.0767931, z: 0.0073089083, w: 0.9969564}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_back_4
+      parentName: Necromancer_toga_left_back_3
+      position: {x: -0.0033459074, y: -1.065814e-18, z: -3.5527134e-18}
+      rotation: {x: 4.1199683e-18, y: -2.7633603e-17, z: 1.1384123e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_centre_back_1
+      parentName: Necromancer_Spine
+      position: {x: 0.0007047888, y: 0.000036714246, z: 0.0013218725}
+      rotation: {x: 0.0023427503, y: 0.9897624, z: 0.00033778106, w: 0.14270537}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_centre_back_2
+      parentName: Necromancer_toga_centre_back_1
+      position: {x: -0.0030491552, y: -9.325872e-19, z: -1.4210853e-18}
+      rotation: {x: -0.000059860373, y: 0.0045696013, z: -0.01783177, w: 0.9998306}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_centre_back_3
+      parentName: Necromancer_toga_centre_back_2
+      position: {x: -0.0029429302, y: -5.195843e-18, z: 2.131628e-18}
+      rotation: {x: 9.215718e-19, y: 1.7520877e-18, z: 3.4739998e-18, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_right_back_1
+      parentName: Necromancer_Spine
+      position: {x: 0.00079199654, y: -0.0013391171, z: 0.0010235219}
+      rotation: {x: -0.0006343795, y: 0.9856608, z: -0.000108601, w: 0.16873772}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_right_back_2
+      parentName: Necromancer_toga_right_back_1
+      position: {x: -0.0036646726, y: 1.5987209e-18, z: -2.131628e-18}
+      rotation: {x: 0.013485052, y: 0.09676945, z: 0.13862702, w: 0.98551327}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_right_back_3
+      parentName: Necromancer_toga_right_back_2
+      position: {x: -0.0020895263, y: 0, z: 7.1054267e-19}
+      rotation: {x: -8.673617e-18, y: 1.0842022e-18, z: 2.7105054e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_front_1
+      parentName: Necromancer_Spine
+      position: {x: 0.00067482004, y: 0.00014022479, z: -0.0010900276}
+      rotation: {x: 0.009054685, y: 0.9979683, z: -0.0005721791, w: -0.06306311}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_front_2
+      parentName: Necromancer_toga_front_1
+      position: {x: -0.0031048935, y: -4.82947e-19, z: 7.1054267e-19}
+      rotation: {x: 0.013608714, y: 0.06734093, z: 0.17983878, w: 0.98129404}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_front_3
+      parentName: Necromancer_toga_front_2
+      position: {x: -0.0025175612, y: 7.1054267e-19, z: -3.5527134e-18}
+      rotation: {x: 6.938894e-18, y: 1.3010426e-17, z: 1.0842022e-19, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_right_front_1
+      parentName: Necromancer_Spine
+      position: {x: 0.00058908464, y: -0.0010016883, z: -0.00070416444}
+      rotation: {x: 0.123263575, y: 0.9831212, z: -0.01681959, w: -0.13414909}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_right_front_2
+      parentName: Necromancer_toga_right_front_1
+      position: {x: -0.0027999452, y: 0, z: -2.131628e-18}
+      rotation: {x: 0.00085660326, y: -0.18018563, z: 0.023264559, w: 0.98335713}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_right_front_3
+      parentName: Necromancer_toga_right_front_2
+      position: {x: -0.0024931384, y: 3.5527134e-18, z: -1.4210853e-18}
+      rotation: {x: -1.0943666e-17, y: -6.8812957e-18, z: 7.708e-18, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_right_1
+      parentName: Necromancer_Spine
+      position: {x: 0.00106151, y: -0.0019785499, z: 0.00024539098}
+      rotation: {x: 0.05386328, y: 0.99684507, z: -0.003145507, w: -0.058213748}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_right_2
+      parentName: Necromancer_toga_right_1
+      position: {x: -0.0021945836, y: -2.8421707e-18, z: -2.131628e-18}
+      rotation: {x: -0.05494096, y: -0.22958675, z: 0.12300576, w: 0.9639196}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_right_3
+      parentName: Necromancer_toga_right_2
+      position: {x: -0.0025817805, y: 3.5527134e-18, z: 3.5527133e-19}
+      rotation: {x: 0, y: -1.7347235e-18, z: 5.89806e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_1
+      parentName: Necromancer_Spine
+      position: {x: 0.0009829258, y: 0.0019351346, z: 0.00017655114}
+      rotation: {x: -0.08252629, y: 0.4647449, z: 0.8680114, w: 0.15413564}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_2
+      parentName: Necromancer_toga_left_1
+      position: {x: -0.0022412832, y: -0.00064784155, z: 0.00024660418}
+      rotation: {x: 0.9633394, y: 0.21505369, z: -0.021087335, w: -0.15901086}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_3
+      parentName: Necromancer_toga_left_2
+      position: {x: -0.0030478598, y: -8.8817833e-20, z: 6.106226e-19}
+      rotation: {x: -0.6055437, y: -0.1192319, z: -0.083735645, w: 0.78236115}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_toga_left_4
+      parentName: Necromancer_toga_left_3
+      position: {x: -0.0029093756, y: 5.589278e-19, z: -5.273559e-19}
+      rotation: {x: 0.007393871, y: 0.010037631, z: -0.5930345, w: 0.80508053}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_Reference
+      parentName: base mesh(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_HipsEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0, y: 0.009282154, z: -0.00008633084}
+      rotation: {x: 3.0817192e-16, y: -5.551115e-17, z: -1.6653345e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftAnkleEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.0018622013, y: 0.00094408594, z: -0.0006572251}
+      rotation: {x: 3.0878078e-16, y: -1.5265567e-16, z: 3.330669e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightAnkleEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.001862202, y: 0.00094408594, z: -0.00065723225}
+      rotation: {x: 8.326673e-17, y: -1.3877788e-17, z: 1.8041124e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftWristEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.005627485, y: 0.011647904, z: 0.00039469296}
+      rotation: {x: -1.596539e-33, y: 0.000000011175871, z: 1.4285588e-25, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightWristEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.0056274803, y: 0.011647901, z: 0.00039469346}
+      rotation: {x: 0.000000029802322, y: -0.00000009313226, z: -0.00000005960464, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftKneeEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.0013338157, y: 0.0056246524, z: -0.00005642281}
+      rotation: {x: -1.7293025e-16, y: 7.806256e-18, z: -1.2490009e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightKneeEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.0013338155, y: 0.0056246514, z: -0.000056430123}
+      rotation: {x: 2.0957628e-16, y: 7.7195195e-17, z: 2.359224e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftElbowEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.0039690034, y: 0.012849958, z: -0.0005745115}
+      rotation: {x: -0.000000014901161, y: 0.000000016763806, z: 0.000000011175871, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightElbowEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.0039689993, y: 0.012849957, z: -0.00057451025}
+      rotation: {x: 0.000000059604645, y: -0.000000058673322, z: -0.00000009685755, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_ChestOriginEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0, y: 0.010699998, z: 0}
+      rotation: {x: 3.0817192e-16, y: -5.551115e-17, z: -1.6653345e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_ChestEndEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -3.099441e-10, y: 0.0146588525, z: -2.4352193e-25}
+      rotation: {x: 2.542454e-16, y: 1.3183898e-16, z: 4.1633363e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftFootEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.0024581682, y: -0.000057943627, z: 0.0011682905}
+      rotation: {x: 2.2365468e-32, y: -0, z: -1.2246469e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightFootEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.002458169, y: -0.000057943722, z: 0.0011682834}
+      rotation: {x: 2.2365468e-32, y: -0, z: -1.2246469e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftShoulderEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.0016011724, y: 0.014658866, z: -0.0005112323}
+      rotation: {x: 5.4470317e-16, y: 0.000000039115548, z: -0.000000014901161, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightShoulderEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.0016011719, y: 0.014658866, z: -0.0005112324}
+      rotation: {x: 0.000000029802322, y: -0.000000014901161, z: -0.000000059604645, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_HeadEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.000034189223, y: 0.017268278, z: 0.000090155954}
+      rotation: {x: 1.4461505e-15, y: 0.000000027298029, z: -0.00000004476169, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHipEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.0010467039, y: 0.009282154, z: -0.00008633084}
+      rotation: {x: 4.154019e-16, y: -4.3368087e-18, z: 2.7061686e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHipEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.0010467039, y: 0.009282154, z: -0.00008633084}
+      rotation: {x: 1.2317553e-16, y: 1.2099696e-16, z: -1.4903865e-32, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandThumbEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.0056978506, y: 0.009943967, z: 0.0019235427}
+      rotation: {x: 3.0606479e-15, y: 0.000000044208715, z: -0.00000006891786, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandIndexEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.006766565, y: 0.009649846, z: 0.002253759}
+      rotation: {x: -0.000000020489097, y: 0.00000006883056, z: -0.000000052154064, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandMiddleEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.0064257835, y: 0.009403056, z: 0.002067609}
+      rotation: {x: 0.000000012340022, y: 5.5511148e-17, z: -1.6653345e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandRingEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.006082188, y: 0.009271824, z: 0.0017245103}
+      rotation: {x: -0.000000014901161, y: 0.00000007089693, z: 0.00000002235174, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandPinkyEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0.0058350866, y: 0.009655759, z: 0.0012787173}
+      rotation: {x: 0.000000031664968, y: -0.00000007939525, z: 0.000000044703484, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandThumbEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.005697845, y: 0.009943963, z: 0.0019235435}
+      rotation: {x: 0.000000049825758, y: -0.00000008664938, z: -0.000000040978193, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandIndexEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.0067665614, y: 0.009649841, z: 0.0022537604}
+      rotation: {x: 0.0000000684522, y: -0.000000024607285, z: -0.00000003352761, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandMiddleEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.006425779, y: 0.0094030555, z: 0.0020676106}
+      rotation: {x: 0.000000028405335, y: -0.000000090949456, z: -0.000000044703476, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandRingEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.0060821837, y: 0.009271822, z: 0.0017245115}
+      rotation: {x: 0.00000006426126, y: -0.00000008608913, z: -0.00000009685755, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandPinkyEffector
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: 0.005835083, y: 0.009655755, z: 0.0012787178}
+      rotation: {x: -1.05896195e-14, y: -0.00000011047814, z: -0.00000009685755, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_Hips
+      parentName: Necromancer_Ctrl_Reference
+      position: {x: -0, y: 0.01, z: 0}
+      rotation: {x: 3.0817192e-16, y: 5.551115e-17, z: -5.551115e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftUpLeg
+      parentName: Necromancer_Ctrl_Hips
+      position: {x: -0.0010467039, y: -0.0007178451, z: -0.00008633084}
+      rotation: {x: 3.911937e-16, y: 5.41559e-17, z: 2.7061686e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftLeg
+      parentName: Necromancer_Ctrl_LeftUpLeg
+      position: {x: -0.00028711173, y: -0.0036575017, z: 0.000029902541}
+      rotation: {x: -1.9645743e-16, y: -2.0122792e-16, z: -1.110223e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftFoot
+      parentName: Necromancer_Ctrl_LeftLeg
+      position: {x: -0.00052838546, y: -0.0046805656, z: -0.00060080155}
+      rotation: {x: 2.6714742e-16, y: -2.4980018e-16, z: 2.7755576e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftToeBase
+      parentName: Necromancer_Ctrl_LeftFoot
+      position: {x: -0.00059596705, y: -0.0010020297, z: 0.0018255158}
+      rotation: {x: 2.2365468e-32, y: -0, z: -1.2246469e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightUpLeg
+      parentName: Necromancer_Ctrl_Hips
+      position: {x: 0.0010467039, y: -0.0007178451, z: -0.00008633084}
+      rotation: {x: -5.981069e-17, y: -4.7704896e-18, z: -2.8532627e-34, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightLeg
+      parentName: Necromancer_Ctrl_RightUpLeg
+      position: {x: 0.00028711173, y: -0.0036575017, z: 0.000029902541}
+      rotation: {x: -2.6237693e-16, y: -8.2399365e-17, z: -1.3183898e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightFoot
+      parentName: Necromancer_Ctrl_RightLeg
+      position: {x: 0.00052838546, y: -0.0046805656, z: -0.00060080155}
+      rotation: {x: -6.938894e-17, y: 8.326673e-17, z: 6.938894e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightToeBase
+      parentName: Necromancer_Ctrl_RightFoot
+      position: {x: 0.00059596705, y: -0.0010020297, z: 0.0018255158}
+      rotation: {x: 2.2365468e-32, y: -0, z: -1.2246469e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_Spine
+      parentName: Necromancer_Ctrl_Hips
+      position: {x: -0, y: 0.0007, z: 0}
+      rotation: {x: 3.0817192e-16, y: 5.551115e-17, z: -5.551115e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_Spine1
+      parentName: Necromancer_Ctrl_Spine
+      position: {x: -0, y: 0.00148151, z: 0}
+      rotation: {x: 3.0817192e-16, y: 5.551115e-17, z: -5.551115e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_Spine2
+      parentName: Necromancer_Ctrl_Spine1
+      position: {x: -0, y: 0.00148151, z: 1.9721521e-34}
+      rotation: {x: -2.4264445e-16, y: -2.1684043e-16, z: -4.8572257e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftShoulder
+      parentName: Necromancer_Ctrl_Spine2
+      position: {x: -0.0007, y: 0.0009958342, z: -5.7685448e-34}
+      rotation: {x: 2.2685582e-13, y: 0.000000014901161, z: 0.00000001490129, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftArm
+      parentName: Necromancer_Ctrl_LeftShoulder
+      position: {x: -0.00090117235, y: 0.000000013732908, z: -0.0005112323}
+      rotation: {x: 5.646525e-16, y: 0.000000024214387, z: -0.000000029802322, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftForeArm
+      parentName: Necromancer_Ctrl_LeftArm
+      position: {x: -0.0023678276, y: -0.0018089095, z: -0.00006327867}
+      rotation: {x: -0.000000014901163, y: -0.000000022351742, z: 0.000000026077032, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHand
+      parentName: Necromancer_Ctrl_LeftForeArm
+      position: {x: -0.0016584788, y: -0.0012020529, z: 0.0009692017}
+      rotation: {x: 0.000000014901163, y: -1.6653347e-16, z: -0.000000011175871, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandThumb1
+      parentName: Necromancer_Ctrl_LeftHand
+      position: {x: -0.000053190226, y: -0.000120357494, z: 0.00058394024}
+      rotation: {x: -1.3370381e-15, y: -0.000000017200364, z: -0.000000074505806, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandThumb2
+      parentName: Necromancer_Ctrl_LeftHandThumb1
+      position: {x: 0.000085701744, y: -0.0004534683, z: 0.0005850053}
+      rotation: {x: 2.692982e-24, y: 0.000000025873307, z: -1.0408341e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandThumb3
+      parentName: Necromancer_Ctrl_LeftHandThumb2
+      position: {x: -0.00004729461, y: -0.00068772497, z: 0.00024507605}
+      rotation: {x: 3.3806153e-24, y: 0.0000000243599, z: -1.3877788e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandThumb4
+      parentName: Necromancer_Ctrl_LeftHandThumb3
+      position: {x: -0.000055582423, y: -0.00044238585, z: 0.00011482715}
+      rotation: {x: 2.7755576e-17, y: 5.551115e-17, z: 9.020562e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandIndex1
+      parentName: Necromancer_Ctrl_LeftHand
+      position: {x: -0.000993349, y: -0.00091091223, z: 0.0010845235}
+      rotation: {x: -0.000000022351742, y: 0.000000063562766, z: -0.00000004470348, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandIndex2
+      parentName: Necromancer_Ctrl_LeftHandIndex1
+      position: {x: -0.00007962569, y: -0.00038095776, z: 0.00030466955}
+      rotation: {x: -3.330669e-16, y: -5.3776428e-17, z: 5.89806e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandIndex3
+      parentName: Necromancer_Ctrl_LeftHandIndex2
+      position: {x: -0.000013366698, y: -0.00026221463, z: 0.00019882733}
+      rotation: {x: -1.6653345e-16, y: 3.1225026e-17, z: -0.0000000111758744, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandIndex4
+      parentName: Necromancer_Ctrl_LeftHandIndex3
+      position: {x: -0.00005273895, y: -0.00044397428, z: 0.0002710455}
+      rotation: {x: -5.551115e-17, y: -3.8163916e-17, z: 5.551115e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandMiddle1
+      parentName: Necromancer_Ctrl_LeftHand
+      position: {x: -0.0009551188, y: -0.0011574462, z: 0.000852377}
+      rotation: {x: 0.0000000121071935, y: 0.0000000273576, z: -4.4918496e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandMiddle2
+      parentName: Necromancer_Ctrl_LeftHandMiddle1
+      position: {x: 0.000006622314, y: -0.00029626768, z: 0.00023826386}
+      rotation: {x: -8.326672e-17, y: -0.00000004136018, z: 2.0990154e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandMiddle3
+      parentName: Necromancer_Ctrl_LeftHandMiddle2
+      position: {x: -0.000022805782, y: -0.00031169658, z: 0.00021562108}
+      rotation: {x: -5.2735594e-16, y: -1.2490009e-16, z: -1.3877788e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandMiddle4
+      parentName: Necromancer_Ctrl_LeftHandMiddle3
+      position: {x: 0.00017300261, y: -0.0004794349, z: 0.0003666542}
+      rotation: {x: -3.330669e-16, y: -1.3877788e-16, z: 1.3183898e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandRing1
+      parentName: Necromancer_Ctrl_LeftHand
+      position: {x: -0.0007623188, y: -0.001236067, z: 0.00056770875}
+      rotation: {x: -0.000000016763806, y: 0.000000057043508, z: 1.0048386e-15, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandRing2
+      parentName: Necromancer_Ctrl_LeftHandRing1
+      position: {x: 0.0000755249, y: -0.00033124158, z: 0.00018670167}
+      rotation: {x: 3.0531133e-16, y: -1.3877788e-17, z: 5.2041704e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandRing3
+      parentName: Necromancer_Ctrl_LeftHandRing2
+      position: {x: 0.000052319712, y: -0.0003443084, z: 0.00022424238}
+      rotation: {x: 1.6653345e-16, y: 9.7144515e-17, z: 7.2858386e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandRing4
+      parentName: Necromancer_Ctrl_LeftHandRing3
+      position: {x: 0.00017977026, y: -0.00046446148, z: 0.00035116432}
+      rotation: {x: -8.326673e-17, y: 1.3877788e-17, z: 3.469447e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandPinky1
+      parentName: Necromancer_Ctrl_LeftHand
+      position: {x: -0.00063478615, y: -0.0012557005, z: 0.0002882838}
+      rotation: {x: 0.00000002980232, y: -0.00000007473864, z: 0.000000014901161, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandPinky2
+      parentName: Necromancer_Ctrl_LeftHandPinky1
+      position: {x: 0.00006745605, y: -0.00023874587, z: 0.00016176431}
+      rotation: {x: 3.6602663e-16, y: -0.00000001711305, z: 0.00000001490116, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandPinky3
+      parentName: Necromancer_Ctrl_LeftHandPinky2
+      position: {x: 0.00012596892, y: -0.00022900847, z: 0.00018009405}
+      rotation: {x: 3.0531133e-16, y: 1.3877788e-16, z: 0.000000014901161, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_LeftHandPinky4
+      parentName: Necromancer_Ctrl_LeftHandPinky3
+      position: {x: 0.00023375967, y: -0.00026869046, z: 0.0002538819}
+      rotation: {x: 2.7755576e-17, y: 8.326673e-17, z: 6.938894e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightShoulder
+      parentName: Necromancer_Ctrl_Spine2
+      position: {x: 0.0007, y: 0.0009958342, z: -2.3665826e-34}
+      rotation: {x: 0.000000014901161, y: -0.000000037252903, z: -0.000000029802322, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightArm
+      parentName: Necromancer_Ctrl_RightShoulder
+      position: {x: 0.00090117235, y: 0.000000013732908, z: -0.0005112323}
+      rotation: {x: 0.000000014901158, y: 0.000000022351742, z: -0.000000029802326, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightForeArm
+      parentName: Necromancer_Ctrl_RightArm
+      position: {x: 0.0023678276, y: -0.0018089095, z: -0.00006327867}
+      rotation: {x: 0.000000029802326, y: -0.000000043772157, z: -0.0000000372529, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHand
+      parentName: Necromancer_Ctrl_RightForeArm
+      position: {x: 0.0016584788, y: -0.0012020529, z: 0.0009692017}
+      rotation: {x: -0.000000029802317, y: -0.00000003445894, z: 0.000000037252907, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandThumb1
+      parentName: Necromancer_Ctrl_RightHand
+      position: {x: 0.000053190226, y: -0.000120357494, z: 0.00058394024}
+      rotation: {x: 0.00000002258457, y: -1.04083425e-17, z: -8.326673e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandThumb2
+      parentName: Necromancer_Ctrl_RightHandThumb1
+      position: {x: -0.000085701744, y: -0.0004534683, z: 0.0005850053}
+      rotation: {x: 5.551115e-17, y: 3.274081e-33, z: 5.89806e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandThumb3
+      parentName: Necromancer_Ctrl_RightHandThumb2
+      position: {x: 0.00004729461, y: -0.00068772497, z: 0.00024507605}
+      rotation: {x: -1.1842202e-16, y: 0.000000011837985, z: 0.000000011175873, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandThumb4
+      parentName: Necromancer_Ctrl_RightHandThumb3
+      position: {x: 0.000055582423, y: -0.00044238585, z: 0.00011482715}
+      rotation: {x: -2.7755576e-17, y: -1.110223e-16, z: -2.7755576e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandIndex1
+      parentName: Necromancer_Ctrl_RightHand
+      position: {x: 0.000993349, y: -0.00091091223, z: 0.0010845235}
+      rotation: {x: 0.000000037252892, y: 0.00000010430813, z: 0.000000026077027, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandIndex2
+      parentName: Necromancer_Ctrl_RightHandIndex1
+      position: {x: 0.00007962569, y: -0.00038095776, z: 0.00030466955}
+      rotation: {x: 8.326674e-17, y: -0.000000035201076, z: 3.0878078e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandIndex3
+      parentName: Necromancer_Ctrl_RightHandIndex2
+      position: {x: 0.000013366698, y: -0.00026221463, z: 0.00019882733}
+      rotation: {x: 2.7755576e-17, y: -1.07552856e-16, z: 3.400058e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandIndex4
+      parentName: Necromancer_Ctrl_RightHandIndex3
+      position: {x: 0.00005273895, y: -0.00044397428, z: 0.0002710455}
+      rotation: {x: 2.7755576e-17, y: -1.3877788e-17, z: 9.020562e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandMiddle1
+      parentName: Necromancer_Ctrl_RightHand
+      position: {x: 0.0009551188, y: -0.0011574462, z: 0.000852377}
+      rotation: {x: 1.8583224e-16, y: 0.000000011466908, z: -0.000000018626451, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandMiddle2
+      parentName: Necromancer_Ctrl_RightHandMiddle1
+      position: {x: -0.000006622314, y: -0.00029626768, z: 0.00023826386}
+      rotation: {x: -1.110223e-16, y: -0.000000014350007, z: -2.2551407e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandMiddle3
+      parentName: Necromancer_Ctrl_RightHandMiddle2
+      position: {x: 0.000022805782, y: -0.00031169658, z: 0.00021562108}
+      rotation: {x: -1.110223e-16, y: 1.38777845e-17, z: 0.000000029802326, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandMiddle4
+      parentName: Necromancer_Ctrl_RightHandMiddle3
+      position: {x: -0.00017300261, y: -0.0004794349, z: 0.0003666542}
+      rotation: {x: -1.3877788e-16, y: 6.938894e-17, z: -0.000000014901165, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandRing1
+      parentName: Necromancer_Ctrl_RightHand
+      position: {x: 0.0007623188, y: -0.001236067, z: 0.00056770875}
+      rotation: {x: 0.000000029802319, y: 0.000000014435505, z: -0.00000002235175, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandRing2
+      parentName: Necromancer_Ctrl_RightHandRing1
+      position: {x: -0.0000755249, y: -0.00033124158, z: 0.00018670167}
+      rotation: {x: -8.326673e-17, y: -1.5265567e-16, z: 2.2551405e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandRing3
+      parentName: Necromancer_Ctrl_RightHandRing2
+      position: {x: -0.000052319712, y: -0.0003443084, z: 0.00022424238}
+      rotation: {x: -8.326673e-17, y: 9.7144515e-17, z: -0.00000001117587, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandRing4
+      parentName: Necromancer_Ctrl_RightHandRing3
+      position: {x: -0.00017977026, y: -0.00046446148, z: 0.00035116432}
+      rotation: {x: 2.0125968e-32, y: -1.5265567e-16, z: 1.3183898e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandPinky1
+      parentName: Necromancer_Ctrl_RightHand
+      position: {x: 0.00063478615, y: -0.0012557005, z: 0.0002882838}
+      rotation: {x: -0.000000020699307, y: 0.0000000058484515, z: -0.000000033764977, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandPinky2
+      parentName: Necromancer_Ctrl_RightHandPinky1
+      position: {x: -0.00006745605, y: -0.00023874587, z: 0.00016176431}
+      rotation: {x: -1.110223e-16, y: -0.00000001629816, z: 1.9428903e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandPinky3
+      parentName: Necromancer_Ctrl_RightHandPinky2
+      position: {x: -0.00012596892, y: -0.00022900847, z: 0.00018009405}
+      rotation: {x: -8.326673e-17, y: 2.7755576e-17, z: 2.0816682e-16, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_RightHandPinky4
+      parentName: Necromancer_Ctrl_RightHandPinky3
+      position: {x: -0.00023375967, y: -0.00026869046, z: 0.0002538819}
+      rotation: {x: 8.326673e-17, y: -5.551115e-17, z: 6.938894e-17, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_Neck
+      parentName: Necromancer_Ctrl_Spine2
+      position: {x: -0.00012744921, y: 0.0014815092, z: -0.0002898577}
+      rotation: {x: 2.0792287e-16, y: 9.150666e-17, z: -0.000000029802322, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Necromancer_Ctrl_Head
+      parentName: Necromancer_Ctrl_Neck
+      position: {x: 0.00009326032, y: 0.0021237487, z: 0.00038001355}
+      rotation: {x: 5.302165e-16, y: 0.000000017984803, z: -0.000000014959372, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: ikHandle1
+      parentName: base mesh(Clone)
+      position: {x: 0.0057634795, y: 0.00021704474, z: -0.0025418815}
+      rotation: {x: -0.0066214507, y: 0.0023069049, z: -0.090167, w: 0.995902}
+      scale: {x: 1, y: 1, z: 1}
+    - name: ikHandle2
+      parentName: base mesh(Clone)
+      position: {x: -0.005308553, y: -0.00009339128, z: -0.0037189685}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: ikHandle4
+      parentName: base mesh(Clone)
+      position: {x: -0.00068330276, y: 0.0094243, z: 0.0014047184}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: ikHandle5
+      parentName: base mesh(Clone)
+      position: {x: 0.0007057849, y: 0.009574705, z: 0.0009911902}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 0.01
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 3
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 0
+  importBlendShapeDeformPercent: 0
+  remapMaterialsIfMaterialImportModeIsNone: 1
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
