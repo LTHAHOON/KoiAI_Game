@@ -37,7 +37,7 @@ namespace KoiAI.Core
                 return;
             }
 
-            if (_connectionOpening || !_encounter.CanOpenPassage(player.transform))
+            if (_connectionOpening || !_encounter.CanOpenControlRoomPassage(player.transform))
                 return;
 
             _connectionOpening = true;

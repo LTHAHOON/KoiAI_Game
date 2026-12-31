@@ -69,6 +69,7 @@ namespace KoiAI.Item
         private void OnDisable()
         {
             CancelReload();
+            StopFireEffect();
         }
 
         public override void Init(WeaponBase weaponItem)
@@ -116,9 +117,14 @@ namespace KoiAI.Item
         
         private void PlayFireEffect(WeaponBase weaponItem)
         {
+            if (!_gunSkin)
+            {
+                return;
+            }
             if (_gunSkin.FirePT)
             {
-                _gunSkin.FirePT.Play();
+                _gunSkin.FirePT.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                _gunSkin.FirePT.Play(true);
             }
             if (_gunSkin.FireAudioData)
             {
@@ -131,7 +137,16 @@ namespace KoiAI.Item
                 {
                     _attackAuidoTarget = owner.GetAudioSFXTarget(PlayerSFXAuidoProperty.Attack);
                 }
-                AudioManager.Instance.PlaySFX(_attackAuidoTarget, _gunSkin.FireAudioData, _gunSkin.FirePoint.position);
+                Vector3 audioPosition = _gunSkin.FirePoint ? _gunSkin.FirePoint.position : transform.position;
+                AudioManager.Instance.PlaySFX(_attackAuidoTarget, _gunSkin.FireAudioData, audioPosition);
+            }
+        }
+
+        private void StopFireEffect()
+        {
+            if (_gunSkin && _gunSkin.FirePT)
+            {
+                _gunSkin.FirePT.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             }
         }
 
@@ -428,6 +443,7 @@ namespace KoiAI.Item
                     _gunSkin = gunSkin;
                 }
             }
+            StopFireEffect();
 
         }
 

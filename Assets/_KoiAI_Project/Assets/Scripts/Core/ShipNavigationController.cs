@@ -27,7 +27,6 @@ namespace KoiAI.Core
         private NavigationDestination _currentDestination;
         private NavigationDestination _pendingDestination;
         private NavigationDestination _destinationBeforeEscape;
-        private string _terminalName = string.Empty;
         private string _notice = string.Empty;
         private bool _isOpen;
         private bool _isCountingDown;
@@ -65,7 +64,7 @@ namespace KoiAI.Core
             }
         }
 
-        public bool TryOpen(string terminalName)
+        public bool TryOpen()
         {
             if (_isOpen || _isEscapeStarted || !_window || PopUpManager.Instance == null)
             {
@@ -77,7 +76,6 @@ namespace KoiAI.Core
                 return false;
             }
 
-            _terminalName = terminalName ?? string.Empty;
             _notice = string.Empty;
             _isCountingDown = false;
 
@@ -347,7 +345,7 @@ namespace KoiAI.Core
             string status = string.IsNullOrEmpty(_notice)
                 ? $"현재 목적지: {GetDestinationName(_currentDestination)}\n목적지를 선택하세요."
                 : _notice;
-            return new ShipNavigationData(_terminalName, status, true, true);
+            return new ShipNavigationData(status, true, true);
         }
 
         private static string GetDestinationName(NavigationDestination destination)

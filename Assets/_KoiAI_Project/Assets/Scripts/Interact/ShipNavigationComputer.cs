@@ -18,8 +18,6 @@ namespace KoiAI.Interact
         [SerializeField]
         private ShipNavigationController _controller;
         [SerializeField]
-        private string _terminalName = "항법 컴퓨터";
-        [SerializeField]
         private string _promptDescription = "항법 컴퓨터 사용";
 
         public void Interact(PlayerInteractor playerInteractor)
@@ -31,7 +29,7 @@ namespace KoiAI.Interact
                 return;
             }
 
-            controller.TryOpen(_terminalName);
+            controller.TryOpen();
         }
 
         public void OnCompletedSetOutlineRenderer()

@@ -59,6 +59,14 @@ namespace KoiAI.Item
             _intendedTarget = intendedTarget;
         }
 
+        private void OnDisable()
+        {
+            _instigator = null;
+            _attackOrigin = null;
+            _attackSequence = 0;
+            _intendedTarget = null;
+        }
+
         private void OnHit(Collider triggerCollider, Collider[] targetColliders, int hitCount)
         {
             if (!_cannonBallData)
@@ -92,7 +100,7 @@ namespace KoiAI.Item
 
                     float healthBefore = health.CurrentHealth;
                     bool wasDead = health.IsDead;
-                    health.ChangeHealth(-_cannonBallData.Damage, _instigator, hitImpulseData: _cannonBallData.PlayerHitImpulseData, attackOrigin: _attackOrigin, attackSequence: _attackSequence);
+                    health.ChangeHealth(-_cannonBallData.Damage, _instigator, hitImpulseData: _cannonBallData.PlayerHitImpulseData, attackOrigin: _attackOrigin, attackSequence: _attackSequence, impactPosition: explosionCenter);
 
                     bool didDamage = !wasDead && health.CurrentHealth < healthBefore;
                     if (!didDamage)

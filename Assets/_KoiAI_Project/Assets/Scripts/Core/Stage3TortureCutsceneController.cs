@@ -97,6 +97,7 @@ namespace KoiAI.Core
 
             if (_weaponObject)
             {
+                StopWeaponEffects();
                 _weaponObject.SetActive(false);
             }
         }
@@ -111,6 +112,7 @@ namespace KoiAI.Core
             if (_weaponObject)
             {
                 _weaponObject.SetActive(true);
+                StopWeaponEffects();
             }
 
             if (_aiWeaponAim)
@@ -121,6 +123,24 @@ namespace KoiAI.Core
             if (_aiBrain)
             {
                 _aiBrain.enabled = true;
+            }
+        }
+
+        private void StopWeaponEffects()
+        {
+            if (!_weaponObject)
+            {
+                return;
+            }
+
+            ParticleSystem[] particleSystems = _weaponObject.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < particleSystems.Length; i++)
+            {
+                ParticleSystem particleSystem = particleSystems[i];
+                if (particleSystem)
+                {
+                    particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                }
             }
         }
     }

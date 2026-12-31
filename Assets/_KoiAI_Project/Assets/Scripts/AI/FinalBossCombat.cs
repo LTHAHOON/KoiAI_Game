@@ -582,6 +582,8 @@ namespace KoiAI.AI
         private int _bossAgentTypeId = int.MinValue;
         private NavMeshPath _navPath;
         private BossAttackMode _currentAttackMode = BossAttackMode.RangedSpellcast;
+        private float? _arenaBarrierMinX;
+        private float? _arenaBarrierMaxX;
 
         private readonly struct AfterimageRendererEntry
         {
@@ -952,7 +954,11 @@ namespace KoiAI.AI
                 }
             }
             if (_health)
-                _health.SetIncomingDamageValidator(CanAcceptIncomingDamage, IsIncomingDamageEligible);
+                _health.SetIncomingDamageValidator(
+                    CanAcceptIncomingDamage,
+                    IsIncomingDamageEligible,
+                    CanAcceptImpactPosition,
+                    IsInsideCombatZone);
             StopFight();
             _visual.gameObject.SetActive(false);
         }
@@ -1297,8 +1303,18 @@ namespace KoiAI.AI
             return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
+        public void SetArenaBarrierBounds(float? minX, float? maxX)
+        {
+            _arenaBarrierMinX = minX;
+            _arenaBarrierMaxX = maxX;
+        }
+
         private bool IsInsideCombatZone(Vector3 worldPos)
         {
+            if (_arenaBarrierMinX.HasValue && worldPos.x < _arenaBarrierMinX.Value)
+                return false;
+            if (_arenaBarrierMaxX.HasValue && worldPos.x > _arenaBarrierMaxX.Value)
+                return false;
             return Mathf.Abs(worldPos.y - _home.y) <= _arenaMaxHeightDiff &&
                    HorizontalDistance(_home, worldPos) <= _arenaRadius;
         }
@@ -1319,6 +1335,14 @@ namespace KoiAI.AI
         public bool CanAcceptIncomingDamage(EntityIdentity instigator, Vector3? attackOrigin)
         {
             bool allowed = IsIncomingDamageEligible(instigator, attackOrigin, null);
+            if (!allowed)
+                BlockedOutOfRangeHits++;
+            return allowed;
+        }
+
+        private bool CanAcceptImpactPosition(Vector3 impactPosition)
+        {
+            bool allowed = IsInsideCombatZone(impactPosition);
             if (!allowed)
                 BlockedOutOfRangeHits++;
             return allowed;
@@ -2413,6 +2437,8 @@ namespace KoiAI.AI
                     continue;
 
                 Vector3 targetFloor = GetTargetFloorPosition(health.transform);
+                if (!IsInsideCombatZone(targetFloor))
+                    continue;
                 if (Mathf.Abs(targetFloor.y - bossPosition.y) > _arenaMaxHeightDiff)
                     continue;
 
@@ -2535,6 +2561,8 @@ namespace KoiAI.AI
                 if (!health || health.IsDead || !_characters.TryGetBossTarget(health, out bool isRoi))
                     continue;
                 if (isRoi ? hitRoi : hitKoi)
+                    continue;
+                if (!IsInsideCombatZone(GetTargetFloorPosition(health.transform)))
                     continue;
                 Vector3 toward = collider.bounds.center - start;
                 if (Physics.Raycast(start, toward.normalized, toward.magnitude, _obstacles, QueryTriggerInteraction.Ignore))

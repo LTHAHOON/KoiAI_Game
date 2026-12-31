@@ -445,7 +445,7 @@ namespace KoiAI.Item
                 if (health && !collider.CompareTag(GameTags.Player) && !health.CompareTag(GameTags.Player) &&
                     (!_ownerIdentity || health.transform.root != _ownerIdentity.transform.root) &&
                     KoiAI.AI.AIBrain.IsSameTargetEntity(target, health.transform) &&
-                    health.CanPreviewDamage(_ownerIdentity, attackOrigin, sourceFloor))
+                    health.CanPreviewDamage(_ownerIdentity, attackOrigin, sourceFloor, impactCenter))
                     return true;
             }
             return false;
@@ -493,6 +493,7 @@ namespace KoiAI.Item
                 {
                     Collider other = _companionTriggerHits[j];
                     if (other != sphere && !Physics.GetIgnoreCollision(sphere, other) &&
+                        (other.excludeLayers.value & (1 << layer)) == 0 &&
                         Array.IndexOf(_previousCompanionTriggerHits, other, 0, previousCount) == -1 &&
                         trigger.CanTriggerAt(impactCenter, data.RadiusExplosion))
                         return true;

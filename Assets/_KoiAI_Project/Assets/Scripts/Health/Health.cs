@@ -40,19 +40,35 @@ namespace KoiAI.Health
         private IDisposable _delayedChange;
         private Func<EntityIdentity, Vector3?, bool> _incomingDamageValidator;
         private Func<EntityIdentity, Vector3?, Vector3?, bool> _incomingDamagePreview;
+        private Func<Vector3, bool> _impactPositionValidator;
+        private Func<Vector3, bool> _impactPositionPreview;
         private Func<float, EntityIdentity, Vector3?, float> _incomingDamageModifier;
 
         public void SetIncomingDamageValidator(Func<EntityIdentity, Vector3?, bool> validator,
-            Func<EntityIdentity, Vector3?, Vector3?, bool> preview = null)
+            Func<EntityIdentity, Vector3?, Vector3?, bool> preview = null,
+            Func<Vector3, bool> impactPositionValidator = null,
+            Func<Vector3, bool> impactPositionPreview = null)
         {
             _incomingDamageValidator = validator;
             _incomingDamagePreview = preview;
+            _impactPositionValidator = impactPositionValidator;
+            _impactPositionPreview = impactPositionPreview;
         }
 
-        internal bool CanPreviewDamage(EntityIdentity instigator, Vector3? attackOrigin, Vector3? sourceFloor)
+        internal bool CanPreviewDamage(EntityIdentity instigator, Vector3? attackOrigin, Vector3? sourceFloor, Vector3? impactPosition = null)
         {
-            return !_isDead && (_incomingDamagePreview?.Invoke(instigator, attackOrigin, sourceFloor) ??
-                CanAcceptDamage(instigator, attackOrigin));
+            if (_isDead)
+            {
+                return false;
+            }
+
+            if (impactPosition.HasValue && _impactPositionPreview != null && !_impactPositionPreview(impactPosition.Value))
+            {
+                return false;
+            }
+
+            return _incomingDamagePreview?.Invoke(instigator, attackOrigin, sourceFloor) ??
+                CanAcceptDamage(instigator, attackOrigin, impactPosition);
         }
 
         public void SetIncomingDamageModifier(Func<float, EntityIdentity, Vector3?, float> modifier)
@@ -60,9 +76,14 @@ namespace KoiAI.Health
             _incomingDamageModifier = modifier;
         }
 
-        public bool CanAcceptDamage(EntityIdentity instigator = null, Vector3? attackOrigin = null)
+        public bool CanAcceptDamage(EntityIdentity instigator = null, Vector3? attackOrigin = null, Vector3? impactPosition = null)
         {
             if (_isDead)
+            {
+                return false;
+            }
+
+            if (impactPosition.HasValue && _impactPositionValidator != null && !_impactPositionValidator(impactPosition.Value))
             {
                 return false;
             }
@@ -110,14 +131,14 @@ namespace KoiAI.Health
             }
         }
 
-        public void ChangeHealth(float amount, EntityIdentity instigator = null, CameraImpulseData hitImpulseData = null, Vector3? attackOrigin = null, uint attackSequence = 0)
+        public void ChangeHealth(float amount, EntityIdentity instigator = null, CameraImpulseData hitImpulseData = null, Vector3? attackOrigin = null, uint attackSequence = 0, Vector3? impactPosition = null)
         {
             if (_isDead || Mathf.Approximately(amount, 0f))
             {
                 return;
             }
 
-            if (amount < 0f && _incomingDamageValidator != null && !_incomingDamageValidator(instigator, attackOrigin))
+            if (amount < 0f && !CanAcceptDamage(instigator, attackOrigin, impactPosition))
             {
                 return;
             }
